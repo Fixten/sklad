@@ -37,7 +37,7 @@ export default function getServer(features = readFeatureFlags()) {
       res.status(404).json({ error: ErrorMessages.OPENAPI_NOT_FOUND });
       return;
     }
-    res.sendFile(specJsonPath);
+    res.sendFile(specJsonPath, { dotfiles: "allow" });
   });
   apiRouter.get(`${Urls.docs}/swagger-initializer.js`, (_req, res) => {
     res.type("application/javascript").send(swaggerInitializer);
