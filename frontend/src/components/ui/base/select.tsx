@@ -69,6 +69,10 @@ function SelectContent({
   >) {
   return (
     <SelectPrimitive.Portal>
+      <SelectPrimitive.Backdrop
+        data-slot="select-backdrop"
+        className="bg-overlay data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 fixed inset-0 z-40 duration-100"
+      />
       <SelectPrimitive.Positioner
         side={side}
         sideOffset={sideOffset}
