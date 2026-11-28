@@ -6,7 +6,7 @@ The user records a purchase of a material so that its quantity becomes available
 
 ## User flow
 
-1. The user starts "Сделать поставку" from one of:
+1. The user starts "Добавить поставку" from one of:
    - the Materials page command palette — the form opens blank;
    - a Material Variant card's supply action — Type, Material, Variant, and unit are filled from that variant;
    - a Supplier card's supply action — the supplier is filled from that supplier.

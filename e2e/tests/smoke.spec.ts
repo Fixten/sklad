@@ -15,6 +15,6 @@ test("navigates between pages", async ({ page }) => {
   await expect(page).toHaveURL("/materials");
 
   await page.getByPlaceholder("Начать работу").click();
-  await page.getByRole("option", { name: "Сделать поставку" }).click();
+  await page.getByRole("option", { name: "Добавить поставку" }).click();
   await expect(page).toHaveURL("/materials/supply");
 });

@@ -10,7 +10,7 @@ The user reviews recorded material purchases, checks what remains available, and
 2. The supplies page shows each recorded supply as a detailed card. When opened for a variant, it shows only that variant's supplies and its remaining stock.
 3. The user finds a supply by searching its description, supplier, or Material Variant, Material, and Type names. When viewing one variant, the user can return to all supplies.
 4. The user opens a supply's page to view or edit it. The user can also delete a supply or restore it if hidden.
-5. To record another purchase, the user starts "Сделать поставку". When viewing one variant, that variant is already selected in the creation flow.
+5. To record another purchase, the user starts "Добавить поставку". When viewing one variant, that variant is already selected in the creation flow.
 
 ## Behavior
 
@@ -36,7 +36,7 @@ The user reviews recorded material purchases, checks what remains available, and
 
 ### Creating
 
-- "Сделать поставку" opens the existing supply creation flow.
+- "Добавить поставку" opens the existing supply creation flow.
 - When started from a single variant's supplies, that variant is preselected and can be changed in the creation flow.
 
 ### Deleting

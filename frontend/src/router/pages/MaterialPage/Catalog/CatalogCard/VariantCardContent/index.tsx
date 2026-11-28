@@ -1,12 +1,9 @@
-import { useNavigate } from "react-router";
-
 import { isFeatureEnabled } from "@/config/features";
 import type { MaterialModel } from "@/features/Material/Material.model";
 import type { MaterialTypeModel } from "@/features/MaterialType/MaterialType.model";
 import { UnitShortLabels } from "@/features/units";
 import type { VariantModel } from "@/features/Variant/Variant.model";
 import { formatLocalDate } from "@/lib/date";
-import { Button } from "@ui/Button";
 import Link from "@ui/Link";
 import Typography from "@ui/Typography";
 
@@ -24,7 +21,6 @@ interface Props {
 }
 
 export default function VariantCardContent(props: Props) {
-  const navigate = useNavigate();
   const context = [props.material?.name, props.type?.name]
     .filter(Boolean)
     .join(" · ");
@@ -45,13 +41,7 @@ export default function VariantCardContent(props: Props) {
       {isFeatureEnabled("supply") ? (
         <div className="flex items-center gap-2 self-start">
           {props.hidden ? null : (
-            <Button
-              onClick={() => {
-                void navigate(props.supplyTo);
-              }}
-            >
-              Сделать поставку
-            </Button>
+            <Link to={props.supplyTo}>Добавить поставку</Link>
           )}
           <Link to={props.suppliesTo}>Поставки</Link>
         </div>

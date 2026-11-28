@@ -4,16 +4,18 @@ import PageLayout from "@/layout/PageLayout";
 import pathsRouter from "@/router/paths.router";
 
 import MaterialEditForm from "../MaterialCardPage/EditForm";
+import { useOptionalFiniteSearchParam } from "../useOptionalFiniteSearchParam";
 
 export default function CreateMaterialPage() {
   const navigate = useNavigate();
+  const defaultTypeId = useOptionalFiniteSearchParam("typeId");
 
   return (
-    <PageLayout
-      back={{ to: pathsRouter.material, label: "Материалы" }}
-      title="Добавить материал"
-    >
-      <MaterialEditForm onDone={() => void navigate(pathsRouter.material)} />
+    <PageLayout title="Добавить материал">
+      <MaterialEditForm
+        defaultTypeId={defaultTypeId}
+        onDone={() => void navigate(pathsRouter.material)}
+      />
     </PageLayout>
   );
 }

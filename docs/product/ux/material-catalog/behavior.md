@@ -10,7 +10,7 @@ The user maintains the material catalog — Material Types, Materials, and Mater
 2. The level switcher also offers Variants and Types.
 3. The user finds the Material with the search box, which matches Material, Type, and Variant names.
 4. The user opens the Material's page. It lists the Material's Variants with their stock and last supply date.
-5. The user finds the needed Variant and chooses "Сделать поставку"; supply creation opens with that Variant filled.
+5. The user finds the needed Variant and chooses "Добавить поставку"; supply creation opens with that Variant filled.
 6. The user can add, edit, delete, and restore entities from the list and their pages.
 7. The user returns to the list when done.
 
@@ -33,8 +33,8 @@ The user maintains the material catalog — Material Types, Materials, and Mater
 
 - A page shows the entity's name and description, its parent as context, and its children.
 - A Material page lists its Variants and is where the user finds a Variant to supply.
-- A Variant card offers "Сделать поставку", which starts supply creation with the Variant filled. It is available both in the Variants list and on the Material page.
-- A Variant page links to its detailed supplies and also offers "Сделать поставку".
+- A Variant card offers "Добавить поставку", which starts supply creation with the Variant filled. It is available both in the Variants list and on the Material page.
+- A Variant page links to its detailed supplies and also offers "Добавить поставку".
 - A Material page shows its Type; a Variant page shows its Material and Type.
 
 ### Creating
@@ -75,18 +75,18 @@ The user maintains the material catalog — Material Types, Materials, and Mater
 
 ## Important cases
 
-- The user needs a supply: find the Material, open it, find the Variant, and choose "Сделать поставку".
+- The user needs a supply: find the Material, open it, find the Variant, and choose "Добавить поставку".
 - The user knows the Variant name but not the Material: searching the Materials list by the Variant name finds the Material.
 - The user adds a Material without leaving the list: the add action asks for the Type.
 - The catalog has no Type yet: the user adds a Type first, then a Material.
 - The catalog is empty: the Materials list shows an empty state; the user adds a Type, then a Material.
-- The user needs a supply and the catalog is incomplete: add a Type, add its Material, open it, add a Variant, then "Сделать поставку".
+- The user needs a supply and the catalog is incomplete: add a Type, add its Material, open it, add a Variant, then "Добавить поставку".
 - An entity is in the wrong place: the user reassigns it from its page — a Variant to another Material, a Material to another Type — without deleting anything.
 - The entity is no longer needed and unreferenced: the user deletes it from the list or its page, after confirming.
 - The entity is referenced by supplies, production, or templates: deletion hides it; restore brings it back.
 - Creating an entity whose name is held by a hidden entity is rejected with a message that points at the hidden entity; the user restores it (via the hidden toggle) or renames it and creates the new entity.
 - A variant has historical usage: its unit is locked; changing it requires creating a different variant.
-- A Variant has no supplies: its card shows zero stock and no last supply date; "Сделать поставку" is the way to add one.
+- A Variant has no supplies: its card shows zero stock and no last supply date; "Добавить поставку" is the way to add one.
 - A card has many children: it shows a summary rather than every name.
 - Optional fields are left empty: Type and Material descriptions may stay empty.
 

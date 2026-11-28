@@ -165,7 +165,7 @@ test("offers to create the first supply from an empty list", async () => {
 
   await expect.element(screen.getByText("Поставок нет")).toBeInTheDocument();
   await expect
-    .element(screen.getByRole("link", { name: "Сделать поставку" }))
+    .element(screen.getByRole("link", { name: "Добавить поставку" }))
     .toHaveAttribute("href", pathsRouter.supply);
 });
 
@@ -176,6 +176,6 @@ test("keeps the variant in the create link from an empty filtered list", async (
   await expect.element(screen.getByText("Поставок нет")).toBeInTheDocument();
   await expect.element(screen.getByText("Остаток: 0 шт")).toBeInTheDocument();
   await expect
-    .element(screen.getByRole("link", { name: "Сделать поставку" }))
+    .element(screen.getByRole("link", { name: "Добавить поставку" }))
     .toHaveAttribute("href", `${pathsRouter.supply}?variant=101`);
 });

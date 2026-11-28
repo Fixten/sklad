@@ -91,10 +91,10 @@ test("material catalog full flow", async ({ page, request }) => {
   ).toBeVisible();
   await expect(page.getByRole("link", { name: variantName })).toBeVisible();
 
-  await page.getByRole("link", { name: "← Материалы" }).click();
+  await page.goto("/materials");
   await selectLevel(page, "Варианты");
   await searchField(page).fill(variantName);
-  await page.getByRole("button", { name: "Сделать поставку" }).click();
+  await page.getByRole("link", { name: "Добавить поставку" }).click();
 
   await expect(page).toHaveURL(
     `/materials/supply?variant=${String(variant.id)}`,
@@ -106,7 +106,7 @@ test("material catalog full flow", async ({ page, request }) => {
     "штука",
   );
 
-  await page.getByRole("link", { name: "← Материалы" }).click();
+  await page.goto("/materials");
   await selectLevel(page, "Варианты");
   await searchField(page).fill(variantName);
   await page.getByRole("link", { name: variantName }).click();
@@ -122,7 +122,7 @@ test("material catalog full flow", async ({ page, request }) => {
   ).toBeVisible();
   await expect(page.getByText("Единица: штука")).toBeVisible();
 
-  await page.getByRole("link", { name: "← Материалы" }).click();
+  await page.goto("/materials");
   await selectCommandAction(page, "Добавить тип");
   await page.getByLabel("Название").fill(newTypeName);
   await page.getByRole("button", { name: "Сохранить" }).click();
@@ -130,7 +130,7 @@ test("material catalog full flow", async ({ page, request }) => {
     page.getByRole("heading", { name: newTypeName, level: 1 }),
   ).toBeVisible();
 
-  await page.getByRole("link", { name: "← Материалы" }).click();
+  await page.goto("/materials");
   await selectCommandAction(page, "Добавить материал");
   await page.getByLabel("Название").fill(newMaterialName);
   await pickOption(page, "Тип", newTypeName);
@@ -139,7 +139,7 @@ test("material catalog full flow", async ({ page, request }) => {
     page.getByRole("heading", { name: newMaterialName, level: 1 }),
   ).toBeVisible();
 
-  await page.getByRole("link", { name: "← Материалы" }).click();
+  await page.goto("/materials");
   await selectCommandAction(page, "Добавить вариант");
   await page.getByLabel("Название").fill(newVariantName);
   await page.getByRole("combobox", { name: "Единица" }).click();

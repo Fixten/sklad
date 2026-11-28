@@ -3,7 +3,6 @@ import { useSearchParams } from "react-router";
 import PageLayout from "@/layout/PageLayout";
 import CardGrid from "@/router/pages/MaterialPage/Catalog/CardGrid";
 import SearchField from "@/router/pages/MaterialPage/Catalog/SearchField";
-import pathsRouter from "@/router/paths.router";
 
 import SuppliesEmpty from "./SuppliesEmpty";
 import SupplyCard from "./SupplyCard";
@@ -16,7 +15,6 @@ export default function SuppliesPage() {
 
   return (
     <PageLayout
-      back={{ to: pathsRouter.material, label: "Материалы" }}
       title={view.variant ? `Поставки — ${view.variant.name}` : "Поставки"}
     >
       {view.variant && !view.loading ? (

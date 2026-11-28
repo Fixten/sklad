@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
 
@@ -14,11 +13,8 @@ import Typography from "@ui/Typography";
 import MaterialCards from "../Catalog/MaterialCards";
 import EntityActions from "../EntityActions";
 import HiddenMessage from "../HiddenMessage";
-import MaterialEditForm from "../MaterialCardPage/EditForm";
 
 import EditForm from "./EditForm";
-
-const back = { to: pathsRouter.material, label: "Материалы" };
 
 export default function TypePage() {
   const { id } = useParams();
@@ -26,57 +22,35 @@ export default function TypePage() {
   const types = useMaterialTypeData();
   const mutations = useMaterialTypesMutations();
   const [editingId, setEditingId] = useState<number>();
-  const [creatingForId, setCreatingForId] = useState<number>();
 
   if (types.query.isLoading) {
-    return <PageLayout back={back} title="" />;
+    return <PageLayout title="" />;
   }
 
   const type = types.getMap().get(Number(id));
   if (!type) {
-    return <PageLayout back={back} title="Запись не найдена" />;
+    return <PageLayout title="Запись не найдена" />;
   }
 
   const typeId = type.id;
   const editing = editingId === typeId;
-  const creating = creatingForId === typeId;
 
   if (editing) {
     return (
-      <PageLayout back={back} title={type.name}>
+      <PageLayout title={type.name}>
         <EditForm entity={type} onDone={() => setEditingId(undefined)} />
       </PageLayout>
     );
   }
 
-  let addMaterial: ReactNode;
-  if (type.deleted_at) {
-    addMaterial = null;
-  } else if (creating) {
-    addMaterial = (
-      <MaterialEditForm
-        defaultTypeId={type.id}
-        onDone={() => setCreatingForId(undefined)}
-      />
-    );
-  } else {
-    addMaterial = (
-      <Button className="self-start" onClick={() => setCreatingForId(type.id)}>
-        Добавить материал
-      </Button>
-    );
-  }
-
   return (
     <PageLayout
-      back={back}
       title={type.name}
       actions={
         <div className="flex flex-wrap gap-2" data-testid="page-actions">
           <Button
             variant="outline"
             onClick={() => {
-              setCreatingForId(undefined);
               setEditingId(typeId);
             }}
           >
@@ -101,7 +75,18 @@ export default function TypePage() {
     >
       {type.deleted_at ? <HiddenMessage /> : null}
       {type.description ? <Typography>{type.description}</Typography> : null}
-      {addMaterial}
+      {type.deleted_at ? null : (
+        <Button
+          className="self-start"
+          onClick={() => {
+            void navigate(
+              `${pathsRouter.materialItemNew}?typeId=${String(type.id)}`,
+            );
+          }}
+        >
+          Добавить материал
+        </Button>
+      )}
       <MaterialCards query="" showHidden={false} typeId={typeId} />
     </PageLayout>
   );

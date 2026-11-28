@@ -29,7 +29,7 @@ test("renders the open actions palette", async () => {
 
   await screen.getByPlaceholder("Начать работу").click();
   await expect
-    .element(screen.getByText("Сделать поставку"))
+    .element(screen.getByText("Добавить поставку"))
     .toBeInTheDocument();
   await expect(viewport()).toMatchScreenshot();
 });

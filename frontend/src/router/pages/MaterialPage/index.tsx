@@ -20,7 +20,7 @@ export default function MaterialPage() {
             ? [
                 {
                   value: "supply",
-                  label: "Сделать поставку",
+                  label: "Добавить поставку",
                   onSelect: () => {
                     void navigate(pathsRouter.supply);
                   },

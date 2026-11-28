@@ -22,8 +22,6 @@ import HiddenMessage from "../HiddenMessage";
 import EditForm from "./EditForm";
 import SupplyRows from "./SupplyRows";
 
-const back = { to: pathsRouter.material, label: "Материалы" };
-
 interface VariantSuppliesProps {
   variantId: number;
 }
@@ -48,11 +46,11 @@ export default function VariantPage() {
     materials.query.isLoading ||
     types.query.isLoading
   ) {
-    return <PageLayout back={back} title="" />;
+    return <PageLayout title="" />;
   }
 
   if (!variant) {
-    return <PageLayout back={back} title="Запись не найдена" />;
+    return <PageLayout title="Запись не найдена" />;
   }
 
   const variantId = variant.id;
@@ -60,7 +58,7 @@ export default function VariantPage() {
 
   if (editing) {
     return (
-      <PageLayout back={back} title={variant.name}>
+      <PageLayout title={variant.name}>
         <EditForm entity={variant} onDone={() => setEditingId(undefined)} />
       </PageLayout>
     );
@@ -74,7 +72,6 @@ export default function VariantPage() {
 
   return (
     <PageLayout
-      back={back}
       title={variant.name}
       actions={
         <div className="flex flex-wrap gap-2" data-testid="page-actions">
@@ -106,15 +103,9 @@ export default function VariantPage() {
       {isFeatureEnabled("supply") ? (
         <div className="flex items-center gap-2 self-start">
           {variant.deleted_at ? null : (
-            <Button
-              onClick={() => {
-                void navigate(
-                  `${pathsRouter.supply}?variant=${String(variantId)}`,
-                );
-              }}
-            >
-              Сделать поставку
-            </Button>
+            <Link to={`${pathsRouter.supply}?variant=${String(variantId)}`}>
+              Добавить поставку
+            </Link>
           )}
           <Link to={`${pathsRouter.supplies}?variant=${String(variantId)}`}>
             Поставки
