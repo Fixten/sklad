@@ -22,7 +22,7 @@ async function pick(screen: Page, label: string, name: string) {
 
 test("renders the full supply details and edit action", async () => {
   stubPageApi(suppliesFixtures);
-  const screen = await renderPage(`${detailPath(200)}?variant=100`);
+  const screen = await renderPage(detailPath(200));
 
   await expect
     .element(screen.getByRole("heading", { name: "Доска 100x20", level: 1 }))
@@ -50,9 +50,6 @@ test("renders the full supply details and edit action", async () => {
     .element(screen.getByText("Дата: 2026-02-01"))
     .toBeInTheDocument();
   await expect
-    .element(screen.getByRole("link", { name: "← Поставки" }))
-    .toHaveAttribute("href", "/materials/supplies?variant=100");
-  await expect
     .element(screen.getByRole("button", { name: "Редактировать" }))
     .toBeInTheDocument();
   await expect
@@ -68,7 +65,7 @@ test("saves changed fields and stays on the supply page", async () => {
   await screen.getByLabelText("Количество").fill("5");
   await screen.getByLabelText("Цена закупки, всего").fill("600");
   await screen.getByLabelText("Описание").fill("Исправленная доска");
-  await screen.getByRole("button", { name: "Готово" }).click();
+  await screen.getByRole("button", { name: "Сохранить" }).click();
 
   await expect
     .element(screen.getByText("Количество: 5 м · Остаток: 5 м"))
@@ -94,26 +91,7 @@ test("saves changed fields and stays on the supply page", async () => {
   });
 });
 
-test("cancels editing and discards changes", async () => {
-  const requests = stubRoutes(pageRoutes(suppliesFixtures));
-  const screen = await renderPage(detailPath(200));
-
-  await screen.getByRole("button", { name: "Редактировать" }).click();
-  await screen.getByLabelText("Количество").fill("9");
-  await screen.getByLabelText("Описание").fill("Не сохранять");
-  await screen.getByRole("button", { name: "Отмена" }).click();
-
-  await expect
-    .element(screen.getByText("Количество: 4.5 м · Остаток: 4.5 м"))
-    .toBeInTheDocument();
-  await expect.element(screen.getByText("Доска для пола")).toBeInTheDocument();
-  await expect
-    .element(screen.getByText("Не сохранять"))
-    .not.toBeInTheDocument();
-  expect(requests.some((row) => row.method === "PATCH")).toBe(false);
-});
-
-test("ignores cancel while saving and returns to view after the patch", async () => {
+test("keeps entered values while saving and returns to view after the patch", async () => {
   let resolvePatch: () => void = () => undefined;
   const pendingPatch = new Promise<void>((resolve) => {
     resolvePatch = resolve;
@@ -133,12 +111,10 @@ test("ignores cancel while saving and returns to view after the patch", async ()
 
   await screen.getByRole("button", { name: "Редактировать" }).click();
   await screen.getByLabelText("Количество").fill("5");
-  await screen.getByRole("button", { name: "Готово" }).click();
+  await screen.getByRole("button", { name: "Сохранить" }).click();
   await expect
     .element(screen.getByRole("button", { name: "Сохраняем…" }))
     .toBeInTheDocument();
-
-  await screen.getByRole("button", { name: "Отмена" }).click();
   await expect.element(screen.getByLabelText("Количество")).toHaveValue(5);
 
   resolvePatch();
@@ -166,7 +142,7 @@ test("retargets the supply, updates its unit and shows the moved indication", as
     .element(screen.getByText("штука", { exact: false }))
     .toBeInTheDocument();
 
-  await screen.getByRole("button", { name: "Готово" }).click();
+  await screen.getByRole("button", { name: "Сохранить" }).click();
 
   await expect
     .element(screen.getByText("Поставка перенесена в «Саморез 35»"))
@@ -192,7 +168,7 @@ test("clears supplier, description and url with empty API values", async () => {
   await expect.element(supplier).toHaveValue("");
   await screen.getByLabelText("Описание").fill("");
   await screen.getByLabelText("Ссылка").fill("");
-  await screen.getByRole("button", { name: "Готово" }).click();
+  await screen.getByRole("button", { name: "Сохранить" }).click();
 
   await expect
     .element(screen.getByText("Поставщик: Столярный двор"))
@@ -222,7 +198,7 @@ test("shows an api error inline and preserves the entered values", async () => {
   await screen.getByRole("button", { name: "Редактировать" }).click();
   await screen.getByLabelText("Количество").fill("1");
   await screen.getByLabelText("Описание").fill("Сохранить значение");
-  await screen.getByRole("button", { name: "Готово" }).click();
+  await screen.getByRole("button", { name: "Сохранить" }).click();
 
   await expect
     .element(screen.getByText("Количество меньше уже израсходованного"))

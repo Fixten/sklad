@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams, useSearchParams } from "react-router";
+import { useParams } from "react-router";
 
 import { ApiError } from "@/api/api-error";
 import useMaterialData from "@/features/Material/useMaterial";
@@ -12,15 +12,14 @@ import PageLayout from "@/layout/PageLayout";
 import HiddenMessage from "@/router/pages/MaterialPage/HiddenMessage";
 import SupplyCard from "@/router/pages/MaterialPage/SuppliesPage/SupplyCard";
 import { resolveSupplyContext } from "@/router/pages/MaterialPage/SuppliesPage/supplyContext";
-import pathsRouter from "@/router/paths.router";
-import { Button } from "@ui/Button";
 import Typography from "@ui/Typography";
+
+import { EditActionButton } from "../ActionButtons";
 
 import SupplyEditForm from "./SupplyEditForm";
 
 export default function SupplyCardPage() {
   const { supplyId } = useParams();
-  const [searchParams] = useSearchParams();
   const id = Number(supplyId);
   const validId = Number.isInteger(id) && id > 0;
   const supply = useSupply(id);
@@ -30,14 +29,6 @@ export default function SupplyCardPage() {
   const types = useMaterialTypeData();
   const [editingId, setEditingId] = useState<number>();
   const [movedVariantId, setMovedVariantId] = useState<number>();
-  const variantParam = searchParams.get("variant");
-  const back = {
-    to:
-      variantParam !== null
-        ? `${pathsRouter.supplies}?variant=${encodeURIComponent(variantParam)}`
-        : pathsRouter.supplies,
-    label: "Поставки",
-  };
 
   if (!supply.isLoading && (supply.error || !supply.data)) {
     const notFound =
@@ -46,7 +37,6 @@ export default function SupplyCardPage() {
 
     return (
       <PageLayout
-        back={back}
         title={
           notFound ? "Поставка не найдена" : "Не удалось загрузить поставку"
         }
@@ -55,7 +45,7 @@ export default function SupplyCardPage() {
   }
 
   if (supply.isLoading || !supply.data) {
-    return <PageLayout back={back} title="" />;
+    return <PageLayout title="" />;
   }
 
   const currentSupply = supply.data;
@@ -69,7 +59,7 @@ export default function SupplyCardPage() {
     types.query.error ||
     (requiresSupplier && suppliers.query.error)
   ) {
-    return <PageLayout back={back} title="Не удалось загрузить поставку" />;
+    return <PageLayout title="Не удалось загрузить поставку" />;
   }
 
   if (
@@ -78,7 +68,7 @@ export default function SupplyCardPage() {
     types.query.isLoading ||
     (requiresSupplier && suppliers.query.isLoading)
   ) {
-    return <PageLayout back={back} title="" />;
+    return <PageLayout title="" />;
   }
 
   const supplierMap = suppliers.getMap();
@@ -106,12 +96,11 @@ export default function SupplyCardPage() {
 
   if (editing) {
     return (
-      <PageLayout back={back} title={title}>
+      <PageLayout title={title}>
         <SupplyEditForm
           supply={currentSupply}
           context={context}
           onDone={onDone}
-          onCancel={() => setEditingId(undefined)}
         />
       </PageLayout>
     );
@@ -119,18 +108,15 @@ export default function SupplyCardPage() {
 
   return (
     <PageLayout
-      back={back}
       title={title}
       actions={
         currentSupply.deleted_at ? undefined : (
-          <Button
+          <EditActionButton
             onClick={() => {
               setMovedVariantId(undefined);
               setEditingId(currentSupply.id);
             }}
-          >
-            Редактировать
-          </Button>
+          />
         )
       }
     >

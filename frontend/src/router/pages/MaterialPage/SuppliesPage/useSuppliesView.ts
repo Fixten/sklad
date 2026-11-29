@@ -60,9 +60,9 @@ export default function useSuppliesView(variantParam: string | null) {
     }))
     .map((item) => ({
       ...item,
-      to: `${generatePath(pathsRouter.supplyItem, {
+      to: generatePath(pathsRouter.supplyItem, {
         supplyId: String(item.supply.id),
-      })}${variantParam !== null ? `?variant=${encodeURIComponent(variantParam)}` : ""}`,
+      }),
     }))
     .filter((item) =>
       searchText(item.supply, item.context).includes(

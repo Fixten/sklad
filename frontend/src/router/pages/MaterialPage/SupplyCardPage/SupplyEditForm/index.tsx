@@ -15,7 +15,6 @@ interface Props {
   supply: SupplyModel;
   context: SupplyContext;
   onDone: (supply: SupplyModel) => void;
-  onCancel: () => void;
 }
 
 export default function SupplyEditForm(props: Props) {
@@ -25,14 +24,6 @@ export default function SupplyEditForm(props: Props) {
     props.onDone,
   );
   const shouldBlock = form.formState.isDirty && !form.formState.isSubmitting;
-
-  function onCancel() {
-    if (form.formState.isSubmitting) {
-      return;
-    }
-
-    props.onCancel();
-  }
 
   return (
     <Form
@@ -52,10 +43,7 @@ export default function SupplyEditForm(props: Props) {
           pending={form.formState.isSubmitting}
           pendingLabel="Сохраняем…"
         >
-          Готово
-        </Button>
-        <Button variant="outline" onClick={onCancel}>
-          Отмена
+          Сохранить
         </Button>
       </div>
       <LeaveGuard shouldBlock={shouldBlock} />

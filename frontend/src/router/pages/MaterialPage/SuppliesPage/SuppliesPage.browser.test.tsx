@@ -71,7 +71,7 @@ test("filters to one variant with its title, stock and a clear-control", async (
   await expect.element(screen.getByText("Доска для пола")).toBeInTheDocument();
   await expect
     .element(screen.getByRole("link", { name: "Доска 100x20" }).first())
-    .toHaveAttribute("href", "/materials/supplies/200?variant=100");
+    .toHaveAttribute("href", "/materials/supplies/200");
   await expect
     .element(screen.getByText("Саморезы для сборки"))
     .not.toBeInTheDocument();
@@ -89,34 +89,16 @@ test("filters to one variant with its title, stock and a clear-control", async (
 });
 
 test.each(["", "unknown value&flag"])(
-  "preserves the %j variant parameter in detail and back links",
+  "keeps detail links plain when variant parameter is %j",
   async (variantParam) => {
     stubPageApi(suppliesFixtures);
-    const encodedParam = encodeURIComponent(variantParam);
     const screen = await renderPage(
-      `${pathsRouter.supplies}?variant=${encodedParam}`,
+      `${pathsRouter.supplies}?variant=${encodeURIComponent(variantParam)}`,
     );
-    const supplyLink = screen
-      .getByRole("link", { name: "Доска 100x20" })
-      .first();
 
     await expect
-      .element(supplyLink)
-      .toHaveAttribute(
-        "href",
-        `/materials/supplies/200?variant=${encodedParam}`,
-      );
-    await supplyLink.click();
-
-    await expect
-      .element(screen.getByRole("heading", { name: "Доска 100x20", level: 1 }))
-      .toBeInTheDocument();
-    await expect
-      .element(screen.getByRole("link", { name: "← Поставки" }))
-      .toHaveAttribute(
-        "href",
-        `${pathsRouter.supplies}?variant=${encodedParam}`,
-      );
+      .element(screen.getByRole("link", { name: "Доска 100x20" }).first())
+      .toHaveAttribute("href", "/materials/supplies/200");
   },
 );
 
