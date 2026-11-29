@@ -433,6 +433,16 @@ describe("SupplyService", () => {
 
       expect(decided()).toEqual({ supplier_id: 3 });
     });
+
+    test("clears the supplier when supplier_id is null", () => {
+      const decided = decideFrom(view({ supplier_id: 2 }));
+
+      const row = service.update(1, { supplier_id: null });
+
+      expect(decided()).toEqual({ supplier_id: null });
+      expect(row.supplier_id).toBeNull();
+      expect(repo.getSupplierReference).not.toHaveBeenCalled();
+    });
   });
 
   describe("delete and restore", () => {

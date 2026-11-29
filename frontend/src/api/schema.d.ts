@@ -2184,7 +2184,7 @@ export interface paths {
                         quantity?: number | string;
                         url?: string;
                         material_variant_id?: number;
-                        supplier_id?: number;
+                        supplier_id?: number | null;
                     };
                 };
             };

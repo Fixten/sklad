@@ -3870,7 +3870,8 @@
                     "type": "integer"
                   },
                   "supplier_id": {
-                    "type": "integer"
+                    "type": "integer",
+                    "nullable": true
                   }
                 },
                 "additionalProperties": false
