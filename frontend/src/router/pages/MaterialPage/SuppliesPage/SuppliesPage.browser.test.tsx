@@ -56,8 +56,8 @@ test("renders every supply with its context, quantity, cost, supplier, url and d
     .element(screen.getByText("Дата: 2026-03-15"))
     .toBeInTheDocument();
   await expect
-    .element(screen.getByRole("link", { name: "Доска 100x20" }))
-    .not.toBeInTheDocument();
+    .element(screen.getByRole("link", { name: "Доска 100x20" }).first())
+    .toHaveAttribute("href", "/materials/supplies/200");
 });
 
 test("filters to one variant with its title, stock and a clear-control", async () => {
@@ -69,6 +69,9 @@ test("filters to one variant with its title, stock and a clear-control", async (
     .toBeInTheDocument();
   await expect.element(screen.getByText("Остаток: 7 м")).toBeInTheDocument();
   await expect.element(screen.getByText("Доска для пола")).toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("link", { name: "Доска 100x20" }).first())
+    .toHaveAttribute("href", "/materials/supplies/200?variant=100");
   await expect
     .element(screen.getByText("Саморезы для сборки"))
     .not.toBeInTheDocument();
@@ -84,6 +87,38 @@ test("filters to one variant with its title, stock and a clear-control", async (
     .element(screen.getByText("Саморезы для сборки"))
     .toBeInTheDocument();
 });
+
+test.each(["", "unknown value&flag"])(
+  "preserves the %j variant parameter in detail and back links",
+  async (variantParam) => {
+    stubPageApi(suppliesFixtures);
+    const encodedParam = encodeURIComponent(variantParam);
+    const screen = await renderPage(
+      `${pathsRouter.supplies}?variant=${encodedParam}`,
+    );
+    const supplyLink = screen
+      .getByRole("link", { name: "Доска 100x20" })
+      .first();
+
+    await expect
+      .element(supplyLink)
+      .toHaveAttribute(
+        "href",
+        `/materials/supplies/200?variant=${encodedParam}`,
+      );
+    await supplyLink.click();
+
+    await expect
+      .element(screen.getByRole("heading", { name: "Доска 100x20", level: 1 }))
+      .toBeInTheDocument();
+    await expect
+      .element(screen.getByRole("link", { name: "← Поставки" }))
+      .toHaveAttribute(
+        "href",
+        `${pathsRouter.supplies}?variant=${encodedParam}`,
+      );
+  },
+);
 
 test("hides the clear-control when viewing all supplies", async () => {
   stubPageApi(suppliesFixtures);

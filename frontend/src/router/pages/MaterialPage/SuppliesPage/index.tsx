@@ -31,6 +31,7 @@ export default function SuppliesPage() {
             key={item.supply.id}
             supply={item.supply}
             context={item.context}
+            to={item.to}
           />
         ))}
       </CardGrid>

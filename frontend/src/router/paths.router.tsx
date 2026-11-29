@@ -7,6 +7,7 @@ export default {
   materialVariantNew: "/materials/variant/new",
   supply: "/materials/supply",
   supplies: "/materials/supplies",
+  supplyItem: "/materials/supplies/:supplyId",
   suppliers: "/materials/suppliers",
   materialType: "/materials/type/:id",
   materialItem: "/materials/material/:id",

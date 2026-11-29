@@ -22,6 +22,9 @@ const MaterialCardPage = lazy(
 );
 const SuppliersPage = lazy(() => import("./pages/MaterialPage/SuppliersPage"));
 const SuppliesPage = lazy(() => import("./pages/MaterialPage/SuppliesPage"));
+const SupplyCardPage = lazy(
+  () => import("./pages/MaterialPage/SupplyCardPage"),
+);
 const SupplyPage = lazy(() => import("./pages/MaterialPage/SupplyPage"));
 const TypePage = lazy(() => import("./pages/MaterialPage/TypePage"));
 const VariantPage = lazy(() => import("./pages/MaterialPage/VariantPage"));
@@ -97,6 +100,10 @@ const router = createBrowserRouter([
             {
               path: pathsRouter.supplies,
               Component: SuppliesPage,
+            },
+            {
+              path: pathsRouter.supplyItem,
+              Component: SupplyCardPage,
             },
           ]
         : []),
