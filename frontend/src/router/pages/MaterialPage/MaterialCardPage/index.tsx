@@ -7,10 +7,10 @@ import useMaterialData, {
 import useMaterialTypeData from "@/features/MaterialType/useMaterialType";
 import PageLayout from "@/layout/PageLayout";
 import pathsRouter from "@/router/paths.router";
-import { Button } from "@ui/Button";
 import { toastSuccess } from "@ui/Toast";
 import Typography from "@ui/Typography";
 
+import { CreateActionButton, EditActionButton } from "../ActionButtons";
 import VariantCards from "../Catalog/VariantCards";
 import EntityActions from "../EntityActions";
 import HiddenMessage from "../HiddenMessage";
@@ -50,14 +50,22 @@ export default function MaterialCardPage() {
       title={material.name}
       actions={
         <div className="flex flex-wrap gap-2" data-testid="page-actions">
-          <Button
-            variant="outline"
+          {material.deleted_at ? null : (
+            <CreateActionButton
+              label="Добавить вариант"
+              onClick={() => {
+                void navigate(
+                  `${pathsRouter.materialVariantNew}?materialId=${String(materialId)}`,
+                );
+              }}
+            />
+          )}
+          <EditActionButton
+            deleted={!!material.deleted_at}
             onClick={() => {
               setEditingId(materialId);
             }}
-          >
-            {material.deleted_at ? "Переименовать" : "Редактировать"}
-          </Button>
+          />
           <EntityActions
             isHidden={!!material.deleted_at}
             onDelete={() => {
@@ -80,18 +88,6 @@ export default function MaterialCardPage() {
         <Typography>{material.description}</Typography>
       ) : null}
       {type ? <Typography variant="caption">{type.name}</Typography> : null}
-      {material.deleted_at ? null : (
-        <Button
-          className="self-start"
-          onClick={() => {
-            void navigate(
-              `${pathsRouter.materialVariantNew}?materialId=${String(materialId)}`,
-            );
-          }}
-        >
-          Добавить вариант
-        </Button>
-      )}
       <VariantCards query="" showHidden={false} materialId={materialId} />
     </PageLayout>
   );

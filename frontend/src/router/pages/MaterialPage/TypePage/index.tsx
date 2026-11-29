@@ -6,10 +6,10 @@ import useMaterialTypeData, {
 } from "@/features/MaterialType/useMaterialType";
 import PageLayout from "@/layout/PageLayout";
 import pathsRouter from "@/router/paths.router";
-import { Button } from "@ui/Button";
 import { toastSuccess } from "@ui/Toast";
 import Typography from "@ui/Typography";
 
+import { CreateActionButton, EditActionButton } from "../ActionButtons";
 import MaterialCards from "../Catalog/MaterialCards";
 import EntityActions from "../EntityActions";
 import HiddenMessage from "../HiddenMessage";
@@ -48,14 +48,22 @@ export default function TypePage() {
       title={type.name}
       actions={
         <div className="flex flex-wrap gap-2" data-testid="page-actions">
-          <Button
-            variant="outline"
+          {type.deleted_at ? null : (
+            <CreateActionButton
+              label="Добавить материал"
+              onClick={() => {
+                void navigate(
+                  `${pathsRouter.materialItemNew}?typeId=${String(type.id)}`,
+                );
+              }}
+            />
+          )}
+          <EditActionButton
+            deleted={!!type.deleted_at}
             onClick={() => {
               setEditingId(typeId);
             }}
-          >
-            {type.deleted_at ? "Переименовать" : "Редактировать"}
-          </Button>
+          />
           <EntityActions
             isHidden={!!type.deleted_at}
             onDelete={() => {
@@ -75,18 +83,6 @@ export default function TypePage() {
     >
       {type.deleted_at ? <HiddenMessage /> : null}
       {type.description ? <Typography>{type.description}</Typography> : null}
-      {type.deleted_at ? null : (
-        <Button
-          className="self-start"
-          onClick={() => {
-            void navigate(
-              `${pathsRouter.materialItemNew}?typeId=${String(type.id)}`,
-            );
-          }}
-        >
-          Добавить материал
-        </Button>
-      )}
       <MaterialCards query="" showHidden={false} typeId={typeId} />
     </PageLayout>
   );

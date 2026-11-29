@@ -11,11 +11,14 @@ import useVariantData, {
 } from "@/features/Variant/useVariant";
 import PageLayout from "@/layout/PageLayout";
 import pathsRouter from "@/router/paths.router";
-import { Button } from "@ui/Button";
-import Link from "@ui/Link";
 import { toastSuccess } from "@ui/Toast";
 import Typography from "@ui/Typography";
 
+import {
+  CreateActionButton,
+  EditActionButton,
+  SuppliesActionButton,
+} from "../ActionButtons";
 import EntityActions from "../EntityActions";
 import HiddenMessage from "../HiddenMessage";
 
@@ -75,9 +78,33 @@ export default function VariantPage() {
       title={variant.name}
       actions={
         <div className="flex flex-wrap gap-2" data-testid="page-actions">
-          <Button variant="outline" onClick={() => setEditingId(variantId)}>
-            {variant.deleted_at ? "Переименовать" : "Редактировать"}
-          </Button>
+          {isFeatureEnabled("supply") ? (
+            <>
+              {variant.deleted_at ? null : (
+                <CreateActionButton
+                  label="Добавить поставку"
+                  onClick={() => {
+                    void navigate(
+                      `${pathsRouter.supply}?variant=${String(variantId)}`,
+                    );
+                  }}
+                />
+              )}
+            </>
+          ) : null}
+          <EditActionButton
+            deleted={!!variant.deleted_at}
+            onClick={() => setEditingId(variantId)}
+          />
+          {isFeatureEnabled("supply") ? (
+            <SuppliesActionButton
+              onClick={() => {
+                void navigate(
+                  `${pathsRouter.supplies}?variant=${String(variantId)}`,
+                );
+              }}
+            />
+          ) : null}
           <EntityActions
             isHidden={!!variant.deleted_at}
             onDelete={() => {
@@ -100,18 +127,6 @@ export default function VariantPage() {
         Единица: {UnitLabels[variant.unit]}
       </Typography>
       {context ? <Typography variant="caption">{context}</Typography> : null}
-      {isFeatureEnabled("supply") ? (
-        <div className="flex items-center gap-2 self-start">
-          {variant.deleted_at ? null : (
-            <Link to={`${pathsRouter.supply}?variant=${String(variantId)}`}>
-              Добавить поставку
-            </Link>
-          )}
-          <Link to={`${pathsRouter.supplies}?variant=${String(variantId)}`}>
-            Поставки
-          </Link>
-        </div>
-      ) : null}
       <VariantSupplies variantId={variantId} />
     </PageLayout>
   );

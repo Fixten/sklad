@@ -538,28 +538,32 @@ test("opens the variant page from a card title", async () => {
     .toBeInTheDocument();
   await expect.element(screen.getByText(/2026-01-20/)).not.toBeInTheDocument();
   await expect
-    .element(screen.getByRole("link", { name: "Добавить поставку" }))
+    .element(screen.getByRole("button", { name: "Добавить поставку" }))
     .toBeInTheDocument();
 });
 
-test("links from a variant card to that variant's supplies", async () => {
+test("opens supplies from a variant card", async () => {
   stubPageApi(catalogFixtures);
   const screen = await renderPage();
   await switchLevel(screen, "Варианты");
   await userEvent.type(screen.getByLabelText("Поиск"), "саморез");
 
+  await screen.getByRole("button", { name: "Поставки" }).click();
+
   await expect
-    .element(screen.getByRole("link", { name: "Поставки" }))
-    .toHaveAttribute("href", "/materials/supplies?variant=101");
+    .element(screen.getByRole("heading", { name: "Поставки — Саморез 35" }))
+    .toBeInTheDocument();
 });
 
-test("links from the variant page to that variant's supplies", async () => {
+test("opens supplies from the variant page", async () => {
   stubPageApi(catalogFixtures);
   const screen = await renderPage("/materials/variant/100");
 
+  await screen.getByRole("button", { name: "Поставки" }).click();
+
   await expect
-    .element(screen.getByRole("link", { name: "Поставки" }))
-    .toHaveAttribute("href", "/materials/supplies?variant=100");
+    .element(screen.getByRole("heading", { name: "Поставки — Доска 100x20" }))
+    .toBeInTheDocument();
 });
 
 test("shows hidden parent context on the variant page", async () => {
@@ -609,7 +613,10 @@ test("starts a prefilled supply from a variant card", async () => {
   const screen = await renderPage();
   await switchLevel(screen, "Варианты");
 
-  await screen.getByRole("link", { name: "Добавить поставку" }).first().click();
+  await screen
+    .getByRole("button", { name: "Добавить поставку" })
+    .first()
+    .click();
 
   await expect
     .element(screen.getByRole("heading", { name: "Поставка" }))
@@ -624,7 +631,10 @@ test("starts a prefilled supply from the material page", async () => {
     .element(screen.getByRole("heading", { name: "Доска сосна", level: 1 }))
     .toBeInTheDocument();
 
-  await screen.getByRole("link", { name: "Добавить поставку" }).first().click();
+  await screen
+    .getByRole("button", { name: "Добавить поставку" })
+    .first()
+    .click();
 
   await expectPrefilledDoskaSupply(screen);
 });
@@ -636,7 +646,7 @@ test("starts a prefilled supply from the variant page", async () => {
     .element(screen.getByRole("heading", { name: "Доска 100x20", level: 1 }))
     .toBeInTheDocument();
 
-  await screen.getByRole("link", { name: "Добавить поставку" }).click();
+  await screen.getByRole("button", { name: "Добавить поставку" }).click();
 
   await expectPrefilledDoskaSupply(screen);
 });
@@ -1679,7 +1689,7 @@ test("restores a hidden variant from its page", async () => {
 
   await expect.element(screen.getByText("Скрыто")).not.toBeInTheDocument();
   await expect
-    .element(screen.getByRole("link", { name: "Добавить поставку" }))
+    .element(screen.getByRole("button", { name: "Добавить поставку" }))
     .toBeInTheDocument();
 });
 
@@ -1721,7 +1731,7 @@ test("hidden variant page offers only rename and restore", async () => {
     .toBeInTheDocument();
   await expect.element(screen.getByText("Скрыто")).toBeInTheDocument();
   await expect
-    .element(screen.getByRole("link", { name: "Добавить поставку" }))
+    .element(screen.getByRole("button", { name: "Добавить поставку" }))
     .not.toBeInTheDocument();
 });
 
