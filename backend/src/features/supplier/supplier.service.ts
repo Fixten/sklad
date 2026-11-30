@@ -35,7 +35,7 @@ export default class SupplierService {
   }
 
   getAll() {
-    return this.repository.getAllActive();
+    return this.repository.getAll();
   }
 
   create(supplier: SupplierCreateInput) {

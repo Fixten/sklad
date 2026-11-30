@@ -4303,10 +4303,10 @@
         "tags": [
           "Supplier"
         ],
-        "summary": "List active suppliers",
+        "summary": "List suppliers",
         "responses": {
           "200": {
-            "description": "Active suppliers",
+            "description": "Suppliers",
             "content": {
               "application/json": {
                 "schema": {
