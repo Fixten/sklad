@@ -221,7 +221,7 @@ test("shows a hidden supply without an edit action", async () => {
   });
   const screen = await renderPage(detailPath(200));
 
-  await expect.element(screen.getByText("Скрыто")).toBeInTheDocument();
+  await expect.element(screen.getByText("Скрыто").first()).toBeInTheDocument();
   await expect
     .element(screen.getByRole("button", { name: "Редактировать" }))
     .not.toBeInTheDocument();
@@ -254,4 +254,85 @@ test("shows a not-found message for a missing supply", async () => {
   await expect
     .element(screen.getByRole("heading", { name: "Поставка не найдена" }))
     .toBeInTheDocument();
+});
+
+test("hard-deletes a supply from its page and returns to supplies", async () => {
+  const requests = stubRoutes(pageRoutes(suppliesFixtures));
+  const screen = await renderPage(detailPath(200));
+
+  await screen.getByRole("button", { name: "Удалить" }).click();
+  await screen.getByRole("button", { name: "Да" }).click();
+
+  await expect.element(screen.getByText("Удалено")).toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("heading", { name: "Поставки", level: 1 }))
+    .toBeInTheDocument();
+  expect(
+    requests.some(
+      (request) =>
+        request.method === "DELETE" && request.path === "/api/supply/200",
+    ),
+  ).toBe(true);
+});
+
+test("soft-deletes a consumed supply and keeps it hidden on the page", async () => {
+  stubPageApi(suppliesFixtures);
+  const screen = await renderPage(detailPath(202));
+
+  await screen.getByRole("button", { name: "Удалить" }).click();
+  await screen.getByRole("button", { name: "Да" }).click();
+
+  await expect.element(screen.getByText("Удалено")).toBeInTheDocument();
+  await expect.element(screen.getByText("Скрыто").first()).toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("button", { name: "Восстановить" }))
+    .toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("button", { name: "Редактировать" }))
+    .not.toBeInTheDocument();
+});
+
+test("restores a hidden supply from its page", async () => {
+  stubPageApi({
+    ...suppliesFixtures,
+    supplies: (suppliesFixtures.supplies ?? []).map((supply) =>
+      supply.id === 200
+        ? { ...supply, deleted_at: "2026-04-01T00:00:00.000Z" }
+        : supply,
+    ),
+  });
+  const screen = await renderPage(detailPath(200));
+
+  await screen.getByRole("button", { name: "Восстановить" }).click();
+
+  await expect.element(screen.getByText("Скрыто")).not.toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("button", { name: "Редактировать" }))
+    .toBeInTheDocument();
+});
+
+test("shows restore failures as a toast and keeps the supply hidden", async () => {
+  const routes = pageRoutes({
+    ...suppliesFixtures,
+    supplies: (suppliesFixtures.supplies ?? []).map((supply) =>
+      supply.id === 200
+        ? { ...supply, deleted_at: "2026-04-01T00:00:00.000Z" }
+        : supply,
+    ),
+  });
+  stubRoutes({
+    ...routes,
+    "/api/supply/restore/{id}": {
+      post: () => errorResponse(409, "Не удалось восстановить"),
+    },
+  });
+  const screen = await renderPage(detailPath(200));
+
+  await expect.element(screen.getByText("Скрыто").first()).toBeInTheDocument();
+  await screen.getByRole("button", { name: "Восстановить" }).click();
+
+  await expect
+    .element(screen.getByText("Не удалось восстановить поставку"))
+    .toBeInTheDocument();
+  await expect.element(screen.getByText("Скрыто").first()).toBeInTheDocument();
 });

@@ -32,7 +32,7 @@ export function registerSupplyOpenApi(registry: OpenAPIRegistry) {
     method: "get",
     path: base,
     tags: ["Supply"],
-    summary: "List active supplies with their remaining stock",
+    summary: "List supplies with their remaining stock",
     request: queryOf(supplyListQueryZ),
     responses: {
       200: { description: "Supplies", content: jsonContent(z.array(supply)) },

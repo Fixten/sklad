@@ -42,9 +42,10 @@ The user reviews recorded material purchases, checks what remains available, and
 ### Deleting
 
 - A delete action is available on the supply card in the list and on the supply's page.
-- The user confirms in place before deletion; there are no dialogs. Cancelling leaves the supply unchanged.
-- A supply with no historical references is removed permanently.
-- A supply that is still referenced is hidden instead. The user is told it was hidden because it is still referenced and can be restored.
+- The user confirms before the deletion happens.
+- The confirmation explains that a referenced entity will be hidden, not deleted.
+- After confirming, the user sees a single “Удалено” message.
+- Referenced supplies become hidden and can be restored from the list or page.
 - Deleting a supply does not change historical material consumption.
 
 ### Hidden supplies
@@ -52,7 +53,7 @@ The user reviews recorded material purchases, checks what remains available, and
 - A "показать скрытые" toggle reveals hidden supply cards, marked as hidden.
 - Hidden supplies cannot be edited; their pages offer restore only.
 - Restoring makes a supply active again and returns its remaining quantity to stock.
-- If restoring fails, the page explains the problem and the supply stays hidden.
+- If restoring fails, the user sees an error message and the supply stays hidden.
 
 ## Important cases
 

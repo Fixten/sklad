@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import type { SupplyModel } from "@/features/Supply/Supply.model";
 import { formatUnitCost } from "@/features/Supply/supplyFormRules";
 import { UnitShortLabels } from "@/features/units";
@@ -13,6 +15,7 @@ interface Props {
   context: SupplyContext;
   to?: string;
   showPurchasePrice?: boolean;
+  actions?: ReactNode;
 }
 
 export default function SupplyCard(props: Props) {
@@ -29,6 +32,8 @@ export default function SupplyCard(props: Props) {
       title={props.context.variant?.name ?? "Поставка"}
       to={props.to}
       description={props.supply.description ?? ""}
+      actions={props.actions}
+      hidden={!!props.supply.deleted_at}
       content={
         <>
           {contextNames ? (

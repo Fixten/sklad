@@ -117,10 +117,10 @@ export default class SupplyService {
     const views = this.repository.getFilteredViews({
       material_variant_id: materialVariantId,
     });
-    const remaining = views.reduce(
-      (total, view) => total + view.quantity - view.consumed_quantity,
-      0,
-    );
+    const remaining = views.reduce((total, view) => {
+      if (view.deleted_at) return total;
+      return total + view.quantity - view.consumed_quantity;
+    }, 0);
     return {
       material_variant_id: materialVariantId,
       unit: variant.unit,

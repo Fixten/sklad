@@ -1,20 +1,22 @@
 import { useState } from "react";
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 
 import { ApiError } from "@/api/api-error";
 import useMaterialData from "@/features/Material/useMaterial";
 import useMaterialTypeData from "@/features/MaterialType/useMaterialType";
 import useSupplierData from "@/features/Supplier/useSupplier";
 import type { SupplyModel } from "@/features/Supply/Supply.model";
-import { useSupply } from "@/features/Supply/useSupply";
+import { useSupply, useSupplyMutations } from "@/features/Supply/useSupply";
 import useVariantData from "@/features/Variant/useVariant";
 import PageLayout from "@/layout/PageLayout";
-import HiddenMessage from "@/router/pages/MaterialPage/HiddenMessage";
 import SupplyCard from "@/router/pages/MaterialPage/SuppliesPage/SupplyCard";
 import { resolveSupplyContext } from "@/router/pages/MaterialPage/SuppliesPage/supplyContext";
+import pathsRouter from "@/router/paths.router";
+import { toastError, toastSuccess } from "@ui/Toast";
 import Typography from "@ui/Typography";
 
 import { EditActionButton } from "../ActionButtons";
+import EntityActions from "../EntityActions";
 
 import SupplyEditForm from "./SupplyEditForm";
 
@@ -22,18 +24,24 @@ export default function SupplyCardPage() {
   const { supplyId } = useParams();
   const id = Number(supplyId);
   const validId = Number.isInteger(id) && id > 0;
+  const navigate = useNavigate();
   const supply = useSupply(id);
   const suppliers = useSupplierData();
   const variants = useVariantData();
   const materials = useMaterialData();
   const types = useMaterialTypeData();
+  const mutations = useSupplyMutations();
   const [editingId, setEditingId] = useState<number>();
   const [movedVariantId, setMovedVariantId] = useState<number>();
+  const [deletePendingOutcome, setDeletePendingOutcome] = useState(false);
 
   if (!supply.isLoading && (supply.error || !supply.data)) {
     const notFound =
       !validId ||
       (supply.error instanceof ApiError && supply.error.status === 404);
+    if (deletePendingOutcome && notFound) {
+      return <PageLayout title="" />;
+    }
 
     return (
       <PageLayout
@@ -81,7 +89,7 @@ export default function SupplyCardPage() {
   });
   const title = context.variant?.name ?? "Поставка";
   const currentVariantId = currentSupply.material_variant_id;
-  const editing = editingId === currentSupply.id;
+  const editing = !currentSupply.deleted_at && editingId === currentSupply.id;
   const movedVariant =
     movedVariantId === undefined ? undefined : variantMap.get(movedVariantId);
 
@@ -96,7 +104,7 @@ export default function SupplyCardPage() {
 
   if (editing) {
     return (
-      <PageLayout title={title}>
+      <PageLayout title={title} hidden={!!currentSupply.deleted_at}>
         <SupplyEditForm
           supply={currentSupply}
           context={context}
@@ -109,18 +117,48 @@ export default function SupplyCardPage() {
   return (
     <PageLayout
       title={title}
+      hidden={!!currentSupply.deleted_at}
       actions={
-        currentSupply.deleted_at ? undefined : (
-          <EditActionButton
-            onClick={() => {
-              setMovedVariantId(undefined);
-              setEditingId(currentSupply.id);
+        <div className="flex flex-wrap gap-2" data-testid="page-actions">
+          {currentSupply.deleted_at ? null : (
+            <EditActionButton
+              onClick={() => {
+                setMovedVariantId(undefined);
+                setEditingId(currentSupply.id);
+              }}
+            />
+          )}
+          <EntityActions
+            isHidden={!!currentSupply.deleted_at}
+            onDelete={() => {
+              mutations.removeMutation.mutate(currentSupply.id, {
+                onSuccess: () => {
+                  toastSuccess("Удалено");
+                  setDeletePendingOutcome(true);
+                  void supply.refetch().then((result) => {
+                    if (
+                      result.error instanceof ApiError &&
+                      result.error.status === 404
+                    ) {
+                      void navigate(pathsRouter.supplies);
+                      return;
+                    }
+                    setDeletePendingOutcome(false);
+                  });
+                },
+              });
             }}
+            onRestore={() =>
+              mutations.restoreMutation.mutate(currentSupply.id, {
+                onError: () => toastError("Не удалось восстановить поставку"),
+              })
+            }
+            deleteBusy={mutations.removeMutation.isPending}
+            restoreBusy={mutations.restoreMutation.isPending}
           />
-        )
+        </div>
       }
     >
-      {currentSupply.deleted_at ? <HiddenMessage /> : null}
       {movedVariant ? (
         <Typography>
           {`Поставка перенесена в «${movedVariant.name}»`}

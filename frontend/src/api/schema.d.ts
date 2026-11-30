@@ -1868,7 +1868,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List active supplies with their remaining stock */
+        /** List supplies with their remaining stock */
         get: {
             parameters: {
                 query?: {

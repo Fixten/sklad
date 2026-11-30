@@ -53,7 +53,7 @@ The user maintains the material catalog — Material Types, Materials, and Mater
 - Editing a Material changes: name, description, and the Type it belongs to.
 - Editing a Variant changes: name, unit, and the Material it belongs to.
 - A Variant's unit is read-only once the variant has supplies or production usage; the page indicates that the unit cannot change.
-- Saving with missing or invalid values shows the problem on the page and does not save. Cancelling discards changes.
+- Saving with missing or invalid values shows the problem on the page and does not save. Saving keeps the user on the page.
 
 ### Deleting
 

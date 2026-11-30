@@ -196,3 +196,77 @@ test("keeps the variant in the create link from an empty filtered list", async (
     .element(screen.getByRole("link", { name: "Добавить поставку" }))
     .toHaveAttribute("href", `${pathsRouter.supply}?variant=101`);
 });
+
+test("shows the hidden toggle only when hidden supplies exist", async () => {
+  stubPageApi(suppliesFixtures);
+  const screen = await renderPage(pathsRouter.supplies);
+
+  await expect
+    .element(screen.getByRole("button", { name: "Показать скрытые" }))
+    .not.toBeInTheDocument();
+});
+
+test("toggles hidden supplies and restores from a list card", async () => {
+  const hiddenSupply = {
+    ...(suppliesFixtures.supplies?.[0] ?? {
+      id: 200,
+      material_variant_id: 100,
+      unit: "meters" as const,
+      quantity: 4.5,
+      remaining_quantity: 4.5,
+      purchase_price: 450,
+      unit_purchase_cost: 100,
+      created_at: "2026-02-01T12:00:00.000Z",
+    }),
+    id: 299,
+    description: "Скрытая поставка",
+    deleted_at: "2026-04-01T00:00:00.000Z",
+  };
+  const requests = stubPageApi({
+    ...suppliesFixtures,
+    supplies: [...(suppliesFixtures.supplies ?? []), hiddenSupply],
+  });
+  const screen = await renderPage(pathsRouter.supplies);
+
+  await expect
+    .element(screen.getByText("Скрытая поставка"))
+    .not.toBeInTheDocument();
+  await screen.getByRole("button", { name: "Показать скрытые" }).click();
+  await expect
+    .element(screen.getByText("Скрытая поставка"))
+    .toBeInTheDocument();
+  await expect.element(screen.getByText("Скрыто")).toBeInTheDocument();
+
+  await screen.getByRole("button", { name: "Восстановить" }).click();
+
+  await expect
+    .element(screen.getByText("Скрытая поставка"))
+    .toBeInTheDocument();
+  expect(
+    requests.some(
+      (request) =>
+        request.method === "POST" && request.path === "/api/supply/restore/299",
+    ),
+  ).toBe(true);
+});
+
+test("deletes a supply from the list card", async () => {
+  const requests = stubPageApi(suppliesFixtures);
+  const screen = await renderPage(pathsRouter.supplies);
+  await userEvent.type(screen.getByLabelText("Поиск"), "саморез");
+
+  await screen.getByRole("button", { name: "Удалить" }).click();
+  await expect.element(screen.getByText("Удалить?")).toBeInTheDocument();
+  await screen.getByRole("button", { name: "Да" }).click();
+
+  await expect.element(screen.getByText("Удалено")).toBeInTheDocument();
+  await expect
+    .element(screen.getByText("Саморезы для сборки"))
+    .not.toBeInTheDocument();
+  expect(
+    requests.some(
+      (request) =>
+        request.method === "DELETE" && request.path === "/api/supply/202",
+    ),
+  ).toBe(true);
+});

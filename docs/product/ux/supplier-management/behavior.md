@@ -23,7 +23,7 @@ The user maintains the suppliers referenced by material purchases so their names
 ### Supplier page and editing
 
 - A supplier page shows its name, description, link, and contact information.
-- Editing happens on the supplier's page, not in the list. Cancelling discards changes.
+- Editing happens on the supplier's page, not in the list. Saving keeps the user on the page.
 - Name is required. Description, link, and contact information are optional.
 - Saving with missing or invalid values shows the problem on the page and does not save.
 - Editing a supplier updates the supplier information shown for its supplies without changing those supplies.
@@ -37,9 +37,10 @@ The user maintains the suppliers referenced by material purchases so their names
 ### Deleting
 
 - A delete action is available on the supplier card in the list and on the supplier's page.
-- The user confirms in place before deletion; there are no dialogs. Cancelling leaves the supplier unchanged.
-- A supplier that no supply references is removed permanently.
-- A supplier referenced by supplies is hidden instead. The user is told it was hidden because it is still referenced and can be restored.
+- The user confirms before the deletion happens.
+- The confirmation explains that a referenced entity will be hidden, not deleted.
+- After confirming, the user sees a single “Удалено” message.
+- Referenced suppliers become hidden and can be restored from the list or page.
 - Hiding a supplier does not change existing supplies or their supplier history.
 
 ### Hidden suppliers
@@ -47,7 +48,7 @@ The user maintains the suppliers referenced by material purchases so their names
 - A "показать скрытые" toggle reveals hidden supplier cards, marked as hidden.
 - Hidden suppliers cannot be edited and cannot be selected for new supplies; their pages offer restore only.
 - Restoring makes a supplier available for supplies again.
-- Restoring can fail when another active supplier now uses the same name. The page explains that the name is taken and the supplier stays hidden.
+- Restoring can fail when another active supplier now uses the same name. The user sees an error message and the supplier stays hidden.
 
 ## Important cases
 

@@ -122,12 +122,15 @@ describe("SupplyService", () => {
         unit: "pieces",
         deleted_at: null,
       });
-      repo.getFilteredViews.mockReturnValue([]);
+      repo.getFilteredViews.mockReturnValue([
+        view({ quantity: 3, consumed_quantity: 1, deleted_at: new Date() }),
+        view({ id: 2, quantity: 5, consumed_quantity: 2 }),
+      ]);
 
       expect(service.getStock(1)).toEqual({
         material_variant_id: 1,
         unit: "pieces",
-        quantity: 0,
+        quantity: 3,
       });
     });
 

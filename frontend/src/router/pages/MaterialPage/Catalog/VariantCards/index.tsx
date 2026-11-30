@@ -35,7 +35,7 @@ export default function VariantCards(props: Props) {
   const query = props.query.trim().toLowerCase();
   const materialMap = materials.getMap();
   const typeMap = types.getMap();
-  const supplyStats = supplyStatsByVariant(supplies.getAllData());
+  const supplyStats = supplyStatsByVariant(supplies.getActiveData());
   const materialOf = (variant: VariantModel) =>
     materialMap.get(variant.material_id);
   const typeOf = (material?: MaterialModel) =>

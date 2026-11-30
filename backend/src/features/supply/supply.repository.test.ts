@@ -122,7 +122,7 @@ describe("SupplyRepository", () => {
     expect(view!.consumed_quantity).toBe(0);
   });
 
-  test("getAllViews excludes soft-deleted supplies", () => {
+  test("getFilteredViews includes soft-deleted supplies", () => {
     const supplyId = addSupply(1250);
     db.client
       .update(supplySchema)
@@ -130,7 +130,11 @@ describe("SupplyRepository", () => {
       .where(eq(supplySchema.id, supplyId))
       .run();
 
-    expect(repository.getFilteredViews()).toEqual([]);
+    const views = repository.getFilteredViews();
+
+    expect(views).toHaveLength(1);
+    expect(views[0]!.id).toBe(supplyId);
+    expect(views[0]!.deleted_at).toBeInstanceOf(Date);
   });
 
   test("getAllViews filters by variant", () => {

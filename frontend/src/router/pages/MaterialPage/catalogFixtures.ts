@@ -407,6 +407,27 @@ export const pageRoutes = (fixtures: PageFixtures = {}) => {
 
         return row;
       },
+      delete: ({ path }: { path: string }) => {
+        const id = idFrom(path);
+        const index = supplies.findIndex((supply) => supply.id === id);
+        if (index === -1) return errorResponse(404, "Поставка не найдена");
+        const row = supplies[index];
+        if (row === undefined) return errorResponse(404, "Поставка не найдена");
+        if (row.remaining_quantity < row.quantity) {
+          row.deleted_at = "2026-04-01T10:00:00.000Z";
+        } else {
+          supplies.splice(index, 1);
+        }
+        return { message: "deleted" };
+      },
+    },
+    "/api/supply/restore/{id}": {
+      post: ({ path }: { path: string }) => {
+        const row = supplies.find((supply) => supply.id === idFrom(path));
+        if (!row) return errorResponse(404, "Поставка не найдена");
+        row.deleted_at = null;
+        return row;
+      },
     },
   };
 };
