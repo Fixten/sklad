@@ -11,7 +11,7 @@ export default function SuppliesEmpty(props: Props) {
       <Typography variant="caption" className="text-muted-foreground">
         Поставок нет
       </Typography>
-      <Link to={props.createTo}>Сделать поставку</Link>
+      <Link to={props.createTo}>Добавить поставку</Link>
     </div>
   );
 }

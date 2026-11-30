@@ -880,6 +880,10 @@ recipe of its own. The sidebar tokens exist in the palette but the shipped shell
 uses the header; if a sidebar appears it takes `--sidebar*` verbatim — all of
 which now sit on the same forest ladder.
 
+**Back links (decision).** The app does not render in-page “back” links (e.g. “← Материалы”). Up/navigation is handled by the global header/nav and by browser history. Do not add fixed parent back links to detail or create pages; deep links and refresh rely on the shell nav, not on a page-local back affordance.
+
+**Page-level form Cancel (decision).** Full-page create/edit forms do not show a Cancel button. The primary action is submit (e.g. “Сохранить”); users leave via browser Back or global navigation. This does not apply to in-context confirmations (for example delete confirmation popovers may still offer Cancel) where cancelling an ephemeral action is part of that control.
+
 ### Separator & Loading
 
 `Separator` is a Base UI separator on `bg-border` at `h-px` (horizontal) — never a
@@ -944,6 +948,8 @@ noticeable. A quiet no-op is acceptable for imperceptible waits.
 - **Don't** communicate status or error by color alone — pair it with a message or
   icon.
 - **Don't** disable a control to communicate that its action is loading.
+- **Don't** add in-page back links to detail/create pages; use header nav and browser back instead.
+- **Don't** add Cancel buttons to full-page create/edit forms (use submit + navigation away); keep Cancel only inside ephemeral confirmations where it belongs.
 - **Don't** style Penpot text with a typography asset or an off-scale face — bind a
   `typography.*` token.
 - **Don't** maintain or introduce a light theme unless the product requirements

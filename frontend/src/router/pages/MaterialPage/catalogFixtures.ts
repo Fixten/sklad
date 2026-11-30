@@ -177,7 +177,7 @@ export const pageRoutes = (fixtures: PageFixtures = {}) => {
   const types = (fixtures.types ?? []).map((row) => ({ ...row }));
   const variants = (fixtures.variants ?? []).map((row) => ({ ...row }));
   const suppliers = fixtures.suppliers ?? supplierFixtures;
-  const supplies = fixtures.supplies ?? [];
+  const supplies = (fixtures.supplies ?? []).map((row) => ({ ...row }));
 
   const active = <T extends { deleted_at?: string | null }>(rows: T[]) =>
     rows.filter((row) => !row.deleted_at);
@@ -370,6 +370,63 @@ export const pageRoutes = (fixtures: PageFixtures = {}) => {
               (supply) => supply.material_variant_id === Number(variantId),
             )
           : supplies;
+      },
+    },
+    "/api/supply/{id}": {
+      get: ({ path }: { path: string }) => {
+        const row = supplies.find((supply) => supply.id === idFrom(path));
+        return row ?? errorResponse(404, "Поставка не найдена");
+      },
+      patch: ({
+        body,
+        path,
+      }: {
+        body: Record<string, unknown>;
+        path: string;
+      }) => {
+        const row = supplies.find((supply) => supply.id === idFrom(path));
+        if (!row) return errorResponse(404, "Поставка не найдена");
+
+        const variantId = Number(
+          body.material_variant_id ?? row.material_variant_id,
+        );
+        const variant = variants.find((item) => item.id === variantId);
+        if (!variant) return errorResponse(400, "Вариант не найден");
+
+        const consumed = row.quantity - row.remaining_quantity;
+        const quantity = Number(body.quantity ?? row.quantity);
+        const purchasePrice = Number(body.purchase_price ?? row.purchase_price);
+        Object.assign(row, body, {
+          material_variant_id: variant.id,
+          quantity,
+          purchase_price: purchasePrice,
+          unit: variant.unit,
+          remaining_quantity: quantity - consumed,
+          unit_purchase_cost: quantity === 0 ? 0 : purchasePrice / quantity,
+        });
+
+        return row;
+      },
+      delete: ({ path }: { path: string }) => {
+        const id = idFrom(path);
+        const index = supplies.findIndex((supply) => supply.id === id);
+        if (index === -1) return errorResponse(404, "Поставка не найдена");
+        const row = supplies[index];
+        if (row === undefined) return errorResponse(404, "Поставка не найдена");
+        if (row.remaining_quantity < row.quantity) {
+          row.deleted_at = "2026-04-01T10:00:00.000Z";
+        } else {
+          supplies.splice(index, 1);
+        }
+        return { message: "deleted" };
+      },
+    },
+    "/api/supply/restore/{id}": {
+      post: ({ path }: { path: string }) => {
+        const row = supplies.find((supply) => supply.id === idFrom(path));
+        if (!row) return errorResponse(404, "Поставка не найдена");
+        row.deleted_at = null;
+        return row;
       },
     },
   };

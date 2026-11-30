@@ -56,7 +56,7 @@ test("creates a supply through the UI and the stock reflects it", async ({
 
   await page.goto("/materials");
   await page.getByPlaceholder("Начать работу").click();
-  await page.getByText("Сделать поставку").click();
+  await page.getByText("Добавить поставку").click();
 
   await expect(page).toHaveURL("/materials/supply");
   await expect(page.getByRole("heading", { name: "Поставка" })).toBeVisible();

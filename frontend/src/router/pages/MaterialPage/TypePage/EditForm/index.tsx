@@ -82,9 +82,6 @@ export default function TypeEditForm(props: Props) {
         >
           Сохранить
         </Button>
-        <Button onClick={props.onDone} variant="outline">
-          Отмена
-        </Button>
       </div>
     </Form>
   );

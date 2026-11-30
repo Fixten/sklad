@@ -383,7 +383,9 @@ describe("supplier and supply e2e", () => {
       expect(deleted.body).toEqual({
         message: `${String(created.id)} deleted`,
       });
-      expect(listOf(await request(app).get("/api/supply"))).toHaveLength(0);
+      const afterDelete = listOf(await request(app).get("/api/supply"));
+      expect(afterDelete).toHaveLength(1);
+      expect(afterDelete[0]!.deleted_at).toBeTruthy();
 
       const restored = await request(app).post(
         `/api/supply/restore/${String(created.id)}`,

@@ -1868,7 +1868,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List active supplies with their remaining stock */
+        /** List supplies with their remaining stock */
         get: {
             parameters: {
                 query?: {
@@ -2184,7 +2184,7 @@ export interface paths {
                         quantity?: number | string;
                         url?: string;
                         material_variant_id?: number;
-                        supplier_id?: number;
+                        supplier_id?: number | null;
                     };
                 };
             };

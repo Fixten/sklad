@@ -56,8 +56,8 @@ test("renders every supply with its context, quantity, cost, supplier, url and d
     .element(screen.getByText("Дата: 2026-03-15"))
     .toBeInTheDocument();
   await expect
-    .element(screen.getByRole("link", { name: "Доска 100x20" }))
-    .not.toBeInTheDocument();
+    .element(screen.getByRole("link", { name: "Доска 100x20" }).first())
+    .toHaveAttribute("href", "/materials/supplies/200");
 });
 
 test("filters to one variant with its title, stock and a clear-control", async () => {
@@ -69,6 +69,9 @@ test("filters to one variant with its title, stock and a clear-control", async (
     .toBeInTheDocument();
   await expect.element(screen.getByText("Остаток: 7 м")).toBeInTheDocument();
   await expect.element(screen.getByText("Доска для пола")).toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("link", { name: "Доска 100x20" }).first())
+    .toHaveAttribute("href", "/materials/supplies/200");
   await expect
     .element(screen.getByText("Саморезы для сборки"))
     .not.toBeInTheDocument();
@@ -84,6 +87,20 @@ test("filters to one variant with its title, stock and a clear-control", async (
     .element(screen.getByText("Саморезы для сборки"))
     .toBeInTheDocument();
 });
+
+test.each(["", "unknown value&flag"])(
+  "keeps detail links plain when variant parameter is %j",
+  async (variantParam) => {
+    stubPageApi(suppliesFixtures);
+    const screen = await renderPage(
+      `${pathsRouter.supplies}?variant=${encodeURIComponent(variantParam)}`,
+    );
+
+    await expect
+      .element(screen.getByRole("link", { name: "Доска 100x20" }).first())
+      .toHaveAttribute("href", "/materials/supplies/200");
+  },
+);
 
 test("hides the clear-control when viewing all supplies", async () => {
   stubPageApi(suppliesFixtures);
@@ -165,7 +182,7 @@ test("offers to create the first supply from an empty list", async () => {
 
   await expect.element(screen.getByText("Поставок нет")).toBeInTheDocument();
   await expect
-    .element(screen.getByRole("link", { name: "Сделать поставку" }))
+    .element(screen.getByRole("link", { name: "Добавить поставку" }))
     .toHaveAttribute("href", pathsRouter.supply);
 });
 
@@ -176,6 +193,80 @@ test("keeps the variant in the create link from an empty filtered list", async (
   await expect.element(screen.getByText("Поставок нет")).toBeInTheDocument();
   await expect.element(screen.getByText("Остаток: 0 шт")).toBeInTheDocument();
   await expect
-    .element(screen.getByRole("link", { name: "Сделать поставку" }))
+    .element(screen.getByRole("link", { name: "Добавить поставку" }))
     .toHaveAttribute("href", `${pathsRouter.supply}?variant=101`);
+});
+
+test("shows the hidden toggle only when hidden supplies exist", async () => {
+  stubPageApi(suppliesFixtures);
+  const screen = await renderPage(pathsRouter.supplies);
+
+  await expect
+    .element(screen.getByRole("button", { name: "Показать скрытые" }))
+    .not.toBeInTheDocument();
+});
+
+test("toggles hidden supplies and restores from a list card", async () => {
+  const hiddenSupply = {
+    ...(suppliesFixtures.supplies?.[0] ?? {
+      id: 200,
+      material_variant_id: 100,
+      unit: "meters" as const,
+      quantity: 4.5,
+      remaining_quantity: 4.5,
+      purchase_price: 450,
+      unit_purchase_cost: 100,
+      created_at: "2026-02-01T12:00:00.000Z",
+    }),
+    id: 299,
+    description: "Скрытая поставка",
+    deleted_at: "2026-04-01T00:00:00.000Z",
+  };
+  const requests = stubPageApi({
+    ...suppliesFixtures,
+    supplies: [...(suppliesFixtures.supplies ?? []), hiddenSupply],
+  });
+  const screen = await renderPage(pathsRouter.supplies);
+
+  await expect
+    .element(screen.getByText("Скрытая поставка"))
+    .not.toBeInTheDocument();
+  await screen.getByRole("button", { name: "Показать скрытые" }).click();
+  await expect
+    .element(screen.getByText("Скрытая поставка"))
+    .toBeInTheDocument();
+  await expect.element(screen.getByText("Скрыто")).toBeInTheDocument();
+
+  await screen.getByRole("button", { name: "Восстановить" }).click();
+
+  await expect
+    .element(screen.getByText("Скрытая поставка"))
+    .toBeInTheDocument();
+  expect(
+    requests.some(
+      (request) =>
+        request.method === "POST" && request.path === "/api/supply/restore/299",
+    ),
+  ).toBe(true);
+});
+
+test("deletes a supply from the list card", async () => {
+  const requests = stubPageApi(suppliesFixtures);
+  const screen = await renderPage(pathsRouter.supplies);
+  await userEvent.type(screen.getByLabelText("Поиск"), "саморез");
+
+  await screen.getByRole("button", { name: "Удалить" }).click();
+  await expect.element(screen.getByText("Удалить?")).toBeInTheDocument();
+  await screen.getByRole("button", { name: "Да" }).click();
+
+  await expect.element(screen.getByText("Удалено")).toBeInTheDocument();
+  await expect
+    .element(screen.getByText("Саморезы для сборки"))
+    .not.toBeInTheDocument();
+  expect(
+    requests.some(
+      (request) =>
+        request.method === "DELETE" && request.path === "/api/supply/202",
+    ),
+  ).toBe(true);
 });

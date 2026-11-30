@@ -14,9 +14,13 @@ import {
   pageRoutes,
   suppliesFixtures,
 } from "./catalogFixtures";
+import CreateMaterialPage from "./CreateMaterialPage";
+import CreateTypePage from "./CreateTypePage";
+import CreateVariantPage from "./CreateVariantPage";
 import MaterialCardPage from "./MaterialCardPage";
 import SuppliersPage from "./SuppliersPage";
 import SuppliesPage from "./SuppliesPage";
+import SupplyCardPage from "./SupplyCardPage";
 import SupplyPage from "./SupplyPage";
 import TypePage from "./TypePage";
 import VariantPage from "./VariantPage";
@@ -41,8 +45,18 @@ export const renderPage = async (
         element: <AppLayout />,
         children: [
           { path: pathsRouter.material, element: <MaterialPage /> },
+          { path: pathsRouter.materialTypeNew, element: <CreateTypePage /> },
+          {
+            path: pathsRouter.materialItemNew,
+            element: <CreateMaterialPage />,
+          },
+          {
+            path: pathsRouter.materialVariantNew,
+            element: <CreateVariantPage />,
+          },
           { path: pathsRouter.supply, element: <SupplyPage /> },
           { path: pathsRouter.supplies, element: <SuppliesPage /> },
+          { path: pathsRouter.supplyItem, element: <SupplyCardPage /> },
           { path: pathsRouter.suppliers, element: <SuppliersPage /> },
           { path: pathsRouter.materialType, element: <TypePage /> },
           { path: pathsRouter.materialItem, element: <MaterialCardPage /> },
@@ -65,7 +79,7 @@ export type Page = Awaited<ReturnType<typeof renderPage>>;
 
 export const openSupplyPage = async (screen: Page) => {
   await screen.getByPlaceholder("Начать работу").click();
-  await screen.getByText("Сделать поставку").click();
+  await screen.getByText("Добавить поставку").click();
 
   const heading = screen.getByRole("heading", { name: "Поставка" });
   await expect.element(heading).toBeInTheDocument();

@@ -3453,7 +3453,7 @@
         "tags": [
           "Supply"
         ],
-        "summary": "List active supplies with their remaining stock",
+        "summary": "List supplies with their remaining stock",
         "parameters": [
           {
             "schema": {
@@ -3870,7 +3870,8 @@
                     "type": "integer"
                   },
                   "supplier_id": {
-                    "type": "integer"
+                    "type": "integer",
+                    "nullable": true
                   }
                 },
                 "additionalProperties": false

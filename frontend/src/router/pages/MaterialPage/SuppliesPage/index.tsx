@@ -1,9 +1,14 @@
+import { useState } from "react";
 import { useSearchParams } from "react-router";
 
+import { useSupplyMutations } from "@/features/Supply/useSupply";
 import PageLayout from "@/layout/PageLayout";
-import CardGrid from "@/router/pages/MaterialPage/Catalog/CardList/CardGrid";
+import CardGrid from "@/router/pages/MaterialPage/Catalog/CardGrid";
 import SearchField from "@/router/pages/MaterialPage/Catalog/SearchField";
-import pathsRouter from "@/router/paths.router";
+import { Button } from "@ui/Button";
+import { toastError, toastSuccess } from "@ui/Toast";
+
+import EntityActions from "../EntityActions";
 
 import SuppliesEmpty from "./SuppliesEmpty";
 import SupplyCard from "./SupplyCard";
@@ -12,29 +17,64 @@ import VariantSummary from "./VariantSummary";
 
 export default function SuppliesPage() {
   const [searchParams] = useSearchParams();
-  const view = useSuppliesView(searchParams.get("variant"));
+  const [showHidden, setShowHidden] = useState(false);
+  const view = useSuppliesView(searchParams.get("variant"), showHidden);
+  const mutations = useSupplyMutations();
+  const effectiveShowHidden = view.hasHidden && showHidden;
 
   return (
     <PageLayout
-      back={{ to: pathsRouter.material, label: "Материалы" }}
       title={view.variant ? `Поставки — ${view.variant.name}` : "Поставки"}
     >
       {view.variant && !view.loading ? (
         <VariantSummary variant={view.variant} stock={view.stock} />
       ) : null}
       <SearchField value={view.query} onChange={view.setQuery} />
+      {view.hasHidden && (
+        <div className="flex flex-wrap items-center justify-end gap-4">
+          <Button
+            onClick={() => setShowHidden((value) => !value)}
+            aria-pressed={effectiveShowHidden}
+            variant="ghost"
+          >
+            {effectiveShowHidden ? "Скрыть скрытые" : "Показать скрытые"}
+          </Button>
+        </div>
+      )}
       <CardGrid
         loading={view.loading}
         count={view.items.length}
         empty={<SuppliesEmpty createTo={view.createTo} />}
       >
-        {view.items.map((item) => (
-          <SupplyCard
-            key={item.supply.id}
-            supply={item.supply}
-            context={item.context}
-          />
-        ))}
+        {view.items.map((item) => {
+          const hidden = !!item.supply.deleted_at;
+          return (
+            <SupplyCard
+              key={item.supply.id}
+              supply={item.supply}
+              context={item.context}
+              to={item.to}
+              actions={
+                <EntityActions
+                  isHidden={hidden}
+                  onDelete={() =>
+                    mutations.removeMutation.mutate(item.supply.id, {
+                      onSuccess: () => toastSuccess("Удалено"),
+                    })
+                  }
+                  onRestore={() =>
+                    mutations.restoreMutation.mutate(item.supply.id, {
+                      onError: () =>
+                        toastError("Не удалось восстановить поставку"),
+                    })
+                  }
+                  deleteBusy={mutations.removeMutation.isPending}
+                  restoreBusy={mutations.restoreMutation.isPending}
+                />
+              }
+            />
+          );
+        })}
       </CardGrid>
     </PageLayout>
   );

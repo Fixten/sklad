@@ -1,19 +1,35 @@
+import { lazy } from "react";
 import { createBrowserRouter } from "react-router";
 
 import { isFeatureEnabled, isMaterialEnabled } from "@/config/features";
 import AppLayout from "@/layout/App.layout";
 import Home from "@/router/pages/Home";
 
-import MaterialPage from "./pages/MaterialPage";
-import MaterialCardPage from "./pages/MaterialPage/MaterialCardPage";
-import SuppliersPage from "./pages/MaterialPage/SuppliersPage";
-import SuppliesPage from "./pages/MaterialPage/SuppliesPage";
-import SupplyPage from "./pages/MaterialPage/SupplyPage";
-import TypePage from "./pages/MaterialPage/TypePage";
-import VariantPage from "./pages/MaterialPage/VariantPage";
-import ProductTemplatePage from "./pages/ProductTemplatePage";
-import SettingsPage from "./pages/SettingsPage";
 import pathsRouter from "./paths.router";
+
+const MaterialPage = lazy(() => import("./pages/MaterialPage"));
+const CreateMaterialPage = lazy(
+  () => import("./pages/MaterialPage/CreateMaterialPage"),
+);
+const CreateTypePage = lazy(
+  () => import("./pages/MaterialPage/CreateTypePage"),
+);
+const CreateVariantPage = lazy(
+  () => import("./pages/MaterialPage/CreateVariantPage"),
+);
+const MaterialCardPage = lazy(
+  () => import("./pages/MaterialPage/MaterialCardPage"),
+);
+const SuppliersPage = lazy(() => import("./pages/MaterialPage/SuppliersPage"));
+const SuppliesPage = lazy(() => import("./pages/MaterialPage/SuppliesPage"));
+const SupplyCardPage = lazy(
+  () => import("./pages/MaterialPage/SupplyCardPage"),
+);
+const SupplyPage = lazy(() => import("./pages/MaterialPage/SupplyPage"));
+const TypePage = lazy(() => import("./pages/MaterialPage/TypePage"));
+const VariantPage = lazy(() => import("./pages/MaterialPage/VariantPage"));
+const ProductTemplatePage = lazy(() => import("./pages/ProductTemplatePage"));
+const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 
 const router = createBrowserRouter([
   {
@@ -36,6 +52,18 @@ const router = createBrowserRouter([
             {
               path: pathsRouter.material,
               Component: MaterialPage,
+            },
+            {
+              path: pathsRouter.materialTypeNew,
+              Component: CreateTypePage,
+            },
+            {
+              path: pathsRouter.materialItemNew,
+              Component: CreateMaterialPage,
+            },
+            {
+              path: pathsRouter.materialVariantNew,
+              Component: CreateVariantPage,
             },
             {
               path: pathsRouter.materialType,
@@ -72,6 +100,10 @@ const router = createBrowserRouter([
             {
               path: pathsRouter.supplies,
               Component: SuppliesPage,
+            },
+            {
+              path: pathsRouter.supplyItem,
+              Component: SupplyCardPage,
             },
           ]
         : []),

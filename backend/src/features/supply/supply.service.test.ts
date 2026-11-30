@@ -122,12 +122,15 @@ describe("SupplyService", () => {
         unit: "pieces",
         deleted_at: null,
       });
-      repo.getFilteredViews.mockReturnValue([]);
+      repo.getFilteredViews.mockReturnValue([
+        view({ quantity: 3, consumed_quantity: 1, deleted_at: new Date() }),
+        view({ id: 2, quantity: 5, consumed_quantity: 2 }),
+      ]);
 
       expect(service.getStock(1)).toEqual({
         material_variant_id: 1,
         unit: "pieces",
-        quantity: 0,
+        quantity: 3,
       });
     });
 
@@ -432,6 +435,16 @@ describe("SupplyService", () => {
       service.update(1, { supplier_id: 3 });
 
       expect(decided()).toEqual({ supplier_id: 3 });
+    });
+
+    test("clears the supplier when supplier_id is null", () => {
+      const decided = decideFrom(view({ supplier_id: 2 }));
+
+      const row = service.update(1, { supplier_id: null });
+
+      expect(decided()).toEqual({ supplier_id: null });
+      expect(row.supplier_id).toBeNull();
+      expect(repo.getSupplierReference).not.toHaveBeenCalled();
     });
   });
 

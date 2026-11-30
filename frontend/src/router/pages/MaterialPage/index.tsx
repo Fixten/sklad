@@ -20,7 +20,7 @@ export default function MaterialPage() {
             ? [
                 {
                   value: "supply",
-                  label: "Сделать поставку",
+                  label: "Добавить поставку",
                   onSelect: () => {
                     void navigate(pathsRouter.supply);
                   },
@@ -34,6 +34,27 @@ export default function MaterialPage() {
                 },
               ]
             : []),
+          {
+            value: "material-new",
+            label: "Добавить материал",
+            onSelect: () => {
+              void navigate(pathsRouter.materialItemNew);
+            },
+          },
+          {
+            value: "type-new",
+            label: "Добавить тип",
+            onSelect: () => {
+              void navigate(pathsRouter.materialTypeNew);
+            },
+          },
+          {
+            value: "variant-new",
+            label: "Добавить вариант",
+            onSelect: () => {
+              void navigate(pathsRouter.materialVariantNew);
+            },
+          },
           ...(isFeatureEnabled("supplier")
             ? [
                 {

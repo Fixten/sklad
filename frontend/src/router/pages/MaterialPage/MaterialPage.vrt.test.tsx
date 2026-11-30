@@ -29,7 +29,7 @@ test("renders the open actions palette", async () => {
 
   await screen.getByPlaceholder("Начать работу").click();
   await expect
-    .element(screen.getByText("Сделать поставку"))
+    .element(screen.getByText("Добавить поставку"))
     .toBeInTheDocument();
   await expect(viewport()).toMatchScreenshot();
 });
@@ -102,7 +102,8 @@ test("renders the material create form", async () => {
   stubPageApi(catalogFixtures);
   const screen = await renderPage();
 
-  await screen.getByRole("button", { name: "Добавить материал" }).click();
+  await screen.getByPlaceholder("Начать работу").click();
+  await screen.getByRole("option", { name: "Добавить материал" }).click();
   await expect.element(page.getByLabelText("Название")).toBeInTheDocument();
   await expect(viewport()).toMatchScreenshot();
 });
@@ -114,5 +115,38 @@ test("renders the catalog with hidden cards revealed", async () => {
   await screen.getByRole("button", { name: "Показать скрытые" }).click();
   await expect.element(page.getByText("Скрытый тип")).toBeInTheDocument();
   await expect.element(page.getByText("Скрытый материал")).toBeInTheDocument();
+  await expect(viewport()).toMatchScreenshot();
+});
+
+test("renders the hidden type card page", async () => {
+  stubPageApi(catalogFixtures);
+  await renderPage("/materials/type/3");
+
+  await expect
+    .element(page.getByRole("heading", { name: "Скрытый тип", level: 1 }))
+    .toBeInTheDocument();
+  await expect.element(page.getByText("Скрыто")).toBeInTheDocument();
+  await expect(viewport()).toMatchScreenshot();
+});
+
+test("renders the hidden material card page", async () => {
+  stubPageApi(catalogFixtures);
+  await renderPage("/materials/material/12");
+
+  await expect
+    .element(page.getByRole("heading", { name: "Скрытый материал", level: 1 }))
+    .toBeInTheDocument();
+  await expect.element(page.getByText("Скрыто")).toBeInTheDocument();
+  await expect(viewport()).toMatchScreenshot();
+});
+
+test("renders the hidden variant card page", async () => {
+  stubPageApi(catalogFixtures);
+  await renderPage("/materials/variant/102");
+
+  await expect
+    .element(page.getByRole("heading", { name: "Скрытый вариант", level: 1 }))
+    .toBeInTheDocument();
+  await expect.element(page.getByText("Скрыто")).toBeInTheDocument();
   await expect(viewport()).toMatchScreenshot();
 });

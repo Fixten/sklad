@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { generatePath } from "react-router";
 
 import type { MaterialModel } from "@/features/Material/Material.model";
@@ -11,7 +12,7 @@ import type { VariantModel } from "@/features/Variant/Variant.model";
 import pathsRouter from "@/router/paths.router";
 import { toastSuccess } from "@ui/Toast";
 
-import EntityActions from "../../../EntityActions";
+import EntityActions from "../../EntityActions";
 import CardGrid from "../CardGrid";
 import CatalogCard from "../CatalogCard";
 import VariantCardContent from "../CatalogCard/VariantCardContent";
@@ -22,6 +23,7 @@ interface Props {
   query: string;
   showHidden: boolean;
   materialId?: number;
+  setHasHidden?: (value: boolean) => void;
 }
 
 export default function VariantCards(props: Props) {
@@ -33,7 +35,7 @@ export default function VariantCards(props: Props) {
   const query = props.query.trim().toLowerCase();
   const materialMap = materials.getMap();
   const typeMap = types.getMap();
-  const supplyStats = supplyStatsByVariant(supplies.getAllData());
+  const supplyStats = supplyStatsByVariant(supplies.getActiveData());
   const materialOf = (variant: VariantModel) =>
     materialMap.get(variant.material_id);
   const typeOf = (material?: MaterialModel) =>
@@ -45,15 +47,19 @@ export default function VariantCards(props: Props) {
       .join(" ")
       .toLowerCase();
   };
-  const rows = props.showHidden
-    ? variants.getAllData()
-    : variants.getActiveData();
-  const visible = rows.filter(
-    (variant) =>
-      (props.materialId === undefined ||
-        variant.material_id === props.materialId) &&
-      searchText(variant).includes(query),
-  );
+  const matchesQuery = (variant: VariantModel) =>
+    (props.materialId === undefined ||
+      variant.material_id === props.materialId) &&
+    searchText(variant).includes(query);
+  const matching = variants.getAllData().filter(matchesQuery);
+  const visible = props.showHidden
+    ? matching
+    : matching.filter((variant) => !variant.deleted_at);
+
+  const { setHasHidden } = props;
+  useEffect(() => {
+    setHasHidden?.(matching.some((variant) => !!variant.deleted_at));
+  }, [matching, setHasHidden]);
 
   return (
     <CardGrid
@@ -76,6 +82,7 @@ export default function VariantCards(props: Props) {
             to={generatePath(pathsRouter.materialVariant, {
               id: String(variant.id),
             })}
+            hidden={hidden}
             content={
               <VariantCardContent
                 variant={variant}

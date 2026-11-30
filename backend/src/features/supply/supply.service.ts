@@ -30,7 +30,11 @@ export interface SupplyCreateInput {
   supplier_id?: number;
 }
 
-export type SupplyUpdateInput = Partial<SupplyCreateInput>;
+export type SupplyUpdateInput = Partial<
+  Omit<SupplyCreateInput, "supplier_id">
+> & {
+  supplier_id?: number | null;
+};
 
 export interface SupplyRow {
   id: number;
@@ -113,10 +117,10 @@ export default class SupplyService {
     const views = this.repository.getFilteredViews({
       material_variant_id: materialVariantId,
     });
-    const remaining = views.reduce(
-      (total, view) => total + view.quantity - view.consumed_quantity,
-      0,
-    );
+    const remaining = views.reduce((total, view) => {
+      if (view.deleted_at) return total;
+      return total + view.quantity - view.consumed_quantity;
+    }, 0);
     return {
       material_variant_id: materialVariantId,
       unit: variant.unit,
@@ -224,8 +228,10 @@ export default class SupplyService {
     return this.repository.getAllBySupplier(supplierId);
   }
 
-  private resolveSupplierId(supplierId: number | undefined): number | null {
-    if (supplierId === undefined) return null;
+  private resolveSupplierId(
+    supplierId: number | null | undefined,
+  ): number | null {
+    if (supplierId === undefined || supplierId === null) return null;
     const supplier = this.repository.getSupplierReference(supplierId);
     if (!supplier) throw new Error(ErrorMessages.ITEM_NOT_FOUND);
     return supplier.id;

@@ -88,7 +88,7 @@ test("closes on an outside pointerdown", async () => {
   await screen.getByPlaceholder("Начать работу").click();
   await expect.element(screen.getByRole("listbox")).toBeInTheDocument();
 
-  await screen.getByText("Снаружи").click();
+  await screen.getByTestId("command-palette-overlay").click();
 
   await expect.element(screen.getByRole("listbox")).not.toBeInTheDocument();
 });

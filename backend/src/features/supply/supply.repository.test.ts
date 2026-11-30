@@ -50,13 +50,14 @@ describe("SupplyRepository", () => {
     db.close();
   });
 
-  function addSupply(quantity: number) {
+  function addSupply(quantity: number, supplierId?: number) {
     const [supply] = db.client
       .insert(supplySchema)
       .values({
         purchase_price: 12550,
         quantity,
         material_variant_id: variantId,
+        supplier_id: supplierId ?? null,
       })
       .returning()
       .all();
@@ -121,7 +122,7 @@ describe("SupplyRepository", () => {
     expect(view!.consumed_quantity).toBe(0);
   });
 
-  test("getAllViews excludes soft-deleted supplies", () => {
+  test("getFilteredViews includes soft-deleted supplies", () => {
     const supplyId = addSupply(1250);
     db.client
       .update(supplySchema)
@@ -129,7 +130,11 @@ describe("SupplyRepository", () => {
       .where(eq(supplySchema.id, supplyId))
       .run();
 
-    expect(repository.getFilteredViews()).toEqual([]);
+    const views = repository.getFilteredViews();
+
+    expect(views).toHaveLength(1);
+    expect(views[0]!.id).toBe(supplyId);
+    expect(views[0]!.deleted_at).toBeInstanceOf(Date);
   });
 
   test("getAllViews filters by variant", () => {
@@ -212,6 +217,23 @@ describe("SupplyRepository", () => {
 
       expect(result.quantity).toBe(3000);
       expect(repository.requireViewById(id).quantity).toBe(3000);
+    });
+
+    test("persists a cleared supplier", () => {
+      const [supplier] = db.client
+        .insert(supplierSchema)
+        .values({ name: "Lumber Co" })
+        .returning()
+        .all();
+      const id = addSupply(1250, supplier!.id);
+      expect(repository.requireViewById(id).supplier_id).toBe(supplier!.id);
+
+      const result = repository.updateAtomically(id, () => ({
+        supplier_id: null,
+      }));
+
+      expect(result.supplier_id).toBeNull();
+      expect(repository.requireViewById(id).supplier_id).toBeNull();
     });
 
     test("decide sees the row as it stands", () => {

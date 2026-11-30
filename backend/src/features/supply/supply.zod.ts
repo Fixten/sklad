@@ -39,7 +39,9 @@ export const supplyCreateZ = z
   })
   .strict();
 
-export const supplyPatchZ = supplyCreateZ.partial();
+export const supplyPatchZ = supplyCreateZ
+  .partial()
+  .extend({ supplier_id: z.int().nullable().optional() });
 
 export const supplyListQueryZ = z
   .object({

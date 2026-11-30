@@ -22,6 +22,15 @@ export default function useSupplyData(params: SupplyListQuery) {
 
 export type SupplyData = ReturnType<typeof useSupplyData>;
 
+export function useSupply(id: number) {
+  return useQuery({
+    queryKey: [...queryKey, "detail", id],
+    queryFn: () => api.get(id),
+    retry: retryApiError,
+    enabled: Number.isInteger(id) && id > 0,
+  });
+}
+
 export function useSupplyMutations() {
   return useApiMutations(queryKey, api);
 }

@@ -1,28 +1,23 @@
 import { useState } from "react";
+import { generatePath } from "react-router";
 
-import type { MaterialModel } from "@/features/Material/Material.model";
 import useMaterialData from "@/features/Material/useMaterial";
-import type { MaterialTypeModel } from "@/features/MaterialType/MaterialType.model";
 import useMaterialTypeData from "@/features/MaterialType/useMaterialType";
-import type { SupplierModel } from "@/features/Supplier/Supplier.model";
 import useSupplierData from "@/features/Supplier/useSupplier";
 import type { SupplyModel } from "@/features/Supply/Supply.model";
 import useSupplyData from "@/features/Supply/useSupply";
-import type { Unit } from "@/features/units";
 import useVariantData from "@/features/Variant/useVariant";
-import type { VariantModel } from "@/features/Variant/Variant.model";
-import { supplyStatsByVariant } from "@/router/pages/MaterialPage/Catalog/CardList/VariantCards/supplyStats";
+import { supplyStatsByVariant } from "@/router/pages/MaterialPage/Catalog/VariantCards/supplyStats";
 import pathsRouter from "@/router/paths.router";
 
-export interface SupplyContext {
-  variant?: VariantModel;
-  material?: MaterialModel;
-  type?: MaterialTypeModel;
-  supplier?: SupplierModel;
-  unit: Unit;
-}
+import { resolveSupplyContext, type SupplyContext } from "./supplyContext";
 
-export default function useSuppliesView(variantParam: string | null) {
+export type { SupplyContext } from "./supplyContext";
+
+export default function useSuppliesView(
+  variantParam: string | null,
+  showHidden: boolean,
+) {
   const supplies = useSupplyData({});
   const suppliers = useSupplierData();
   const variants = useVariantData();
@@ -38,25 +33,6 @@ export default function useSuppliesView(variantParam: string | null) {
   const materialMap = materials.getMap();
   const typeMap = types.getMap();
 
-  function contextOf(supply: SupplyModel): SupplyContext {
-    const contextVariant = variantMap.get(supply.material_variant_id);
-    const material = contextVariant
-      ? materialMap.get(contextVariant.material_id)
-      : undefined;
-    const supplier =
-      supply.supplier_id === undefined || supply.supplier_id === null
-        ? undefined
-        : supplierMap.get(supply.supplier_id);
-
-    return {
-      variant: contextVariant,
-      material,
-      type: material ? typeMap.get(material.material_type_id) : undefined,
-      supplier,
-      unit: contextVariant?.unit ?? supply.unit,
-    };
-  }
-
   function searchText(supply: SupplyModel, context: SupplyContext): string {
     return [
       supply.description,
@@ -70,20 +46,37 @@ export default function useSuppliesView(variantParam: string | null) {
       .toLowerCase();
   }
 
-  const rows = supplies
-    .getActiveData()
+  const variantRows = supplies
+    .getAllData()
     .filter((supply) =>
       variant ? supply.material_variant_id === variant.id : true,
     );
-  const items = rows
-    .map((supply) => ({ supply, context: contextOf(supply) }))
+  const activeRows = variantRows.filter((supply) => !supply.deleted_at);
+  const normalizedQuery = query.trim().toLowerCase();
+  const matching = variantRows
+    .map((supply) => ({
+      supply,
+      context: resolveSupplyContext(supply, {
+        variants: variantMap,
+        materials: materialMap,
+        types: typeMap,
+        suppliers: supplierMap,
+      }),
+    }))
     .filter((item) =>
-      searchText(item.supply, item.context).includes(
-        query.trim().toLowerCase(),
-      ),
+      searchText(item.supply, item.context).includes(normalizedQuery),
     );
+  const hasHidden = matching.some((item) => !!item.supply.deleted_at);
+  const items = (
+    showHidden ? matching : matching.filter((item) => !item.supply.deleted_at)
+  ).map((item) => ({
+    ...item,
+    to: generatePath(pathsRouter.supplyItem, {
+      supplyId: String(item.supply.id),
+    }),
+  }));
   const stock = variant
-    ? (supplyStatsByVariant(rows).get(variant.id)?.stock ?? 0)
+    ? (supplyStatsByVariant(activeRows).get(variant.id)?.stock ?? 0)
     : 0;
   const createTo = variant
     ? `${pathsRouter.supply}?variant=${String(variant.id)}`
@@ -96,6 +89,7 @@ export default function useSuppliesView(variantParam: string | null) {
     createTo,
     query,
     setQuery,
+    hasHidden,
     loading:
       supplies.query.isLoading ||
       suppliers.query.isLoading ||

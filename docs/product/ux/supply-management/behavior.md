@@ -10,7 +10,7 @@ The user reviews recorded material purchases, checks what remains available, and
 2. The supplies page shows each recorded supply as a detailed card. When opened for a variant, it shows only that variant's supplies and its remaining stock.
 3. The user finds a supply by searching its description, supplier, or Material Variant, Material, and Type names. When viewing one variant, the user can return to all supplies.
 4. The user opens a supply's page to view or edit it. The user can also delete a supply or restore it if hidden.
-5. To record another purchase, the user starts "Сделать поставку". When viewing one variant, that variant is already selected in the creation flow.
+5. To record another purchase, the user starts "Добавить поставку". When viewing one variant, that variant is already selected in the creation flow.
 
 ## Behavior
 
@@ -26,7 +26,7 @@ The user reviews recorded material purchases, checks what remains available, and
 ### Supply page and editing
 
 - A supply page shows its full details and its Material Variant, Material, and Type as context.
-- Editing happens on the supply's page, not in the list. Cancelling discards changes.
+- Editing happens on the supply's page, not in the list. Saving keeps the user on the page.
 - The user can change quantity, total purchase price, supplier, description, link, and Material Variant.
 - Quantity must be greater than zero. Pieces are whole numbers; meters allow up to three decimal places.
 - Purchase price is the total for the supplied quantity. It may be zero but not negative. The unit purchase cost is calculated from quantity and price.
@@ -36,15 +36,16 @@ The user reviews recorded material purchases, checks what remains available, and
 
 ### Creating
 
-- "Сделать поставку" opens the existing supply creation flow.
+- "Добавить поставку" opens the existing supply creation flow.
 - When started from a single variant's supplies, that variant is preselected and can be changed in the creation flow.
 
 ### Deleting
 
 - A delete action is available on the supply card in the list and on the supply's page.
-- The user confirms in place before deletion; there are no dialogs. Cancelling leaves the supply unchanged.
-- A supply with no historical references is removed permanently.
-- A supply that is still referenced is hidden instead. The user is told it was hidden because it is still referenced and can be restored.
+- The user confirms before the deletion happens.
+- The confirmation explains that a referenced entity will be hidden, not deleted.
+- After confirming, the user sees a single “Удалено” message.
+- Referenced supplies become hidden and can be restored from the list or page.
 - Deleting a supply does not change historical material consumption.
 
 ### Hidden supplies
@@ -52,7 +53,7 @@ The user reviews recorded material purchases, checks what remains available, and
 - A "показать скрытые" toggle reveals hidden supply cards, marked as hidden.
 - Hidden supplies cannot be edited; their pages offer restore only.
 - Restoring makes a supply active again and returns its remaining quantity to stock.
-- If restoring fails, the page explains the problem and the supply stays hidden.
+- If restoring fails, the user sees an error message and the supply stays hidden.
 
 ## Important cases
 

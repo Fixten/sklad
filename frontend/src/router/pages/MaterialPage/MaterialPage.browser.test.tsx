@@ -49,6 +49,11 @@ const switchLevel = async (screen: Page, label: string) => {
   await screen.getByRole("option", { name: label }).click();
 };
 
+const selectCommandAction = async (screen: Page, label: string) => {
+  await screen.getByPlaceholder("Начать работу").click();
+  await screen.getByRole("option", { name: label }).click();
+};
+
 test("renders only the palette line at rest", async () => {
   stubPageApi();
   const screen = await renderPage();
@@ -70,7 +75,7 @@ test("opens the actions palette with the supply action", async () => {
     .element(screen.getByRole("listbox", { name: "Действия" }))
     .toBeInTheDocument();
   await expect
-    .element(screen.getByText("Сделать поставку"))
+    .element(screen.getByText("Добавить поставку"))
     .toBeInTheDocument();
 });
 
@@ -103,9 +108,6 @@ test("opens the supplies page from the palette", async () => {
   await expect
     .element(screen.getByRole("heading", { name: "Поставки" }))
     .toBeInTheDocument();
-  await expect
-    .element(screen.getByRole("link", { name: "← Материалы" }))
-    .toBeInTheDocument();
 });
 
 test("opens the suppliers page from the palette", async () => {
@@ -117,9 +119,6 @@ test("opens the suppliers page from the palette", async () => {
 
   await expect
     .element(screen.getByRole("heading", { name: "Поставщики" }))
-    .toBeInTheDocument();
-  await expect
-    .element(screen.getByRole("link", { name: "← Материалы" }))
     .toBeInTheDocument();
 });
 
@@ -133,7 +132,7 @@ test("hides the supply entries in the palette when the supply flag is off", asyn
   await expect.element(screen.getByText("Поставщики")).toBeInTheDocument();
   await expect.element(screen.getByText("Поставки")).not.toBeInTheDocument();
   await expect
-    .element(screen.getByText("Сделать поставку"))
+    .element(screen.getByText("Добавить поставку"))
     .not.toBeInTheDocument();
 });
 
@@ -539,28 +538,32 @@ test("opens the variant page from a card title", async () => {
     .toBeInTheDocument();
   await expect.element(screen.getByText(/2026-01-20/)).not.toBeInTheDocument();
   await expect
-    .element(screen.getByRole("button", { name: "Сделать поставку" }))
+    .element(screen.getByRole("button", { name: "Добавить поставку" }))
     .toBeInTheDocument();
 });
 
-test("links from a variant card to that variant's supplies", async () => {
+test("opens supplies from a variant card", async () => {
   stubPageApi(catalogFixtures);
   const screen = await renderPage();
   await switchLevel(screen, "Варианты");
   await userEvent.type(screen.getByLabelText("Поиск"), "саморез");
 
+  await screen.getByRole("button", { name: "Поставки" }).click();
+
   await expect
-    .element(screen.getByRole("link", { name: "Поставки" }))
-    .toHaveAttribute("href", "/materials/supplies?variant=101");
+    .element(screen.getByRole("heading", { name: "Поставки — Саморез 35" }))
+    .toBeInTheDocument();
 });
 
-test("links from the variant page to that variant's supplies", async () => {
+test("opens supplies from the variant page", async () => {
   stubPageApi(catalogFixtures);
   const screen = await renderPage("/materials/variant/100");
 
+  await screen.getByRole("button", { name: "Поставки" }).click();
+
   await expect
-    .element(screen.getByRole("link", { name: "Поставки" }))
-    .toHaveAttribute("href", "/materials/supplies?variant=100");
+    .element(screen.getByRole("heading", { name: "Поставки — Доска 100x20" }))
+    .toBeInTheDocument();
 });
 
 test("shows hidden parent context on the variant page", async () => {
@@ -575,17 +578,11 @@ test("shows hidden parent context on the variant page", async () => {
     .toBeInTheDocument();
 });
 
-test("returns to the list from a card page", async () => {
+test("shows material card page content", async () => {
   stubPageApi(catalogFixtures);
   const screen = await renderPage("/materials/material/10");
   await expect
     .element(screen.getByRole("heading", { name: "Доска сосна", level: 1 }))
-    .toBeInTheDocument();
-
-  await screen.getByRole("link", { name: "← Материалы" }).click();
-
-  await expect
-    .element(screen.getByTestId("material-catalog-list"))
     .toBeInTheDocument();
 });
 
@@ -595,9 +592,6 @@ test("shows not found for an unknown id", async () => {
 
   await expect
     .element(screen.getByText("Запись не найдена"))
-    .toBeInTheDocument();
-  await expect
-    .element(screen.getByRole("link", { name: "← Материалы" }))
     .toBeInTheDocument();
 });
 
@@ -620,7 +614,7 @@ test("starts a prefilled supply from a variant card", async () => {
   await switchLevel(screen, "Варианты");
 
   await screen
-    .getByRole("button", { name: "Сделать поставку" })
+    .getByRole("button", { name: "Добавить поставку" })
     .first()
     .click();
 
@@ -638,7 +632,7 @@ test("starts a prefilled supply from the material page", async () => {
     .toBeInTheDocument();
 
   await screen
-    .getByRole("button", { name: "Сделать поставку" })
+    .getByRole("button", { name: "Добавить поставку" })
     .first()
     .click();
 
@@ -652,7 +646,7 @@ test("starts a prefilled supply from the variant page", async () => {
     .element(screen.getByRole("heading", { name: "Доска 100x20", level: 1 }))
     .toBeInTheDocument();
 
-  await screen.getByRole("button", { name: "Сделать поставку" }).click();
+  await screen.getByRole("button", { name: "Добавить поставку" }).click();
 
   await expectPrefilledDoskaSupply(screen);
 });
@@ -764,22 +758,6 @@ test("edits a type: prefilled form, PATCH body and updated view", async () => {
   });
 });
 
-test("cancels a type edit without saving", async () => {
-  const requests = stubPageApi(catalogFixtures);
-  const screen = await renderPage("/materials/type/1");
-
-  await screen.getByRole("button", { name: "Редактировать" }).click();
-  await screen.getByLabelText("Название").fill("Древесина твёрдая");
-  await screen.getByRole("button", { name: "Отмена" }).click();
-
-  await expect
-    .element(screen.getByRole("heading", { name: "Древесина", level: 1 }))
-    .toBeInTheDocument();
-  expect(requests.filter((request) => request.method === "PATCH")).toHaveLength(
-    0,
-  );
-});
-
 test("rejects an empty type name without saving", async () => {
   const requests = stubPageApi(catalogFixtures);
   const screen = await renderPage("/materials/type/1");
@@ -849,22 +827,6 @@ test("edits a material: prefilled form, PATCH body and updated view", async () =
     description: null,
     material_type_id: 2,
   });
-});
-
-test("cancels a material edit without saving", async () => {
-  const requests = stubPageApi(catalogFixtures);
-  const screen = await renderPage("/materials/material/10");
-
-  await screen.getByRole("button", { name: "Редактировать" }).click();
-  await screen.getByLabelText("Название").fill("Доска липа");
-  await screen.getByRole("button", { name: "Отмена" }).click();
-
-  await expect
-    .element(screen.getByRole("heading", { name: "Доска сосна", level: 1 }))
-    .toBeInTheDocument();
-  expect(requests.filter((request) => request.method === "PATCH")).toHaveLength(
-    0,
-  );
 });
 
 test("rejects an empty material name without saving", async () => {
@@ -1055,22 +1017,6 @@ test("edits a variant: prefilled form, PATCH body and updated view", async () =>
   });
 });
 
-test("cancels a variant edit without saving", async () => {
-  const requests = stubPageApi(catalogFixtures);
-  const screen = await renderPage("/materials/variant/100");
-
-  await screen.getByRole("button", { name: "Редактировать" }).click();
-  await screen.getByLabelText("Название").fill("Доска 100x25");
-  await screen.getByRole("button", { name: "Отмена" }).click();
-
-  await expect
-    .element(screen.getByRole("heading", { name: "Доска 100x20", level: 1 }))
-    .toBeInTheDocument();
-  expect(requests.filter((request) => request.method === "PATCH")).toHaveLength(
-    0,
-  );
-});
-
 test("rejects an empty variant name without saving", async () => {
   const requests = stubPageApi(catalogFixtures);
   const screen = await renderPage("/materials/variant/100");
@@ -1243,36 +1189,27 @@ const deletesTo = (
     (request) => request.method === "DELETE" && request.path === path,
   );
 
-test("offers an add action matching each catalog level and resets form on level change", async () => {
+test("shows create actions in command palette", async () => {
   stubPageApi(catalogFixtures);
   const screen = await renderPage();
 
+  await screen.getByPlaceholder("Начать работу").click();
   await expect
-    .element(screen.getByRole("button", { name: "Добавить материал" }))
+    .element(screen.getByRole("option", { name: "Добавить материал" }))
     .toBeInTheDocument();
-  await screen.getByRole("button", { name: "Добавить материал" }).click();
-  await expect.element(screen.getByLabelText("Название")).toBeInTheDocument();
-
-  await switchLevel(screen, "Варианты");
   await expect
-    .element(screen.getByLabelText("Название"))
-    .not.toBeInTheDocument();
-  await expect
-    .element(screen.getByRole("button", { name: "Добавить вариант" }))
+    .element(screen.getByRole("option", { name: "Добавить тип" }))
     .toBeInTheDocument();
-
-  await switchLevel(screen, "Типы");
   await expect
-    .element(screen.getByRole("button", { name: "Добавить тип" }))
+    .element(screen.getByRole("option", { name: "Добавить вариант" }))
     .toBeInTheDocument();
 });
 
-test("creates a type from the types list and opens its page", async () => {
+test("creates a type from the command palette and opens its page", async () => {
   const requests = stubPageApi(catalogFixtures);
   const screen = await renderPage();
-  await switchLevel(screen, "Типы");
 
-  await screen.getByRole("button", { name: "Добавить тип" }).click();
+  await selectCommandAction(screen, "Добавить тип");
   await screen.getByLabelText("Название").fill("Пластик");
   await screen.getByLabelText("Описание").fill("Листовой");
   await screen.getByRole("button", { name: "Сохранить" }).click();
@@ -1287,11 +1224,11 @@ test("creates a type from the types list and opens its page", async () => {
   });
 });
 
-test("creates a material from the materials list and opens its page", async () => {
+test("creates a material from the command palette and opens its page", async () => {
   const requests = stubPageApi(catalogFixtures);
   const screen = await renderPage();
 
-  await screen.getByRole("button", { name: "Добавить материал" }).click();
+  await selectCommandAction(screen, "Добавить материал");
   await screen.getByLabelText("Название").fill("Кедр");
   await screen.getByLabelText("Описание").fill("Сибирский");
   await screen.getByRole("combobox", { name: "Тип" }).click();
@@ -1310,12 +1247,11 @@ test("creates a material from the materials list and opens its page", async () =
   });
 });
 
-test("creates a variant from the variants list and opens its page", async () => {
+test("creates a variant from the command palette and opens its page", async () => {
   const requests = stubPageApi(catalogFixtures);
   const screen = await renderPage();
-  await switchLevel(screen, "Варианты");
 
-  await screen.getByRole("button", { name: "Добавить вариант" }).click();
+  await selectCommandAction(screen, "Добавить вариант");
   await screen.getByLabelText("Название").fill("Гайка М8");
   await screen.getByRole("combobox", { name: "Единица" }).click();
   await screen.getByRole("option", { name: "штука" }).click();
@@ -1385,28 +1321,25 @@ test("creates a variant from a material page with the material prefilled", async
 
 test("excludes hidden parents when creating and hides add button on hidden parent pages", async () => {
   stubPageApi(catalogFixtures);
-  const screen = await renderPage();
 
-  await screen.getByRole("button", { name: "Добавить материал" }).click();
-  await screen.getByRole("combobox", { name: "Тип" }).click();
+  const materialScreen = await renderPage("/materials/material/new");
+  await materialScreen.getByRole("combobox", { name: "Тип" }).click();
   await expect
-    .element(screen.getByRole("option", { name: "Древесина" }))
+    .element(materialScreen.getByRole("option", { name: "Древесина" }))
     .toBeInTheDocument();
   await expect
-    .element(screen.getByRole("option", { name: /Скрытый тип/ }))
+    .element(materialScreen.getByRole("option", { name: /Скрытый тип/ }))
     .not.toBeInTheDocument();
   await userEvent.keyboard("{Escape}");
 
-  await switchLevel(screen, "Варианты");
-  await screen.getByRole("button", { name: "Добавить вариант" }).click();
-  await screen.getByRole("combobox", { name: "Материал" }).click();
+  const variantScreen = await renderPage("/materials/variant/new");
+  await variantScreen.getByRole("combobox", { name: "Материал" }).click();
   await expect
-    .element(screen.getByRole("option", { name: "Доска сосна" }))
+    .element(variantScreen.getByRole("option", { name: "Доска сосна" }))
     .toBeInTheDocument();
   await expect
-    .element(screen.getByRole("option", { name: /Скрытый материал/ }))
+    .element(variantScreen.getByRole("option", { name: /Скрытый материал/ }))
     .not.toBeInTheDocument();
-  await userEvent.keyboard("{Escape}");
 
   const hiddenTypeScreen = await renderPage("/materials/type/3");
   await expect
@@ -1436,19 +1369,16 @@ test("excludes hidden parents when creating and hides add button on hidden paren
     .not.toBeInTheDocument();
 });
 
-test("cancels creating from the catalog without sending a POST", async () => {
+test("navigating away from create page does not send a POST", async () => {
   const requests = stubPageApi(catalogFixtures);
-  const screen = await renderPage();
+  const screen = await renderPage("/materials/material/new");
 
-  await screen.getByRole("button", { name: "Добавить материал" }).click();
   await screen.getByLabelText("Название").fill("Черновик");
-  await screen.getByRole("button", { name: "Отмена" }).click();
+  // No cancel button anymore; simulate navigating away by going back to list
+  await screen.getByRole("link", { name: /Материалы/ }).click();
 
   await expect
-    .element(screen.getByLabelText("Название"))
-    .not.toBeInTheDocument();
-  await expect
-    .element(screen.getByRole("button", { name: "Добавить материал" }))
+    .element(screen.getByRole("heading", { name: "Материалы", level: 1 }))
     .toBeInTheDocument();
   expect(requests.filter((request) => request.method === "POST")).toHaveLength(
     0,
@@ -1457,9 +1387,8 @@ test("cancels creating from the catalog without sending a POST", async () => {
 
 test("validates required create fields without sending a POST", async () => {
   const requests = stubPageApi(catalogFixtures);
-  const screen = await renderPage();
+  const screen = await renderPage("/materials/material/new");
 
-  await screen.getByRole("button", { name: "Добавить материал" }).click();
   await screen.getByRole("button", { name: "Сохранить" }).click();
 
   await expect
@@ -1480,10 +1409,8 @@ test("shows the hidden-holder error message and preserves values on a 409 create
       post: () => errorResponse(409, "Name is reserved by a hidden record"),
     },
   });
-  const screen = await renderPage();
-  await switchLevel(screen, "Типы");
+  const screen = await renderPage("/materials/type/new");
 
-  await screen.getByRole("button", { name: "Добавить тип" }).click();
   await screen.getByLabelText("Название").fill("Скрытый тип");
   await screen.getByRole("button", { name: "Сохранить" }).click();
 
@@ -1498,7 +1425,7 @@ test("shows the hidden-holder error message and preserves values on a 409 create
   );
 });
 
-test("resets open create and edit forms when the route :id changes", async () => {
+test("resets open edit form when the route :id changes", async () => {
   stubPageApi(catalogFixtures);
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 } },
@@ -1522,10 +1449,10 @@ test("resets open create and edit forms when the route :id changes", async () =>
     </QueryClientProvider>,
   );
 
-  await screen.getByRole("button", { name: "Добавить материал" }).click();
+  await screen.getByRole("button", { name: "Редактировать" }).click();
   await expect
-    .element(screen.getByRole("combobox", { name: "Тип" }))
-    .toMatchTextContent("Древесина");
+    .element(screen.getByLabelText("Название"))
+    .toHaveValue("Древесина");
 
   await router.navigate("/materials/type/2");
   await expect
@@ -1534,40 +1461,9 @@ test("resets open create and edit forms when the route :id changes", async () =>
   await expect
     .element(screen.getByLabelText("Название"))
     .not.toBeInTheDocument();
-  await expect
-    .element(screen.getByRole("button", { name: "Добавить материал" }))
-    .toBeInTheDocument();
 
   await screen.getByRole("button", { name: "Редактировать" }).click();
   await expect.element(screen.getByLabelText("Название")).toHaveValue("Металл");
-
-  await router.navigate("/materials/type/1");
-  await expect
-    .element(screen.getByRole("heading", { name: "Древесина", level: 1 }))
-    .toBeInTheDocument();
-  await expect
-    .element(screen.getByLabelText("Название"))
-    .not.toBeInTheDocument();
-
-  await router.navigate("/materials/material/10");
-  await screen.getByRole("button", { name: "Добавить вариант" }).click();
-  await expect
-    .element(screen.getByRole("combobox", { name: "Материал" }))
-    .toMatchTextContent("Доска сосна");
-
-  await router.navigate("/materials/material/11");
-  await expect
-    .element(screen.getByRole("heading", { name: "Болт", level: 1 }))
-    .toBeInTheDocument();
-  await expect
-    .element(screen.getByLabelText("Название"))
-    .not.toBeInTheDocument();
-  await expect
-    .element(screen.getByRole("button", { name: "Добавить вариант" }))
-    .toBeInTheDocument();
-
-  await screen.getByRole("button", { name: "Редактировать" }).click();
-  await expect.element(screen.getByLabelText("Название")).toHaveValue("Болт");
 
   await router.navigate("/materials/material/10");
   await expect
@@ -1576,17 +1472,21 @@ test("resets open create and edit forms when the route :id changes", async () =>
   await expect
     .element(screen.getByLabelText("Название"))
     .not.toBeInTheDocument();
+
+  await screen.getByRole("button", { name: "Редактировать" }).click();
+  await expect
+    .element(screen.getByLabelText("Название"))
+    .toHaveValue("Доска сосна");
 });
 
 const toggleHidden = async (screen: Page) => {
-  const showButtons = screen
-    .getByRole("button", { name: "Показать скрытые" })
-    .all();
-  const first = showButtons[0];
-  if (first) {
-    await first.click();
+  const show = screen.getByRole("button", { name: "Показать скрытые" });
+  const hide = screen.getByRole("button", { name: "Скрыть скрытые" });
+  await expect.element(show.or(hide)).toBeInTheDocument();
+  if (show.all().length > 0) {
+    await show.first().click();
   } else {
-    await screen.getByRole("button", { name: "Скрыть скрытые" }).click();
+    await hide.click();
   }
 };
 
@@ -1607,10 +1507,11 @@ test("cancels a delete from the card without sending DELETE", async () => {
   await userEvent.type(screen.getByLabelText("Поиск"), "металл");
 
   await screen.getByRole("button", { name: "Удалить" }).click();
+  await expect.element(screen.getByText("Удалить?")).toBeInTheDocument();
   await expect
     .element(
       screen.getByText(
-        "Удалить? Если запись используется, она будет скрыта, а не удалена.",
+        "Если запись используется, она будет скрыта, а не удалена.",
       ),
     )
     .toBeInTheDocument();
@@ -1656,7 +1557,6 @@ test("hard-deletes an unreferenced variant from the card", async () => {
   await expect.element(screen.getByText("Саморез 35")).not.toBeInTheDocument();
   expect(deletesTo(requests, "/api/material-variant/101")).toBeDefined();
 
-  await toggleHidden(screen);
   await userEvent.clear(screen.getByLabelText("Поиск"));
   await expect.element(screen.getByText("Саморез 35")).not.toBeInTheDocument();
 });
@@ -1687,7 +1587,7 @@ test("soft-deletes a referenced entity from its page and returns to the catalog"
 
   const actions = screen.getByTestId("page-actions");
   await actions.getByRole("button", { name: "Удалить" }).click();
-  await actions.getByRole("button", { name: "Да" }).click();
+  await screen.getByRole("button", { name: "Да" }).click();
 
   await expect.element(screen.getByText("Удалено").first()).toBeInTheDocument();
   expect(router.state.location.pathname).toBe("/materials");
@@ -1729,7 +1629,7 @@ test("hard-deletes an unreferenced entity from its page and returns to the catal
 
   const actions = screen.getByTestId("page-actions");
   await actions.getByRole("button", { name: "Удалить" }).click();
-  await actions.getByRole("button", { name: "Да" }).click();
+  await screen.getByRole("button", { name: "Да" }).click();
 
   await expect.element(screen.getByText("Удалено").first()).toBeInTheDocument();
   expect(router.state.location.pathname).toBe("/materials");
@@ -1789,41 +1689,49 @@ test("restores a hidden variant from its page", async () => {
 
   await expect.element(screen.getByText("Скрыто")).not.toBeInTheDocument();
   await expect
-    .element(screen.getByRole("button", { name: "Сделать поставку" }))
+    .element(screen.getByRole("button", { name: "Добавить поставку" }))
     .toBeInTheDocument();
 });
 
-test("hidden pages offer only rename and restore", async () => {
+test("hidden type page offers only rename and restore", async () => {
   stubPageApi(catalogFixtures);
+  const screen = await renderPage("/materials/type/3");
 
-  const typeScreen = await renderPage("/materials/type/3");
   await expect
-    .element(typeScreen.getByRole("button", { name: "Переименовать" }))
+    .element(screen.getByRole("button", { name: "Переименовать" }))
     .toBeInTheDocument();
   await expect
-    .element(typeScreen.getByRole("button", { name: "Восстановить" }))
+    .element(screen.getByRole("button", { name: "Восстановить" }))
     .toBeInTheDocument();
-  await expect.element(typeScreen.getByText("Скрыто")).toBeInTheDocument();
+  await expect.element(screen.getByText("Скрыто")).toBeInTheDocument();
   await expect
-    .element(typeScreen.getByRole("button", { name: "Добавить материал" }))
+    .element(screen.getByRole("button", { name: "Добавить материал" }))
     .not.toBeInTheDocument();
+});
 
-  const materialScreen = await renderPage("/materials/material/12");
+test("hidden material page offers only rename and restore", async () => {
+  stubPageApi(catalogFixtures);
+  const screen = await renderPage("/materials/material/12");
+
   await expect
-    .element(materialScreen.getByRole("button", { name: "Восстановить" }))
+    .element(screen.getByRole("button", { name: "Восстановить" }))
     .toBeInTheDocument();
-  await expect.element(materialScreen.getByText("Скрыто")).toBeInTheDocument();
+  await expect.element(screen.getByText("Скрыто")).toBeInTheDocument();
   await expect
-    .element(materialScreen.getByRole("button", { name: "Добавить вариант" }))
+    .element(screen.getByRole("button", { name: "Добавить вариант" }))
     .not.toBeInTheDocument();
+});
 
-  const variantScreen = await renderPage("/materials/variant/102");
+test("hidden variant page offers only rename and restore", async () => {
+  stubPageApi(catalogFixtures);
+  const screen = await renderPage("/materials/variant/102");
+
   await expect
-    .element(variantScreen.getByRole("button", { name: "Восстановить" }))
+    .element(screen.getByRole("button", { name: "Восстановить" }))
     .toBeInTheDocument();
-  await expect.element(variantScreen.getByText("Скрыто")).toBeInTheDocument();
+  await expect.element(screen.getByText("Скрыто")).toBeInTheDocument();
   await expect
-    .element(variantScreen.getByRole("button", { name: "Сделать поставку" }))
+    .element(screen.getByRole("button", { name: "Добавить поставку" }))
     .not.toBeInTheDocument();
 });
 
@@ -1839,7 +1747,6 @@ test("restores a child independently of a hidden parent", async () => {
   await switchLevel(screen, "Материалы");
   await expect.element(screen.getByText("Доска сосна")).toBeInTheDocument();
   await switchLevel(screen, "Варианты");
-  await toggleHidden(screen);
   await expect.element(screen.getByText("Скрытый вариант")).toBeInTheDocument();
   await expect.element(screen.getByText("Скрыто")).not.toBeInTheDocument();
 });

@@ -86,16 +86,17 @@ export class SupplyRepository {
   }
 
   getFilteredViews(filter: SupplyFilter = {}): SupplyView[] {
-    const conditions: SQL[] = [isNull(this.schema.deleted_at)];
+    const conditions: SQL[] = [];
     if (filter.material_variant_id !== undefined)
       conditions.push(
         eq(this.schema.material_variant_id, filter.material_variant_id),
       );
     if (filter.supplier_id !== undefined)
       conditions.push(eq(this.schema.supplier_id, filter.supplier_id));
-    return this.selectView()
-      .where(and(...conditions))
-      .all();
+    const query = this.selectView();
+    return conditions.length > 0
+      ? query.where(and(...conditions)).all()
+      : query.all();
   }
 
   getVariantReference(materialVariantId: number): VariantReference | undefined {
