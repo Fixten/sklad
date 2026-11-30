@@ -12,7 +12,6 @@ import {
   CreateActionButton,
   SuppliesActionButton,
 } from "../../../ActionButtons";
-import HiddenMessage from "../../../HiddenMessage";
 
 interface Props {
   variant: VariantModel;
@@ -34,7 +33,6 @@ export default function VariantCardContent(props: Props) {
 
   return (
     <>
-      {props.hidden ? <HiddenMessage /> : null}
       {context ? <Typography variant="caption">{context}</Typography> : null}
       <Typography variant="caption">
         Остаток: {stock} {UnitShortLabels[props.variant.unit]}

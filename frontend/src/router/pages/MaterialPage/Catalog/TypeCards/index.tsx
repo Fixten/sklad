@@ -54,12 +54,8 @@ export default function TypeCards(props: Props) {
           title={type.name}
           to={generatePath(pathsRouter.materialType, { id: String(type.id) })}
           description={type.description ?? ""}
-          content={
-            <TypeCardContent
-              materials={childrenOf(type)}
-              hidden={!!type.deleted_at}
-            />
-          }
+          hidden={!!type.deleted_at}
+          content={<TypeCardContent materials={childrenOf(type)} />}
           actions={
             <EntityActions
               isHidden={!!type.deleted_at}

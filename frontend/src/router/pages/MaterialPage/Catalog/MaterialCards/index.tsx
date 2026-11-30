@@ -74,11 +74,11 @@ export default function MaterialCards(props: Props) {
             id: String(material.id),
           })}
           description={material.description ?? ""}
+          hidden={!!material.deleted_at}
           content={
             <MaterialCardContent
               type={typeOf(material)}
               variants={childrenOf(material)}
-              hidden={!!material.deleted_at}
             />
           }
           actions={

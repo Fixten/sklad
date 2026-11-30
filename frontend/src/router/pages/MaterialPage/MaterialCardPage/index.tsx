@@ -13,7 +13,6 @@ import Typography from "@ui/Typography";
 import { CreateActionButton, EditActionButton } from "../ActionButtons";
 import VariantCards from "../Catalog/VariantCards";
 import EntityActions from "../EntityActions";
-import HiddenMessage from "../HiddenMessage";
 
 import EditForm from "./EditForm";
 
@@ -39,7 +38,7 @@ export default function MaterialCardPage() {
 
   if (editing) {
     return (
-      <PageLayout title={material.name}>
+      <PageLayout title={material.name} hidden={!!material.deleted_at}>
         <EditForm entity={material} onDone={() => setEditingId(undefined)} />
       </PageLayout>
     );
@@ -48,6 +47,7 @@ export default function MaterialCardPage() {
   return (
     <PageLayout
       title={material.name}
+      hidden={!!material.deleted_at}
       actions={
         <div className="flex flex-wrap gap-2" data-testid="page-actions">
           {material.deleted_at ? null : (
@@ -83,7 +83,6 @@ export default function MaterialCardPage() {
         </div>
       }
     >
-      {material.deleted_at ? <HiddenMessage /> : null}
       {material.description ? (
         <Typography>{material.description}</Typography>
       ) : null}

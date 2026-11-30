@@ -10,6 +10,7 @@ interface PageLayoutProps {
   className?: string;
   actions?: ReactNode;
   children?: ReactNode;
+  hidden?: boolean;
 }
 
 export default function PageLayout({
@@ -18,7 +19,19 @@ export default function PageLayout({
   className,
   actions,
   children,
+  hidden,
 }: PageLayoutProps) {
+  const titleBlock = (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <Typography variant="display">{title}</Typography>
+      {hidden ? (
+        <Typography variant="caption" className="text-muted-foreground">
+          Скрыто
+        </Typography>
+      ) : null}
+    </div>
+  );
+
   return (
     <div className={cn("flex w-full max-w-4xl flex-col gap-6", className)}>
       {back ? (
@@ -32,11 +45,11 @@ export default function PageLayout({
       ) : null}
       {actions ? (
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <Typography variant="display">{title}</Typography>
+          {titleBlock}
           {actions}
         </div>
       ) : (
-        <Typography variant="display">{title}</Typography>
+        titleBlock
       )}
       {children}
     </div>

@@ -20,7 +20,6 @@ import {
   SuppliesActionButton,
 } from "../ActionButtons";
 import EntityActions from "../EntityActions";
-import HiddenMessage from "../HiddenMessage";
 
 import EditForm from "./EditForm";
 import SupplyRows from "./SupplyRows";
@@ -61,7 +60,7 @@ export default function VariantPage() {
 
   if (editing) {
     return (
-      <PageLayout title={variant.name}>
+      <PageLayout title={variant.name} hidden={!!variant.deleted_at}>
         <EditForm entity={variant} onDone={() => setEditingId(undefined)} />
       </PageLayout>
     );
@@ -76,6 +75,7 @@ export default function VariantPage() {
   return (
     <PageLayout
       title={variant.name}
+      hidden={!!variant.deleted_at}
       actions={
         <div className="flex flex-wrap gap-2" data-testid="page-actions">
           {isFeatureEnabled("supply") ? (
@@ -122,7 +122,6 @@ export default function VariantPage() {
         </div>
       }
     >
-      {variant.deleted_at ? <HiddenMessage /> : null}
       <Typography variant="caption">
         Единица: {UnitLabels[variant.unit]}
       </Typography>

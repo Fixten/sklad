@@ -82,6 +82,7 @@ export default function VariantCards(props: Props) {
             to={generatePath(pathsRouter.materialVariant, {
               id: String(variant.id),
             })}
+            hidden={hidden}
             content={
               <VariantCardContent
                 variant={variant}

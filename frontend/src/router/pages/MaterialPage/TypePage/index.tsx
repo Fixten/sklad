@@ -12,7 +12,6 @@ import Typography from "@ui/Typography";
 import { CreateActionButton, EditActionButton } from "../ActionButtons";
 import MaterialCards from "../Catalog/MaterialCards";
 import EntityActions from "../EntityActions";
-import HiddenMessage from "../HiddenMessage";
 
 import EditForm from "./EditForm";
 
@@ -37,7 +36,7 @@ export default function TypePage() {
 
   if (editing) {
     return (
-      <PageLayout title={type.name}>
+      <PageLayout title={type.name} hidden={!!type.deleted_at}>
         <EditForm entity={type} onDone={() => setEditingId(undefined)} />
       </PageLayout>
     );
@@ -46,6 +45,7 @@ export default function TypePage() {
   return (
     <PageLayout
       title={type.name}
+      hidden={!!type.deleted_at}
       actions={
         <div className="flex flex-wrap gap-2" data-testid="page-actions">
           {type.deleted_at ? null : (
@@ -81,7 +81,6 @@ export default function TypePage() {
         </div>
       }
     >
-      {type.deleted_at ? <HiddenMessage /> : null}
       {type.description ? <Typography>{type.description}</Typography> : null}
       <MaterialCards query="" showHidden={false} typeId={typeId} />
     </PageLayout>

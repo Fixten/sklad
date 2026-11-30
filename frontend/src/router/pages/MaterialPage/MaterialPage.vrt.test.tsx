@@ -117,3 +117,36 @@ test("renders the catalog with hidden cards revealed", async () => {
   await expect.element(page.getByText("Скрытый материал")).toBeInTheDocument();
   await expect(viewport()).toMatchScreenshot();
 });
+
+test("renders the hidden type card page", async () => {
+  stubPageApi(catalogFixtures);
+  await renderPage("/materials/type/3");
+
+  await expect
+    .element(page.getByRole("heading", { name: "Скрытый тип", level: 1 }))
+    .toBeInTheDocument();
+  await expect.element(page.getByText("Скрыто")).toBeInTheDocument();
+  await expect(viewport()).toMatchScreenshot();
+});
+
+test("renders the hidden material card page", async () => {
+  stubPageApi(catalogFixtures);
+  await renderPage("/materials/material/12");
+
+  await expect
+    .element(page.getByRole("heading", { name: "Скрытый материал", level: 1 }))
+    .toBeInTheDocument();
+  await expect.element(page.getByText("Скрыто")).toBeInTheDocument();
+  await expect(viewport()).toMatchScreenshot();
+});
+
+test("renders the hidden variant card page", async () => {
+  stubPageApi(catalogFixtures);
+  await renderPage("/materials/variant/102");
+
+  await expect
+    .element(page.getByRole("heading", { name: "Скрытый вариант", level: 1 }))
+    .toBeInTheDocument();
+  await expect.element(page.getByText("Скрыто")).toBeInTheDocument();
+  await expect(viewport()).toMatchScreenshot();
+});
