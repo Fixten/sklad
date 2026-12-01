@@ -9,6 +9,7 @@ import { Form, useZodForm } from "@ui/Form";
 import InlineError from "@ui/InlineError";
 import { FormInputField } from "@ui/InputField";
 import { FieldGroup } from "@ui/InputFieldGroup";
+import { toastSuccess } from "@ui/Toast";
 
 import type { SupplierEditDraft } from "./schema";
 import { supplierEditSchema } from "./schema";
@@ -47,6 +48,7 @@ export default function SupplierEditForm(props: Props) {
               contact: draft.contact,
             };
         await updateMutation.mutateAsync({ dto, id: entity.id });
+        toastSuccess("Поставщик сохранён");
         props.onDone();
       } else {
         const created = await addMutation.mutateAsync({
@@ -55,6 +57,7 @@ export default function SupplierEditForm(props: Props) {
           url: draft.url,
           contact: draft.contact,
         });
+        toastSuccess("Поставщик создан");
         void navigate(
           generatePath(pathsRouter.supplierItem, { id: String(created.id) }),
         );

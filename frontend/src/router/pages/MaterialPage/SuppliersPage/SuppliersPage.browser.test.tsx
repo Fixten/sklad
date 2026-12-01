@@ -65,6 +65,7 @@ test("toggles hidden suppliers and restores from a card", async () => {
 
   await screen.getByRole("button", { name: "Восстановить" }).click();
 
+  await expect.element(screen.getByText("Восстановлено")).toBeInTheDocument();
   expect(
     requests.some(
       (request) =>

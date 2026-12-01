@@ -68,6 +68,9 @@ test("saves changed fields and stays on the supply page", async () => {
   await screen.getByRole("button", { name: "Сохранить" }).click();
 
   await expect
+    .element(screen.getByText("Поставка сохранена"))
+    .toBeInTheDocument();
+  await expect
     .element(screen.getByText("Количество: 5 м · Остаток: 5 м"))
     .toBeInTheDocument();
   await expect
@@ -145,6 +148,9 @@ test("retargets the supply, updates its unit and shows the moved indication", as
   await screen.getByRole("button", { name: "Сохранить" }).click();
 
   await expect
+    .element(screen.getByText("Поставка сохранена"))
+    .toBeInTheDocument();
+  await expect
     .element(screen.getByText("Поставка перенесена в «Саморез 35»"))
     .toBeInTheDocument();
   await expect
@@ -170,6 +176,9 @@ test("clears supplier, description and url with empty API values", async () => {
   await screen.getByLabelText("Ссылка").fill("");
   await screen.getByRole("button", { name: "Сохранить" }).click();
 
+  await expect
+    .element(screen.getByText("Поставка сохранена"))
+    .toBeInTheDocument();
   await expect
     .element(screen.getByText("Поставщик: Столярный двор"))
     .not.toBeInTheDocument();
@@ -305,6 +314,7 @@ test("restores a hidden supply from its page", async () => {
 
   await screen.getByRole("button", { name: "Восстановить" }).click();
 
+  await expect.element(screen.getByText("Восстановлено")).toBeInTheDocument();
   await expect.element(screen.getByText("Скрыто")).not.toBeInTheDocument();
   await expect
     .element(screen.getByRole("button", { name: "Редактировать" }))

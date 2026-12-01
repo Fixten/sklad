@@ -51,6 +51,9 @@ test("renders supplier details and edits them", async () => {
   await expect
     .element(screen.getByRole("heading", { name: "Новый поставщик", level: 1 }))
     .toBeInTheDocument();
+  await expect
+    .element(screen.getByText("Поставщик сохранён"))
+    .toBeInTheDocument();
   const request = requests.find((row) => row.method === "PATCH");
   expect(request?.path).toBe("/api/supplier/5");
   expect(request?.body).toEqual({
@@ -74,6 +77,9 @@ test("creates a supplier and opens its page", async () => {
   await screen.getByLabelText("Контакт").fill("Контакт");
   await screen.getByRole("button", { name: "Сохранить" }).click();
 
+  await expect
+    .element(screen.getByText("Поставщик создан"))
+    .toBeInTheDocument();
   await expect
     .element(screen.getByRole("heading", { name: "Новый поставщик", level: 1 }))
     .toBeInTheDocument();
@@ -107,6 +113,24 @@ test("shows a hidden supplier as restore only", async () => {
   await expect
     .element(screen.getByRole("button", { name: "Добавить поставку" }))
     .not.toBeInTheDocument();
+});
+
+test("restores a hidden supplier from its page", async () => {
+  const requests = stubPageApi({
+    ...suppliesFixtures,
+    suppliers: [{ ...supplier, deleted_at: "2026-04-01T00:00:00.000Z" }],
+  });
+  const screen = await renderPage(detailPath(5));
+
+  await screen.getByRole("button", { name: "Восстановить" }).click();
+
+  await expect.element(screen.getByText("Восстановлено")).toBeInTheDocument();
+  expect(
+    requests.some(
+      (request) =>
+        request.method === "POST" && request.path === "/api/supplier/restore/5",
+    ),
+  ).toBe(true);
 });
 
 test("shows restore failure as a toast", async () => {

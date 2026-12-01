@@ -99,6 +99,7 @@ export default function SupplyCardPage() {
         : updated.material_variant_id,
     );
     setEditingId(undefined);
+    toastSuccess("Поставка сохранена");
   }
 
   if (editing) {
@@ -149,6 +150,7 @@ export default function SupplyCardPage() {
             }}
             onRestore={() =>
               mutations.restoreMutation.mutate(currentSupply.id, {
+                onSuccess: () => toastSuccess("Восстановлено"),
                 onError: () => toastError("Не удалось восстановить поставку"),
               })
             }

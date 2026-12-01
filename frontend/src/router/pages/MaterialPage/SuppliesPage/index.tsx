@@ -73,6 +73,7 @@ export default function SuppliesPage() {
                   }
                   onRestore={() =>
                     mutations.restoreMutation.mutate(item.supply.id, {
+                      onSuccess: () => toastSuccess("Восстановлено"),
                       onError: () =>
                         toastError("Не удалось восстановить поставку"),
                     })

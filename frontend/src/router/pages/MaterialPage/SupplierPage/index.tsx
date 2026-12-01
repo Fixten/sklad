@@ -75,6 +75,7 @@ export default function SupplierPage() {
             }}
             onRestore={() =>
               mutations.restoreMutation.mutate(supplierId, {
+                onSuccess: () => toastSuccess("Восстановлено"),
                 onError: () => toastError("Не удалось восстановить поставщика"),
               })
             }
