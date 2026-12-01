@@ -1,7 +1,6 @@
 import type { MaterialModel } from "@/features/Material/Material.model";
+import summarizeNames from "@/lib/summarizeNames";
 import Typography from "@ui/Typography";
-
-import summarizeNames from "../summarizeNames";
 
 interface Props {
   materials: MaterialModel[];

@@ -29,6 +29,9 @@ const SupplyPage = lazy(() => import("./pages/MaterialPage/SupplyPage"));
 const TypePage = lazy(() => import("./pages/MaterialPage/TypePage"));
 const VariantPage = lazy(() => import("./pages/MaterialPage/VariantPage"));
 const ProductTemplatePage = lazy(() => import("./pages/ProductTemplatePage"));
+const TemplateCardPage = lazy(
+  () => import("./pages/ProductTemplatePage/TemplateCardPage"),
+);
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 
 const router = createBrowserRouter([
@@ -87,7 +90,7 @@ const router = createBrowserRouter([
             },
             {
               path: pathsRouter.productTemplate,
-              Component: ProductTemplatePage,
+              Component: TemplateCardPage,
             },
           ]
         : []),

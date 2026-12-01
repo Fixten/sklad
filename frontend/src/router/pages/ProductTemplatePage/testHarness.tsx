@@ -4,9 +4,23 @@ import { render } from "vitest-browser-react";
 
 import AppLayout from "@/layout/App.layout";
 import pathsRouter from "@/router/paths.router";
+import { stubRoutes } from "@/test/apiStub.vitest";
 import Toaster from "@ui/Toast";
 
+import {
+  type PageFixtures,
+  catalogFixtures,
+  pageRoutes,
+} from "./catalogFixtures";
+import TemplateCardPage from "./TemplateCardPage";
+
 import ProductTemplatePage from "./index";
+
+export { catalogFixtures, pageRoutes };
+export type { PageFixtures };
+
+export const stubPageApi = (fixtures: PageFixtures = {}) =>
+  stubRoutes(pageRoutes(fixtures));
 
 export const renderPage = async (
   initialEntry: string = pathsRouter.products,
@@ -23,7 +37,7 @@ export const renderPage = async (
           { path: pathsRouter.products, element: <ProductTemplatePage /> },
           {
             path: pathsRouter.productTemplate,
-            element: <ProductTemplatePage />,
+            element: <TemplateCardPage />,
           },
         ],
       },

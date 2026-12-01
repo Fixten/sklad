@@ -1,0 +1,85 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter, Route, Routes } from "react-router";
+
+import AppLayout from "@/layout/App.layout";
+
+import { catalogFixtures, stubCatalogApi } from "./catalogFixtures";
+import TemplateCardPage from "./TemplateCardPage";
+
+import ProductTemplatePage from "./index";
+
+const meta = {
+  component: ProductTemplatePage,
+  decorators: [
+    (Story, context) => {
+      const queryClient = new QueryClient({
+        defaultOptions: { queries: { retry: false, gcTime: 0 } },
+      });
+      const entry =
+        (context.parameters.initialEntry as string | undefined) ?? "/products";
+
+      return (
+        <QueryClientProvider client={queryClient}>
+          <MemoryRouter initialEntries={[entry]}>
+            <Routes>
+              <Route element={<AppLayout />}>
+                <Route path="/products" element={<Story />} />
+                <Route
+                  path="/products/template/:id"
+                  element={<TemplateCardPage />}
+                />
+              </Route>
+            </Routes>
+          </MemoryRouter>
+        </QueryClientProvider>
+      );
+    },
+  ],
+  beforeEach: () => stubCatalogApi(catalogFixtures),
+  parameters: {
+    layout: "fullscreen",
+  },
+} satisfies Meta<typeof ProductTemplatePage>;
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {};
+
+export const Empty: Story = {
+  beforeEach: () => stubCatalogApi({ ...catalogFixtures, templates: [] }),
+};
+
+export const DetailWithMaterials: Story = {
+  render: () => <TemplateCardPage />,
+  parameters: { initialEntry: "/products/template/1" },
+};
+
+export const DetailWithHiddenVariant: Story = {
+  render: () => <TemplateCardPage />,
+  parameters: { initialEntry: "/products/template/3" },
+  beforeEach: () =>
+    stubCatalogApi({
+      ...catalogFixtures,
+      templates: [
+        {
+          id: 3,
+          name: "Стул",
+          description: "Стул со скрытым вариантом",
+          production_instructions: null,
+          drawing_description: null,
+          expected_production_work_hours: 1,
+          development_work_hours: null,
+          materials: [{ material_variant_id: 102, quantity: 2 }],
+          created_at: "2026-01-01T00:00:00.000Z",
+        },
+      ],
+    }),
+};
+
+export const NotFound: Story = {
+  render: () => <TemplateCardPage />,
+  parameters: { initialEntry: "/products/template/999" },
+};
