@@ -11,7 +11,7 @@ import pathsRouter from "@/router/paths.router";
 import { Button } from "@ui/Button";
 import { toastError, toastSuccess } from "@ui/Toast";
 
-import { CreateActionButton } from "../ActionButtons";
+import { AddSupplyActionButton, CreateActionButton } from "@ui/ActionButtons";
 import EntityActions from "../EntityActions";
 
 import SupplierCard from "./SupplierCard";
@@ -75,24 +75,34 @@ export default function SuppliersPage() {
                 id: String(supplier.id),
               })}
               actions={
-                <EntityActions
-                  isHidden={hidden}
-                  onDelete={() =>
-                    mutations.removeMutation.mutate(supplier.id, {
-                      onSuccess: () => toastSuccess("Удалено"),
-                      onError: () =>
-                        toastError("Не удалось удалить поставщика"),
-                    })
-                  }
-                  onRestore={() =>
-                    mutations.restoreMutation.mutate(supplier.id, {
-                      onError: () =>
-                        toastError("Не удалось восстановить поставщика"),
-                    })
-                  }
-                  deleteBusy={mutations.removeMutation.isPending}
-                  restoreBusy={mutations.restoreMutation.isPending}
-                />
+                <>
+                  <AddSupplyActionButton
+                    hidden={hidden}
+                    onClick={() => {
+                      void navigate(
+                        `${pathsRouter.supply}?supplier=${String(supplier.id)}`,
+                      );
+                    }}
+                  />
+                  <EntityActions
+                    isHidden={hidden}
+                    onDelete={() =>
+                      mutations.removeMutation.mutate(supplier.id, {
+                        onSuccess: () => toastSuccess("Удалено"),
+                        onError: () =>
+                          toastError("Не удалось удалить поставщика"),
+                      })
+                    }
+                    onRestore={() =>
+                      mutations.restoreMutation.mutate(supplier.id, {
+                        onError: () =>
+                          toastError("Не удалось восстановить поставщика"),
+                      })
+                    }
+                    deleteBusy={mutations.removeMutation.isPending}
+                    restoreBusy={mutations.restoreMutation.isPending}
+                  />
+                </>
               }
             />
           );

@@ -104,6 +104,9 @@ test("shows a hidden supplier as restore only", async () => {
   await expect
     .element(screen.getByRole("button", { name: "Редактировать" }))
     .not.toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("button", { name: "Добавить поставку" }))
+    .not.toBeInTheDocument();
 });
 
 test("shows restore failure as a toast", async () => {
@@ -146,4 +149,21 @@ test("deletes supplier from detail page", async () => {
   await expect
     .element(screen.getByRole("heading", { name: "Поставщики" }))
     .toBeInTheDocument();
+});
+
+test("navigates to supply create with supplier prefilled", async () => {
+  stubPageApi({
+    ...suppliesFixtures,
+    suppliers: [supplier],
+  });
+  const screen = await renderPage(detailPath(5));
+
+  await screen.getByRole("button", { name: "Добавить поставку" }).click();
+
+  await expect
+    .element(screen.getByRole("heading", { name: "Поставка" }))
+    .toBeInTheDocument();
+  await expect
+    .element(screen.getByLabelText("Поставщик"))
+    .toHaveValue("Столярный двор");
 });

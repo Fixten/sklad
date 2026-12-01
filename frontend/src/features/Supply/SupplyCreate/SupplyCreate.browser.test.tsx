@@ -221,3 +221,82 @@ test("does not block navigation while the form is submitting", async () => {
   await expect.element(screen.getByText("Материалы")).toBeInTheDocument();
   await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
 });
+
+test("prefills supplier from query param", async () => {
+  const screen = await renderSupply(<SupplyCreate />, {
+    form: false,
+    initialEntry: "/materials/supply?supplier=5",
+  });
+
+  await expect
+    .element(screen.getByLabelText("Поставщик"))
+    .toHaveValue("Столярный двор");
+});
+
+test("ignores an unknown supplier id in the supply query", async () => {
+  const screen = await renderSupply(<SupplyCreate />, {
+    form: false,
+    initialEntry: "/materials/supply?supplier=999",
+  });
+
+  await expect.element(screen.getByLabelText("Поставщик")).toHaveValue("");
+});
+
+test("ignores a deleted supplier id in the supply query", async () => {
+  const screen = await renderSupply(<SupplyCreate />, {
+    form: false,
+    initialEntry: "/materials/supply?supplier=7",
+    routes: {
+      ...supplyPageRoutes,
+      "/api/supplier": {
+        get: () => [
+          { id: 5, name: "Столярный двор", created_at: "2026-01-01T00:00:00Z" },
+          { id: 6, name: "Лесная база", created_at: "2026-01-01T00:00:00Z" },
+          {
+            id: 7,
+            name: "Скрытый поставщик",
+            created_at: "2026-01-01T00:00:00Z",
+            deleted_at: "2026-04-01T00:00:00Z",
+          },
+        ],
+      },
+    },
+  });
+
+  await expect.element(screen.getByLabelText("Поставщик")).toHaveValue("");
+});
+
+test("prefills variant and supplier from query params", async () => {
+  const screen = await renderSupply(<SupplyCreate />, {
+    form: false,
+    initialEntry: "/materials/supply?variant=100&supplier=5",
+  });
+
+  await expect
+    .element(screen.getByLabelText("Поставщик"))
+    .toHaveValue("Столярный двор");
+  await expect
+    .element(screen.getByLabelText("Тип"))
+    .toHaveValue("Пиломатериал");
+  await expect.element(screen.getByLabelText("Материал")).toHaveValue("Дуб");
+  await expect
+    .element(screen.getByLabelText("Вариант"))
+    .toHaveValue("Доска 40 мм");
+  await expect.element(screen.getByText("метр")).toBeInTheDocument();
+});
+
+test("prefills variant when supplier query param is unknown", async () => {
+  const screen = await renderSupply(<SupplyCreate />, {
+    form: false,
+    initialEntry: "/materials/supply?variant=100&supplier=999",
+  });
+
+  await expect
+    .element(screen.getByLabelText("Тип"))
+    .toHaveValue("Пиломатериал");
+  await expect.element(screen.getByLabelText("Материал")).toHaveValue("Дуб");
+  await expect
+    .element(screen.getByLabelText("Вариант"))
+    .toHaveValue("Доска 40 мм");
+  await expect.element(screen.getByLabelText("Поставщик")).toHaveValue("");
+});

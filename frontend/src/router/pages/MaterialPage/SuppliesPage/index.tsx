@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { useSearchParams } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 
 import { useSupplyMutations } from "@/features/Supply/useSupply";
 import PageLayout from "@/layout/PageLayout";
 import CardGrid from "@/router/pages/MaterialPage/Catalog/CardGrid";
 import SearchField from "@/router/pages/MaterialPage/Catalog/SearchField";
 import { Button } from "@ui/Button";
+import { CreateActionButton } from "@ui/ActionButtons";
 import EntityActions from "@ui/EntityActions";
 import { toastError, toastSuccess } from "@ui/Toast";
 
@@ -15,6 +16,7 @@ import useSuppliesView from "./useSuppliesView";
 import VariantSummary from "./VariantSummary";
 
 export default function SuppliesPage() {
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [showHidden, setShowHidden] = useState(false);
   const view = useSuppliesView(searchParams.get("variant"), showHidden);
@@ -24,6 +26,14 @@ export default function SuppliesPage() {
   return (
     <PageLayout
       title={view.variant ? `Поставки — ${view.variant.name}` : "Поставки"}
+      actions={
+        <div className="flex flex-wrap gap-2" data-testid="page-actions">
+          <CreateActionButton
+            label="Добавить поставку"
+            onClick={() => void navigate(view.createTo)}
+          />
+        </div>
+      }
     >
       {view.variant && !view.loading ? (
         <VariantSummary variant={view.variant} stock={view.stock} />

@@ -78,9 +78,12 @@ export default function useSuppliesView(
   const stock = variant
     ? (supplyStatsByVariant(activeRows).get(variant.id)?.stock ?? 0)
     : 0;
-  const createTo = variant
-    ? `${pathsRouter.supply}?variant=${String(variant.id)}`
-    : pathsRouter.supply;
+  let createTo = pathsRouter.supply;
+  if (variant) {
+    createTo = `${pathsRouter.supply}?variant=${String(variant.id)}`;
+  } else if (variantParam !== null && variants.query.isLoading) {
+    createTo = `${pathsRouter.supply}?variant=${encodeURIComponent(variantParam)}`;
+  }
 
   return {
     items,

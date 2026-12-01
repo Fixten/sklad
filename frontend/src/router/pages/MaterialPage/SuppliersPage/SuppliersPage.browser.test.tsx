@@ -127,3 +127,20 @@ test("shows empty state with create link", async () => {
     .element(screen.getByRole("link", { name: "Добавить поставщика" }))
     .toHaveAttribute("href", pathsRouter.supplierNew);
 });
+
+test("navigates to supply create with supplier prefilled from a card", async () => {
+  stubPageApi(suppliesFixtures);
+  const screen = await renderPage(pathsRouter.suppliers);
+
+  await screen
+    .getByRole("button", { name: "Добавить поставку" })
+    .nth(0)
+    .click();
+
+  await expect
+    .element(screen.getByRole("heading", { name: "Поставка" }))
+    .toBeInTheDocument();
+  await expect
+    .element(screen.getByLabelText("Поставщик"))
+    .toHaveValue("Столярный двор");
+});

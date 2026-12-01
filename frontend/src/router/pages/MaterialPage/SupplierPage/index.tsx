@@ -9,7 +9,7 @@ import pathsRouter from "@/router/paths.router";
 import { toastError, toastSuccess } from "@ui/Toast";
 import Typography from "@ui/Typography";
 
-import { EditActionButton } from "../ActionButtons";
+import { AddSupplyActionButton, EditActionButton } from "@ui/ActionButtons";
 import EntityActions from "../EntityActions";
 
 import EditForm from "./EditForm";
@@ -47,6 +47,14 @@ export default function SupplierPage() {
       hidden={!!supplier.deleted_at}
       actions={
         <div className="flex flex-wrap gap-2" data-testid="page-actions">
+          <AddSupplyActionButton
+            hidden={!!supplier.deleted_at}
+            onClick={() => {
+              void navigate(
+                `${pathsRouter.supply}?supplier=${String(supplierId)}`,
+              );
+            }}
+          />
           {supplier.deleted_at ? null : (
             <EditActionButton
               onClick={() => {
