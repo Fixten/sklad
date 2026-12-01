@@ -4987,55 +4987,11 @@
         "summary": "Get the settings",
         "responses": {
           "200": {
-            "description": "The settings row or its default",
+            "description": "The settings row",
             "content": {
               "application/json": {
                 "schema": {
-                  "anyOf": [
-                    {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "integer"
-                        },
-                        "work_hour_cost": {
-                          "type": "integer"
-                        },
-                        "created_at": {
-                          "type": "string",
-                          "format": "date-time"
-                        },
-                        "updated_at": {
-                          "type": "string",
-                          "nullable": true,
-                          "format": "date-time"
-                        },
-                        "deleted_at": {
-                          "type": "string",
-                          "nullable": true,
-                          "format": "date-time"
-                        }
-                      },
-                      "required": [
-                        "id",
-                        "work_hour_cost",
-                        "created_at"
-                      ],
-                      "additionalProperties": false
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "work_hour_cost": {
-                          "type": "integer"
-                        }
-                      },
-                      "required": [
-                        "work_hour_cost"
-                      ],
-                      "additionalProperties": false
-                    }
-                  ]
+                  "$ref": "#/components/schemas/Settings"
                 }
               }
             }

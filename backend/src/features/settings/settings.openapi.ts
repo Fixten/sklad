@@ -4,7 +4,7 @@ import { Urls } from "@/constants/Urls.js";
 import { bodyOf, errors, jsonContent } from "@/openapi/registry.js";
 import { getFullPathname } from "@/utils/getFullPathname.js";
 
-import { settingsBodyZ, settingsGetZ, settingsRowZ } from "./settings.zod.js";
+import { settingsBodyZ, settingsRowZ } from "./settings.zod.js";
 
 export function registerSettingsOpenApi(registry: OpenAPIRegistry) {
   const settings = registry.register("Settings", settingsRowZ);
@@ -17,8 +17,8 @@ export function registerSettingsOpenApi(registry: OpenAPIRegistry) {
     summary: "Get the settings",
     responses: {
       200: {
-        description: "The settings row or its default",
-        content: jsonContent(settingsGetZ),
+        description: "The settings row",
+        content: jsonContent(settings),
       },
       ...errors,
     },

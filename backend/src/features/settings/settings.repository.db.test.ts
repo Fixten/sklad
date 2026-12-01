@@ -22,6 +22,13 @@ describe("SettingsRepository with the real database", () => {
     db.close();
   });
 
+  test("getConfig creates the default settings row when missing", () => {
+    const config = service.getConfig();
+
+    expect(config).toMatchObject({ id: 1, work_hour_cost: 0 });
+    expect(db.client.select().from(settingsSchema).all()).toHaveLength(1);
+  });
+
   test("updateConfig persists the value into the single settings row", () => {
     const updated = service.updateConfig({ work_hour_cost: 750 });
 

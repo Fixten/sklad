@@ -27,12 +27,26 @@ describe("SettingsRepository", () => {
     expect(service.getConfig()).toEqual(row);
   });
 
-  test("getConfig returns defaultSettings when the row is missing", () => {
-    repo.getById.mockImplementation(() => {
-      throw new Error(ErrorMessages.ITEM_NOT_FOUND);
-    });
+  test("getConfig creates and returns the default row when missing", () => {
+    const row = {
+      id: 1,
+      work_hour_cost: 0,
+      created_at: new Date(0),
+      updated_at: null,
+      deleted_at: null,
+    } as unknown as (typeof settingsSchema)["$inferSelect"];
+    repo.getById
+      .mockImplementationOnce(() => {
+        throw new Error(ErrorMessages.ITEM_NOT_FOUND);
+      })
+      .mockReturnValueOnce(row);
     const service = new SettingsRepository(repo);
-    expect(service.getConfig()).toEqual(defaultSettings);
+    expect(service.getConfig()).toEqual(row);
+    expect(repo.insertOnConflictDoNothing).toHaveBeenCalledWith({
+      ...defaultSettings,
+      id: 1,
+    });
+    expect(repo.upsert).not.toHaveBeenCalled();
   });
 
   test("getConfig propagates unrelated errors", () => {

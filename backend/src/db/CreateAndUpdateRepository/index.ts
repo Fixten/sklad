@@ -4,6 +4,7 @@ import { SQLiteTable } from "drizzle-orm/sqlite-core";
 import { ErrorMessages } from "@/constants/Errors.js";
 
 import { insertInDb } from "./insertInDb.js";
+import insertOnConflictDoNothingInDb from "./insertOnConflictDoNothingInDb.js";
 import updateInDb from "./updateInDb.js";
 import upsertInDb from "./upsertInDb.js";
 
@@ -18,6 +19,7 @@ export function throwIfNull<T>(dbResponse: T | null, message?: string): T {
 
 export default class CreateAndUpdateRepository<T extends SQLiteTable> {
   private insert = insertInDb;
+  private insertOnConflictDoNothing = insertOnConflictDoNothingInDb;
   private update = updateInDb;
   private upsert = upsertInDb;
 
@@ -28,6 +30,18 @@ export default class CreateAndUpdateRepository<T extends SQLiteTable> {
 
   insertDoc(document: T["$inferInsert"]) {
     return throwIfNull(this.insert(this.dbClient, this.schema, document));
+  }
+
+  insertDocOnConflictDoNothing(
+    document: T["$inferInsert"],
+    target?: IndexColumn | IndexColumn[],
+  ) {
+    return this.insertOnConflictDoNothing(
+      this.dbClient,
+      this.schema,
+      document,
+      target,
+    );
   }
 
   updateDoc(where: SQL, value: T["$inferInsert"]) {

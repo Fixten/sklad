@@ -29,6 +29,13 @@
       "when": 1795699791560,
       "tag": "0003_far_zombie",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796142758662,
+      "tag": "0004_wandering_cassandra_nova",
+      "breakpoints": true
     }
   ]
 }

@@ -42,6 +42,13 @@ export default class Repository<T extends BaseSchema> {
     });
   }
 
+  insertOnConflictDoNothing(newItem: T["$inferInsert"]) {
+    return this.createAndUpdate.insertDocOnConflictDoNothing(
+      newItem,
+      this.schema.id,
+    );
+  }
+
   transaction<T>(operation: () => T): T {
     return this.db.client.transaction(operation, { behavior: "immediate" });
   }

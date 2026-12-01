@@ -3,6 +3,7 @@ import { Response } from "supertest";
 export interface Row {
   id: number;
   name?: string;
+  created_at?: string | null;
   deleted_at?: Date | null;
   updated_at?: Date | null;
   description?: string | null;

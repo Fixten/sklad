@@ -13,7 +13,7 @@ export const settingsId = 1;
 export const settingsSchema = getSchema(settingsTable, {
   ...defaultDbFields,
   id: int().primaryKey().default(settingsId),
-  work_hour_cost: int().default(500).notNull(),
+  work_hour_cost: int().default(0).notNull(),
 });
 
 export type SettingsSchema = SchemaType<typeof settingsSchema>;

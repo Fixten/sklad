@@ -21,14 +21,18 @@ export default class SettingsRepository {
       if (
         error instanceof Error &&
         error.message === (ErrorMessages.ITEM_NOT_FOUND as string)
-      )
-        return defaultSettings;
+      ) {
+        this.repository.insertOnConflictDoNothing({
+          ...defaultSettings,
+          id: settingsId,
+        });
+        return this.repository.getById(settingsId);
+      }
       throw error;
     }
   }
 
   updateConfig(updateItem: SettingsModel) {
-    const rows = this.repository.upsert(settingsId, updateItem);
-    return rows[0];
+    return this.repository.upsert(settingsId, updateItem)[0];
   }
 }

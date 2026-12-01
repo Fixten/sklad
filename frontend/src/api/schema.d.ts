@@ -2890,24 +2890,13 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description The settings row or its default */
+                /** @description The settings row */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": {
-                            id: number;
-                            work_hour_cost: number;
-                            /** Format: date-time */
-                            created_at: string;
-                            /** Format: date-time */
-                            updated_at?: string | null;
-                            /** Format: date-time */
-                            deleted_at?: string | null;
-                        } | {
-                            work_hour_cost: number;
-                        };
+                        "application/json": components["schemas"]["Settings"];
                     };
                 };
                 /** @description Invalid request */
