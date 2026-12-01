@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNavigate } from "react-router";
 
 import { isFeatureEnabled } from "@/config/features";
@@ -6,12 +7,14 @@ import pathsRouter from "@/router/paths.router";
 import CommandPalette from "@ui/CommandPalette";
 
 import MaterialCatalog from "./Catalog";
+import { getCatalogLevelHeading, type CatalogLevel } from "./Catalog/levels";
 
 export default function MaterialPage() {
   const navigate = useNavigate();
+  const [level, setLevel] = useState<CatalogLevel>("materials");
 
   return (
-    <PageLayout title="Материалы">
+    <PageLayout title={getCatalogLevelHeading(level)}>
       <CommandPalette
         heading="Действия"
         emptyMessage="Ничего не нашлось"
@@ -68,7 +71,7 @@ export default function MaterialPage() {
             : []),
         ]}
       />
-      <MaterialCatalog />
+      <MaterialCatalog level={level} onLevelChange={setLevel} />
     </PageLayout>
   );
 }

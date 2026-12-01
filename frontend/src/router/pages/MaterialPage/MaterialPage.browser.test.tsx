@@ -1395,7 +1395,7 @@ test("navigating away from create page does not send a POST", async () => {
   await screen.getByRole("link", { name: /Материалы/ }).click();
 
   await expect
-    .element(screen.getByRole("heading", { name: "Материалы", level: 1 }))
+    .element(screen.getByRole("heading", { name: "Все материалы", level: 1 }))
     .toBeInTheDocument();
   expect(requests.filter((request) => request.method === "POST")).toHaveLength(
     0,

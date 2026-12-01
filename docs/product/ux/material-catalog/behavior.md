@@ -20,6 +20,7 @@ The user maintains the material catalog — Material Types, Materials, and Mater
 
 - A card opens its page when selected.
 - The Materials list is the default.
+- The page heading reflects the selected level: Все материалы, Все варианты, Все типы. The level switcher labels stay Материалы, Варианты, Типы.
 - A Material card shows the name, description, its Type, and its Variants: how many and their names.
 - A Type card shows the name, description, and its Materials: how many and their names.
 - A Variant card shows the name, its Material and Type, its available stock with unit, and the date of its last supply.

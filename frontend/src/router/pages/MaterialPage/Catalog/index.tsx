@@ -10,20 +10,24 @@ import SearchField from "./SearchField";
 import TypeCards from "./TypeCards";
 import VariantCards from "./VariantCards";
 
-export default function MaterialCatalog() {
-  const [level, setLevel] = useState<CatalogLevel>("materials");
+interface Props {
+  level: CatalogLevel;
+  onLevelChange: (level: CatalogLevel) => void;
+}
+
+export default function MaterialCatalog(props: Props) {
   const [query, setQuery] = useState<string>("");
   const [showHidden, setShowHidden] = useState<boolean>(false);
   const [hasHidden, setHasHidden] = useState<boolean>(false);
   const effectiveShowHidden = hasHidden && showHidden;
 
   function handleLevelChange(next: CatalogLevel) {
-    setLevel(next);
+    props.onLevelChange(next);
     setHasHidden(false);
   }
 
   let cardList: ReactNode;
-  if (level === "types") {
+  if (props.level === "types") {
     cardList = (
       <TypeCards
         query={query}
@@ -31,7 +35,7 @@ export default function MaterialCatalog() {
         setHasHidden={setHasHidden}
       />
     );
-  } else if (level === "materials") {
+  } else if (props.level === "materials") {
     cardList = (
       <MaterialCards
         query={query}
@@ -53,7 +57,7 @@ export default function MaterialCatalog() {
     <div className="flex flex-col gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <SearchField value={query} onChange={setQuery} />
-        <LevelSwitcher value={level} onChange={handleLevelChange} />
+        <LevelSwitcher value={props.level} onChange={handleLevelChange} />
       </div>
       {hasHidden && (
         <div className="flex flex-wrap items-center justify-end gap-4">
