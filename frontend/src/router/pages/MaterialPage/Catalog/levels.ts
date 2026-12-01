@@ -1,6 +1,6 @@
 export const CATALOG_LEVELS = [
-  { key: "materials", label: "Материалы" },
   { key: "variants", label: "Варианты" },
+  { key: "materials", label: "Материалы" },
   { key: "types", label: "Типы" },
 ] as const;
 

@@ -175,6 +175,23 @@ test("uses Материалы as the default level", async () => {
     .not.toBeInTheDocument();
 });
 
+test("lists levels in variant, material, type order", async () => {
+  stubPageApi(catalogFixtures);
+  const screen = await renderPage();
+
+  await screen.getByRole("combobox", { name: "Уровень" }).click();
+  const options = screen.getByRole("option").all();
+
+  expect(options).toHaveLength(3);
+  const [variantOption, materialOption, typeOption] = options;
+  if (!variantOption || !materialOption || !typeOption) {
+    throw new Error("Expected 3 level options");
+  }
+  await expect.element(variantOption).toHaveTextContent("Варианты");
+  await expect.element(materialOption).toHaveTextContent("Материалы");
+  await expect.element(typeOption).toHaveTextContent("Типы");
+});
+
 test("renders material cards with description, type and child summary", async () => {
   stubPageApi(catalogFixtures);
   const screen = await renderPage();
