@@ -39,7 +39,11 @@ export default function MaterialCardPage() {
 
   if (editing) {
     return (
-      <PageLayout title={title} hidden={!!material.deleted_at}>
+      <PageLayout
+        title={title}
+        caption={type?.name}
+        hidden={!!material.deleted_at}
+      >
         <EditForm entity={material} onDone={() => setEditingId(undefined)} />
       </PageLayout>
     );
@@ -48,6 +52,7 @@ export default function MaterialCardPage() {
   return (
     <PageLayout
       title={title}
+      caption={type?.name}
       hidden={!!material.deleted_at}
       actions={
         <div className="flex flex-wrap gap-2" data-testid="page-actions">
@@ -87,7 +92,6 @@ export default function MaterialCardPage() {
       {material.description ? (
         <Typography>{material.description}</Typography>
       ) : null}
-      {type ? <Typography variant="caption">{type.name}</Typography> : null}
       <VariantCards query="" showHidden={false} materialId={materialId} />
     </PageLayout>
   );

@@ -52,3 +52,12 @@ test("omits the backlink when back is not passed", async () => {
 
   await expect.element(screen.getByRole("link")).not.toBeInTheDocument();
 });
+
+test("renders the caption", async () => {
+  const screen = await renderLayout({
+    title: "Материал Доска сосна",
+    caption: "Древесина",
+  });
+
+  await expect.element(screen.getByText("Древесина")).toBeInTheDocument();
+});

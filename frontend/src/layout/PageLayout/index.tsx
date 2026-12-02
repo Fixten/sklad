@@ -7,6 +7,7 @@ import Typography from "@ui/Typography";
 interface PageLayoutProps {
   back?: { to: string; label: string };
   title: string;
+  caption?: ReactNode;
   className?: string;
   actions?: ReactNode;
   children?: ReactNode;
@@ -16,17 +17,25 @@ interface PageLayoutProps {
 export default function PageLayout({
   back,
   title,
+  caption,
   className,
   actions,
   children,
   hidden,
 }: PageLayoutProps) {
   const titleBlock = (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <Typography variant="display">{title}</Typography>
-      {hidden ? (
+    <div className="flex flex-col gap-1">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <Typography variant="display">{title}</Typography>
+        {hidden ? (
+          <Typography variant="caption" className="text-muted-foreground">
+            Скрыто
+          </Typography>
+        ) : null}
+      </div>
+      {caption ? (
         <Typography variant="caption" className="text-muted-foreground">
-          Скрыто
+          {caption}
         </Typography>
       ) : null}
     </div>

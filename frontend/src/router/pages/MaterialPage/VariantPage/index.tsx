@@ -57,24 +57,28 @@ export default function VariantPage() {
   const variantId = variant.id;
   const editing = editingId === variantId;
   const title = `Вариант ${variant.name}`;
-
-  if (editing) {
-    return (
-      <PageLayout title={title} hidden={!!variant.deleted_at}>
-        <EditForm entity={variant} onDone={() => setEditingId(undefined)} />
-      </PageLayout>
-    );
-  }
-
   const material = materials.getMap().get(variant.material_id);
   const type = material
     ? types.getMap().get(material.material_type_id)
     : undefined;
   const context = [material?.name, type?.name].filter(Boolean).join(" · ");
 
+  if (editing) {
+    return (
+      <PageLayout
+        title={title}
+        caption={context || undefined}
+        hidden={!!variant.deleted_at}
+      >
+        <EditForm entity={variant} onDone={() => setEditingId(undefined)} />
+      </PageLayout>
+    );
+  }
+
   return (
     <PageLayout
       title={title}
+      caption={context || undefined}
       hidden={!!variant.deleted_at}
       actions={
         <div className="flex flex-wrap gap-2" data-testid="page-actions">
@@ -119,7 +123,6 @@ export default function VariantPage() {
       <Typography variant="caption">
         Единица: {UnitLabels[variant.unit]}
       </Typography>
-      {context ? <Typography variant="caption">{context}</Typography> : null}
       <VariantSupplies variantId={variantId} />
     </PageLayout>
   );
