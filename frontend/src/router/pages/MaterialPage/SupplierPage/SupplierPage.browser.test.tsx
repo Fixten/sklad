@@ -203,7 +203,7 @@ test("navigates to supply create with supplier prefilled", async () => {
   await screen.getByRole("button", { name: "Добавить поставку" }).click();
 
   await expect
-    .element(screen.getByRole("heading", { name: "Поставка" }))
+    .element(screen.getByRole("heading", { name: "Добавить поставку" }))
     .toBeInTheDocument();
   await expect
     .element(screen.getByLabelText("Поставщик"))

@@ -6,6 +6,6 @@
     "supply": true,
     "supplier": true,
     "productTemplate": true,
-    "settings": false
+    "settings": true
   }
 }

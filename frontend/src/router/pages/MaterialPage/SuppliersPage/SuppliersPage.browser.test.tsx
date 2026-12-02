@@ -139,7 +139,7 @@ test("navigates to supply create with supplier prefilled from a card", async () 
     .click();
 
   await expect
-    .element(screen.getByRole("heading", { name: "Поставка" }))
+    .element(screen.getByRole("heading", { name: "Добавить поставку" }))
     .toBeInTheDocument();
   await expect
     .element(screen.getByLabelText("Поставщик"))

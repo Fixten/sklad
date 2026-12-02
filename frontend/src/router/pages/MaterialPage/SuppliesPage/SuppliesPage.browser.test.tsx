@@ -200,7 +200,9 @@ test("keeps the variant in the create link from an empty filtered list", async (
     .toHaveAttribute("href", `${pathsRouter.supply}?variant=101`);
   await screen.getByRole("button", { name: "Добавить поставку" }).click();
   await expect
-    .element(screen.getByRole("heading", { name: "Поставка", exact: true }))
+    .element(
+      screen.getByRole("heading", { name: "Добавить поставку", exact: true }),
+    )
     .toBeInTheDocument();
   await expect.element(screen.getByLabelText("Тип")).toHaveValue("Металл");
   await expect.element(screen.getByLabelText("Материал")).toHaveValue("Болт");
@@ -219,7 +221,7 @@ test("opens a prefilled supply from a filtered supplies page", async () => {
   await screen.getByRole("button", { name: "Добавить поставку" }).click();
 
   await expect
-    .element(screen.getByRole("heading", { name: "Поставка" }))
+    .element(screen.getByRole("heading", { name: "Добавить поставку" }))
     .toBeInTheDocument();
   await expect.element(screen.getByLabelText("Тип")).toHaveValue("Древесина");
   await expect
