@@ -9,14 +9,14 @@ import { Spinner } from "@ui/Spinner";
 import { ThemeProvider } from "./ThemeProvider";
 
 export const navItems = [
-  ...(isFeatureEnabled("settings")
-    ? [{ link: pathsRouter.settings, name: "Настройки" }]
-    : []),
   ...(isMaterialEnabled()
     ? [{ link: pathsRouter.material, name: "Материалы" }]
     : []),
   ...(isMaterialEnabled() && isFeatureEnabled("productTemplate")
     ? [{ link: pathsRouter.products, name: "Шаблоны" }]
+    : []),
+  ...(isFeatureEnabled("settings")
+    ? [{ link: pathsRouter.settings, name: "Настройки" }]
     : []),
 ];
 
