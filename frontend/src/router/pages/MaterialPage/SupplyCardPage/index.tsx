@@ -12,11 +12,10 @@ import PageLayout from "@/layout/PageLayout";
 import SupplyCard from "@/router/pages/MaterialPage/SuppliesPage/SupplyCard";
 import { resolveSupplyContext } from "@/router/pages/MaterialPage/SuppliesPage/supplyContext";
 import pathsRouter from "@/router/paths.router";
+import { EditActionButton } from "@ui/ActionButtons";
+import EntityActions from "@ui/EntityActions";
 import { toastError, toastSuccess } from "@ui/Toast";
 import Typography from "@ui/Typography";
-
-import { EditActionButton } from "../ActionButtons";
-import EntityActions from "../EntityActions";
 
 import SupplyEditForm from "./SupplyEditForm";
 

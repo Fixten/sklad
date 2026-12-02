@@ -100,8 +100,9 @@ summary here. What this record adds is the frontend context those docs assume:
   project-authored `@ui` layer on top; upstream components stay verbatim except
   for token/recipe edits required by `DESIGN.md`.
 - **Known state.** The frontend implements a subset — Home (currently a command
-  palette, not the working-day page), Materials, Material types, Variants and
-  Settings — and is knowingly behind its docs (`../docs/todos.md`).
+  palette, not the working-day page), Materials, Material types, Variants,
+  Product templates and Settings — and is knowingly behind its docs
+  (`../docs/todos.md`).
 - **Non-goals are inherited, not re-decided** (auth, roles, payments, accounting,
   reporting, import/export, notifications); customers and sales channels are free
   text, not entities.

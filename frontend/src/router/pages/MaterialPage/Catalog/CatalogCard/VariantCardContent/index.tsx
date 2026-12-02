@@ -6,12 +6,8 @@ import type { MaterialTypeModel } from "@/features/MaterialType/MaterialType.mod
 import { UnitShortLabels } from "@/features/units";
 import type { VariantModel } from "@/features/Variant/Variant.model";
 import { formatLocalDate } from "@/lib/date";
+import { CreateActionButton, SuppliesActionButton } from "@ui/ActionButtons";
 import Typography from "@ui/Typography";
-
-import {
-  CreateActionButton,
-  SuppliesActionButton,
-} from "../../../ActionButtons";
 
 interface Props {
   variant: VariantModel;

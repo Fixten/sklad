@@ -11,15 +11,14 @@ import useVariantData, {
 } from "@/features/Variant/useVariant";
 import PageLayout from "@/layout/PageLayout";
 import pathsRouter from "@/router/paths.router";
-import { toastSuccess } from "@ui/Toast";
-import Typography from "@ui/Typography";
-
 import {
   CreateActionButton,
   EditActionButton,
   SuppliesActionButton,
-} from "../ActionButtons";
-import EntityActions from "../EntityActions";
+} from "@ui/ActionButtons";
+import EntityActions from "@ui/EntityActions";
+import { toastSuccess } from "@ui/Toast";
+import Typography from "@ui/Typography";
 
 import EditForm from "./EditForm";
 import SupplyRows from "./SupplyRows";

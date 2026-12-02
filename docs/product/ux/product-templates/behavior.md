@@ -102,9 +102,8 @@ The user maintains Product Templates: reusable definitions of a product. A templ
 
 - A delete action is available on the card in the list and on the template's page.
 - The user confirms before deleting. The confirmation explains that a template used by products will be hidden, not deleted. Cancelling leaves the template unchanged.
-- After a successful delete, the user returns to the list.
-- A template that no Product Item refers to is removed permanently and shows «Удалено».
-- A template that Product Items refer to is hidden instead. Its toast title is «Скрыто» and its description is «Шаблон скрыт: его используют изделия. Его можно восстановить.»
+- After confirming, the user sees a single “Удалено” message and returns to the list.
+- Referenced templates become hidden and can be restored from the list or page.
 - If deletion fails, it shows «Не удалось удалить шаблон».
 
 ### Hidden templates

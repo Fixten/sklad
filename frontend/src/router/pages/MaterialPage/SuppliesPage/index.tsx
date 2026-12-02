@@ -6,9 +6,8 @@ import PageLayout from "@/layout/PageLayout";
 import CardGrid from "@/router/pages/MaterialPage/Catalog/CardGrid";
 import SearchField from "@/router/pages/MaterialPage/Catalog/SearchField";
 import { Button } from "@ui/Button";
+import EntityActions from "@ui/EntityActions";
 import { toastError, toastSuccess } from "@ui/Toast";
-
-import EntityActions from "../EntityActions";
 
 import SuppliesEmpty from "./SuppliesEmpty";
 import SupplyCard from "./SupplyCard";

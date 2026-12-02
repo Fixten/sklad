@@ -10,9 +10,9 @@ import useVariantData, {
 } from "@/features/Variant/useVariant";
 import type { VariantModel } from "@/features/Variant/Variant.model";
 import pathsRouter from "@/router/paths.router";
+import EntityActions from "@ui/EntityActions";
 import { toastSuccess } from "@ui/Toast";
 
-import EntityActions from "../../EntityActions";
 import CardGrid from "../CardGrid";
 import CatalogCard from "../CatalogCard";
 import VariantCardContent from "../CatalogCard/VariantCardContent";

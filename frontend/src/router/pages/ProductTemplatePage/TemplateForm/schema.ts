@@ -137,3 +137,9 @@ export const templateFormDefaults: TemplateFormValues = {
   developmentHours: "",
   materials: [],
 };
+
+export const templateRenameSchema = zod.object({
+  name: zod.string().trim().min(1, "Укажите название"),
+});
+
+export type TemplateRenameValues = zod.input<typeof templateRenameSchema>;

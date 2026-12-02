@@ -1,49 +1,35 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
 
 import useMaterialData from "@/features/Material/useMaterial";
 import type { ProductTemplateModel } from "@/features/ProductTemplate/ProductTemplate.model";
-import useProductTemplateData from "@/features/ProductTemplate/useProductTemplate";
+import useProductTemplateData, {
+  productTemplateQueryKey,
+  useProductTemplateMutations,
+} from "@/features/ProductTemplate/useProductTemplate";
 import { UnitShortLabels } from "@/features/units";
 import useVariantData from "@/features/Variant/useVariant";
 import PageLayout from "@/layout/PageLayout";
-import { EditActionButton } from "@/router/pages/MaterialPage/ActionButtons";
 import pathsRouter from "@/router/paths.router";
-import { CopyIcon } from "@ui/Icon";
-import IconButton from "@ui/IconButton";
+import { EditActionButton } from "@ui/ActionButtons";
+import EntityActions from "@ui/EntityActions";
+import { toastError, toastSuccess } from "@ui/Toast";
 import Typography from "@ui/Typography";
 
 import TemplateForm from "../TemplateForm";
 
-function Field(props: { label: string; value?: string | null }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <Typography variant="caption" className="text-muted-foreground">
-        {props.label}
-      </Typography>
-      <Typography>{props.value ?? "не указано"}</Typography>
-    </div>
-  );
-}
-
-function DuplicateActionButton(props: { onClick: () => void }) {
-  return (
-    <IconButton
-      aria-label="Дублировать"
-      title="Дублировать"
-      onClick={props.onClick}
-    >
-      <CopyIcon aria-hidden="true" />
-    </IconButton>
-  );
-}
+import DuplicateActionButton from "./DuplicateActionButton";
+import Field from "./Field";
 
 export default function TemplateCardPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const templates = useProductTemplateData();
   const materials = useMaterialData();
   const variants = useVariantData();
+  const { removeMutation, restoreMutation } = useProductTemplateMutations();
   const [editingId, setEditingId] = useState<number>();
 
   const isLoading =
@@ -73,6 +59,29 @@ export default function TemplateCardPage() {
     });
   };
 
+  const handleDelete = async () => {
+    try {
+      await removeMutation.mutateAsync(template.id);
+      const result = await templates.query.refetch();
+      if (result.isError || !result.data) {
+        await queryClient.invalidateQueries({
+          queryKey: productTemplateQueryKey,
+        });
+      }
+      toastSuccess("Удалено");
+      void navigate(pathsRouter.products);
+    } catch {
+      toastError("Не удалось удалить шаблон");
+    }
+  };
+
+  const handleRestore = () => {
+    restoreMutation.mutate(template.id, {
+      onSuccess: () => toastSuccess("Восстановлено"),
+      onError: () => toastError("Не удалось восстановить шаблон"),
+    });
+  };
+
   if (editing) {
     return (
       <PageLayout title={template.name} hidden={hidden}>
@@ -90,12 +99,23 @@ export default function TemplateCardPage() {
       hidden={hidden}
       back={{ to: pathsRouter.products, label: "Шаблоны изделий" }}
       actions={
-        hidden ? undefined : (
-          <div className="flex flex-wrap gap-2" data-testid="page-actions">
-            <EditActionButton onClick={() => setEditingId(template.id)} />
+        <div className="flex flex-wrap gap-2" data-testid="page-actions">
+          <EditActionButton
+            deleted={hidden}
+            onClick={() => setEditingId(template.id)}
+          />
+          {hidden ? null : (
             <DuplicateActionButton onClick={() => duplicate(template)} />
-          </div>
-        )
+          )}
+          <EntityActions
+            isHidden={hidden}
+            onDelete={handleDelete}
+            onRestore={handleRestore}
+            deleteBusy={removeMutation.isPending}
+            restoreBusy={restoreMutation.isPending}
+            deleteCaption="Если шаблон используется изделиями, он будет скрыт, а не удалён."
+          />
+        </div>
       }
     >
       <Field label="Описание" value={template.description} />
