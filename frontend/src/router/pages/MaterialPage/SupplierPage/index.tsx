@@ -8,12 +8,11 @@ import {
 } from "@/features/Supplier/useSupplier";
 import PageLayout from "@/layout/PageLayout";
 import pathsRouter from "@/router/paths.router";
+import { AddSupplyActionButton, EditActionButton } from "@ui/ActionButtons";
+import EntityActions from "@ui/EntityActions";
 import { ExternalLink } from "@ui/Link";
 import { toastError, toastSuccess } from "@ui/Toast";
 import Typography from "@ui/Typography";
-
-import { AddSupplyActionButton, EditActionButton } from "@ui/ActionButtons";
-import EntityActions from "../EntityActions";
 
 import EditForm from "./EditForm";
 

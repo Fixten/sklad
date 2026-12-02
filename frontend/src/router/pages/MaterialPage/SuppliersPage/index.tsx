@@ -8,11 +8,10 @@ import PageLayout from "@/layout/PageLayout";
 import CardGrid from "@/router/pages/MaterialPage/Catalog/CardGrid";
 import SearchField from "@/router/pages/MaterialPage/Catalog/SearchField";
 import pathsRouter from "@/router/paths.router";
-import { Button } from "@ui/Button";
-import { toastError, toastSuccess } from "@ui/Toast";
-
 import { AddSupplyActionButton, CreateActionButton } from "@ui/ActionButtons";
-import EntityActions from "../EntityActions";
+import { Button } from "@ui/Button";
+import EntityActions from "@ui/EntityActions";
+import { toastError, toastSuccess } from "@ui/Toast";
 
 import SupplierCard from "./SupplierCard";
 import SuppliersEmpty from "./SuppliersEmpty";

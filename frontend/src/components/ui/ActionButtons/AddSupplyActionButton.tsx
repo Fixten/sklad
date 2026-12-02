@@ -7,7 +7,9 @@ interface AddSupplyActionButtonProps {
   onClick: () => void;
 }
 
-export default function AddSupplyActionButton(props: AddSupplyActionButtonProps) {
+export default function AddSupplyActionButton(
+  props: AddSupplyActionButtonProps,
+) {
   if (!isFeatureEnabled("supply") || props.hidden) {
     return null;
   }
