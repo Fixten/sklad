@@ -192,37 +192,30 @@ test("validates piece quantity as whole number", async () => {
     .toBeInTheDocument();
 });
 
-test("cancels edit and discards changes", async () => {
+test("edit form has no cancel button", async () => {
   stubPageApi(catalogFixtures);
   const screen = await renderPage(`${pathsRouter.products}/template/1`);
 
   await screen.getByRole("button", { name: "Редактировать" }).click();
-  await screen.getByLabelText("Название").fill("Изменённый");
-  await screen.getByRole("button", { name: "Отмена" }).click();
 
   await expect
-    .element(screen.getByRole("heading", { name: "Табурет" }))
+    .element(screen.getByRole("button", { name: "Сохранить" }))
     .toBeInTheDocument();
   await expect
-    .element(screen.getByLabelText("Название"))
+    .element(screen.getByRole("button", { name: "Отмена" }))
     .not.toBeInTheDocument();
-
-  await screen.getByRole("button", { name: "Редактировать" }).click();
-  await expect
-    .element(screen.getByLabelText("Название"))
-    .toHaveValue("Табурет");
 });
 
-test("cancels create and returns to catalog", async () => {
+test("create form has no cancel button", async () => {
   stubPageApi(catalogFixtures);
   const screen = await renderPage(pathsRouter.productTemplateNew);
 
-  await screen.getByLabelText("Название").fill("Черновик");
-  await screen.getByRole("button", { name: "Отмена" }).click();
-
   await expect
-    .element(screen.getByRole("heading", { name: "Шаблоны изделий" }))
+    .element(screen.getByRole("button", { name: "Сохранить" }))
     .toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("button", { name: "Отмена" }))
+    .not.toBeInTheDocument();
 });
 
 test("shows mapped variant-already-in-template error on edit and preserves values", async () => {

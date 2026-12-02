@@ -59,7 +59,7 @@ test("renders template detail with hidden-deleted variant", async () => {
     .element(page.getByRole("heading", { name: "Стул", level: 1 }))
     .toBeInTheDocument();
   await expect
-    .element(page.getByText("Скрытый вариант (Доска сосна) (скрыт)"))
+    .element(page.getByText("Скрытый вариант (Доска сосна) (Скрыто)"))
     .toBeInTheDocument();
   await expect(viewport()).toMatchScreenshot();
 });

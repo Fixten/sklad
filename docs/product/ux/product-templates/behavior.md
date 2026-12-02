@@ -80,7 +80,6 @@ The user maintains Product Templates: reusable definitions of a product. A templ
 - The user adds a template from the list with «Добавить шаблон». The form asks for the fields listed above.
 - Only the name is required. The template can be saved with no Material Variants.
 - Saving shows «Шаблон создан» and opens the new template's page.
-- Cancelling discards what was entered.
 
 ### Editing
 
@@ -89,13 +88,12 @@ The user maintains Product Templates: reusable definitions of a product. A templ
 - Changes affect future Product Items only. Existing Product Items keep their own values and are not changed by later template edits.
 - Saving with missing or invalid values shows the problem on the form and does not save. The entered values stay.
 - Saving shows «Шаблон сохранён», and the template's page shows the saved values.
-- Cancelling discards changes.
 
 ### Duplicating
 
 - «Дублировать» is available from a visible template's card and from its page. Hidden templates cannot be duplicated.
 - It opens the create form prefilled with all of the source template's values, including its Material Variant rows. The name is the source name followed by « (копия)».
-- Nothing is created until the user saves. Cancelling leaves the source template unchanged.
+- Nothing is created until the user saves.
 - Saving creates a new template, shows «Шаблон создан», and opens its page. The copy and its source are independent afterwards.
 
 ### Deleting

@@ -57,9 +57,6 @@ export default function RenameTemplateForm(props: Props) {
         >
           Сохранить
         </Button>
-        <Button variant="outline" onClick={props.onDone}>
-          Отмена
-        </Button>
       </div>
     </Form>
   );

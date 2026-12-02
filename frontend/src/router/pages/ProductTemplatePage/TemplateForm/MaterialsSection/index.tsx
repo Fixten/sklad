@@ -32,7 +32,7 @@ export default function MaterialsSection() {
     if (!variant) return `Вариант #${String(variantId)}`;
     const material = materialMap.get(variant.material_id);
     const name = material ? `${variant.name} (${material.name})` : variant.name;
-    return variant.deleted_at ? `${name} (скрыт)` : name;
+    return variant.deleted_at ? `${name} (Скрыто)` : name;
   };
 
   const baseOptions: OptionPickerOption[] = activeVariants.map((variant) => {

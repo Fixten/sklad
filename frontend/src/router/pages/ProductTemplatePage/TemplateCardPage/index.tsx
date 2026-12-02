@@ -97,7 +97,6 @@ export default function TemplateCardPage() {
     <PageLayout
       title={template.name}
       hidden={hidden}
-      back={{ to: pathsRouter.products, label: "Шаблоны изделий" }}
       actions={
         <div className="flex flex-wrap gap-2" data-testid="page-actions">
           <EditActionButton
@@ -141,7 +140,9 @@ export default function TemplateCardPage() {
           Материалы
         </Typography>
         {template.materials.length === 0 ? (
-          <Typography>Материалы не добавлены</Typography>
+          <Typography className="text-muted-foreground">
+            Материалы не добавлены
+          </Typography>
         ) : (
           template.materials.map((row, index) => {
             const variant = variantMap.get(row.material_variant_id);
@@ -160,9 +161,9 @@ export default function TemplateCardPage() {
               >
                 <Typography>
                   {name}
-                  {variant?.deleted_at ? " (скрыт)" : ""}
+                  {variant?.deleted_at ? " (Скрыто)" : ""}
                 </Typography>
-                <Typography>
+                <Typography variant="data">
                   {row.quantity}
                   {unit ? ` ${unit}` : ""}
                 </Typography>

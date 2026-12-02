@@ -150,9 +150,6 @@ export default function FullTemplateForm(props: TemplateFormProps) {
         >
           Сохранить
         </Button>
-        <Button variant="outline" onClick={props.onDone}>
-          Отмена
-        </Button>
       </div>
     </Form>
   );
