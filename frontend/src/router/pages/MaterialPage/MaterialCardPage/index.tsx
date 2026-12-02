@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useState, type ReactNode } from "react";
+import { generatePath, useNavigate, useParams } from "react-router";
 
 import useMaterialData, {
   useMaterialMutations,
@@ -9,6 +9,7 @@ import PageLayout from "@/layout/PageLayout";
 import pathsRouter from "@/router/paths.router";
 import { CreateActionButton, EditActionButton } from "@ui/ActionButtons";
 import EntityActions from "@ui/EntityActions";
+import Link from "@ui/Link";
 import { toastSuccess } from "@ui/Toast";
 import Typography from "@ui/Typography";
 
@@ -36,12 +37,24 @@ export default function MaterialCardPage() {
   const type = types.getMap().get(material.material_type_id);
   const editing = editingId === materialId;
   const title = `Материал ${material.name}`;
+  let caption: ReactNode | undefined;
+  if (type) {
+    caption = (
+      <Link
+        to={generatePath(pathsRouter.materialType, {
+          id: String(type.id),
+        })}
+      >
+        {type.name}
+      </Link>
+    );
+  }
 
   if (editing) {
     return (
       <PageLayout
         title={title}
-        caption={type?.name}
+        caption={caption}
         hidden={!!material.deleted_at}
       >
         <EditForm entity={material} onDone={() => setEditingId(undefined)} />
@@ -52,11 +65,11 @@ export default function MaterialCardPage() {
   return (
     <PageLayout
       title={title}
-      caption={type?.name}
+      caption={caption}
       hidden={!!material.deleted_at}
       actions={
         <div className="flex flex-wrap gap-2" data-testid="page-actions">
-          {material.deleted_at ? null : (
+          {material.deleted_at ? undefined : (
             <CreateActionButton
               label="Добавить вариант"
               onClick={() => {
@@ -91,7 +104,7 @@ export default function MaterialCardPage() {
     >
       {material.description ? (
         <Typography>{material.description}</Typography>
-      ) : null}
+      ) : undefined}
       <VariantCards query="" showHidden={false} materialId={materialId} />
     </PageLayout>
   );

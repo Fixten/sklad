@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { Fragment, useState } from "react";
+import { generatePath, useNavigate, useParams } from "react-router";
 
 import { isFeatureEnabled } from "@/config/features";
 import useMaterialData from "@/features/Material/useMaterial";
@@ -17,6 +17,7 @@ import {
   SuppliesActionButton,
 } from "@ui/ActionButtons";
 import EntityActions from "@ui/EntityActions";
+import Link from "@ui/Link";
 import { toastSuccess } from "@ui/Toast";
 import Typography from "@ui/Typography";
 
@@ -61,15 +62,39 @@ export default function VariantPage() {
   const type = material
     ? types.getMap().get(material.material_type_id)
     : undefined;
-  const context = [material?.name, type?.name].filter(Boolean).join(" · ");
+  const captionItems = [
+    material ? (
+      <Link
+        to={generatePath(pathsRouter.materialItem, {
+          id: String(material.id),
+        })}
+      >
+        {material.name}
+      </Link>
+    ) : undefined,
+    type ? (
+      <Link
+        to={generatePath(pathsRouter.materialType, {
+          id: String(type.id),
+        })}
+      >
+        {type.name}
+      </Link>
+    ) : undefined,
+  ].filter(Boolean);
+  const caption =
+    captionItems.length > 0
+      ? captionItems.map((item, index) => (
+          <Fragment key={index}>
+            {index > 0 ? " · " : undefined}
+            {item}
+          </Fragment>
+        ))
+      : undefined;
 
   if (editing) {
     return (
-      <PageLayout
-        title={title}
-        caption={context || undefined}
-        hidden={!!variant.deleted_at}
-      >
+      <PageLayout title={title} caption={caption} hidden={!!variant.deleted_at}>
         <EditForm entity={variant} onDone={() => setEditingId(undefined)} />
       </PageLayout>
     );
@@ -78,7 +103,7 @@ export default function VariantPage() {
   return (
     <PageLayout
       title={title}
-      caption={context || undefined}
+      caption={caption}
       hidden={!!variant.deleted_at}
       actions={
         <div className="flex flex-wrap gap-2" data-testid="page-actions">
@@ -102,7 +127,7 @@ export default function VariantPage() {
                 );
               }}
             />
-          ) : null}
+          ) : undefined}
           <EntityActions
             isHidden={!!variant.deleted_at}
             onDelete={() => {

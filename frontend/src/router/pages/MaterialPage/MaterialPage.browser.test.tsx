@@ -1047,7 +1047,12 @@ test("edits a variant: prefilled form, PATCH body and updated view", async () =>
       screen.getByRole("heading", { name: "Вариант Доска 100x25", level: 1 }),
     )
     .toBeInTheDocument();
-  await expect.element(screen.getByText("Болт · Металл")).toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("link", { name: "Болт" }))
+    .toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("link", { name: "Металл" }))
+    .toBeInTheDocument();
   await expect.element(screen.getByText("Единица: штука")).toBeInTheDocument();
   expect(patchesTo(requests, "/api/material-variant/100")?.body).toEqual({
     name: "Доска 100x25",
@@ -1306,7 +1311,12 @@ test("creates a variant from the command palette and opens its page", async () =
     )
     .toBeInTheDocument();
   await expect.element(screen.getByText("Единица: штука")).toBeInTheDocument();
-  await expect.element(screen.getByText("Болт · Металл")).toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("link", { name: "Болт" }))
+    .toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("link", { name: "Металл" }))
+    .toBeInTheDocument();
   expect(postsTo(requests, "/api/material-variant")?.body).toEqual({
     name: "Гайка М8",
     unit: "pieces",
@@ -1356,7 +1366,12 @@ test("creates a variant from a material page with the material prefilled", async
       screen.getByRole("heading", { name: "Вариант Болт М10", level: 1 }),
     )
     .toBeInTheDocument();
-  await expect.element(screen.getByText("Болт · Металл")).toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("link", { name: "Болт" }))
+    .toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("link", { name: "Металл" }))
+    .toBeInTheDocument();
   expect(postsTo(requests, "/api/material-variant")?.body).toEqual({
     name: "Болт М10",
     unit: "pieces",
