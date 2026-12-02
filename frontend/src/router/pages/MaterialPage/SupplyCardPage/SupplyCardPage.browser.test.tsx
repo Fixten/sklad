@@ -25,7 +25,9 @@ test("renders the full supply details and edit action", async () => {
   const screen = await renderPage(detailPath(200));
 
   await expect
-    .element(screen.getByRole("heading", { name: "Доска 100x20", level: 1 }))
+    .element(
+      screen.getByRole("heading", { name: "Поставка Доска 100x20", level: 1 }),
+    )
     .toBeInTheDocument();
   await expect
     .element(screen.getByText("Древесина · Доска сосна · Доска 100x20"))
@@ -77,7 +79,9 @@ test("saves changed fields and stays on the supply page", async () => {
     .element(screen.getByText("Исправленная доска"))
     .toBeInTheDocument();
   await expect
-    .element(screen.getByRole("heading", { name: "Доска 100x20", level: 1 }))
+    .element(
+      screen.getByRole("heading", { name: "Поставка Доска 100x20", level: 1 }),
+    )
     .toBeInTheDocument();
 
   const request = requests.find((row) => row.method === "PATCH");
@@ -151,7 +155,9 @@ test("retargets the supply, updates its unit and shows the moved indication", as
     .element(screen.getByText("Количество: 5 шт · Остаток: 5 шт"))
     .toBeInTheDocument();
   await expect
-    .element(screen.getByRole("heading", { name: "Саморез 35", level: 1 }))
+    .element(
+      screen.getByRole("heading", { name: "Поставка Саморез 35", level: 1 }),
+    )
     .toBeInTheDocument();
 
   const request = requests.find((row) => row.method === "PATCH");

@@ -39,7 +39,7 @@ test("renders the type card page", async () => {
   await renderPage("/materials/type/1");
 
   await expect
-    .element(page.getByRole("heading", { name: "Древесина", level: 1 }))
+    .element(page.getByRole("heading", { name: "Тип Древесина", level: 1 }))
     .toBeInTheDocument();
   await expect.element(page.getByText("Шпон")).toBeInTheDocument();
   await expect(viewport()).toMatchScreenshot();
@@ -50,7 +50,9 @@ test("renders the material card page", async () => {
   await renderPage("/materials/material/10");
 
   await expect
-    .element(page.getByRole("heading", { name: "Доска сосна", level: 1 }))
+    .element(
+      page.getByRole("heading", { name: "Материал Доска сосна", level: 1 }),
+    )
     .toBeInTheDocument();
   await expect.element(page.getByText("Остаток: 7 м")).toBeInTheDocument();
   await expect(viewport()).toMatchScreenshot();
@@ -61,7 +63,9 @@ test("renders the variant card page", async () => {
   await renderPage("/materials/variant/100");
 
   await expect
-    .element(page.getByRole("heading", { name: "Доска 100x20", level: 1 }))
+    .element(
+      page.getByRole("heading", { name: "Вариант Доска 100x20", level: 1 }),
+    )
     .toBeInTheDocument();
   await expect
     .element(page.getByText("2026-03-15 · 2.5 м · Остаток: 2.5 м"))
@@ -123,7 +127,7 @@ test("renders the hidden type card page", async () => {
   await renderPage("/materials/type/3");
 
   await expect
-    .element(page.getByRole("heading", { name: "Скрытый тип", level: 1 }))
+    .element(page.getByRole("heading", { name: "Тип Скрытый тип", level: 1 }))
     .toBeInTheDocument();
   await expect.element(page.getByText("Скрыто")).toBeInTheDocument();
   await expect(viewport()).toMatchScreenshot();
@@ -134,7 +138,12 @@ test("renders the hidden material card page", async () => {
   await renderPage("/materials/material/12");
 
   await expect
-    .element(page.getByRole("heading", { name: "Скрытый материал", level: 1 }))
+    .element(
+      page.getByRole("heading", {
+        name: "Материал Скрытый материал",
+        level: 1,
+      }),
+    )
     .toBeInTheDocument();
   await expect.element(page.getByText("Скрыто")).toBeInTheDocument();
   await expect(viewport()).toMatchScreenshot();
@@ -145,7 +154,9 @@ test("renders the hidden variant card page", async () => {
   await renderPage("/materials/variant/102");
 
   await expect
-    .element(page.getByRole("heading", { name: "Скрытый вариант", level: 1 }))
+    .element(
+      page.getByRole("heading", { name: "Вариант Скрытый вариант", level: 1 }),
+    )
     .toBeInTheDocument();
   await expect.element(page.getByText("Скрыто")).toBeInTheDocument();
   await expect(viewport()).toMatchScreenshot();

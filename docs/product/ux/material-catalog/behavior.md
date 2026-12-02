@@ -33,6 +33,7 @@ The user maintains the material catalog — Material Types, Materials, and Mater
 ### Card pages
 
 - A page shows the entity's name and description, its parent as context, and its children.
+- A page heading identifies the entity kind: `Тип {name}`, `Материал {name}`, `Вариант {name}`; a supply page uses `Поставка {variant name}` or `Поставка` when variant context is unavailable.
 - A Material page lists its Variants and is where the user finds a Variant to supply.
 - A Variant card offers "Добавить поставку", which starts supply creation with the Variant filled. It is available both in the Variants list and on the Material page.
 - A Variant page links to its detailed supplies and also offers "Добавить поставку".

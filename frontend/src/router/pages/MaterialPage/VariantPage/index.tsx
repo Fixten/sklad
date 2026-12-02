@@ -56,10 +56,11 @@ export default function VariantPage() {
 
   const variantId = variant.id;
   const editing = editingId === variantId;
+  const title = `Вариант ${variant.name}`;
 
   if (editing) {
     return (
-      <PageLayout title={variant.name} hidden={!!variant.deleted_at}>
+      <PageLayout title={title} hidden={!!variant.deleted_at}>
         <EditForm entity={variant} onDone={() => setEditingId(undefined)} />
       </PageLayout>
     );
@@ -73,7 +74,7 @@ export default function VariantPage() {
 
   return (
     <PageLayout
-      title={variant.name}
+      title={title}
       hidden={!!variant.deleted_at}
       actions={
         <div className="flex flex-wrap gap-2" data-testid="page-actions">

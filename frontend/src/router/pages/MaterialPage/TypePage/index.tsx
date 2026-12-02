@@ -33,10 +33,11 @@ export default function TypePage() {
 
   const typeId = type.id;
   const editing = editingId === typeId;
+  const title = `Тип ${type.name}`;
 
   if (editing) {
     return (
-      <PageLayout title={type.name} hidden={!!type.deleted_at}>
+      <PageLayout title={title} hidden={!!type.deleted_at}>
         <EditForm entity={type} onDone={() => setEditingId(undefined)} />
       </PageLayout>
     );
@@ -44,7 +45,7 @@ export default function TypePage() {
 
   return (
     <PageLayout
-      title={type.name}
+      title={title}
       hidden={!!type.deleted_at}
       actions={
         <div className="flex flex-wrap gap-2" data-testid="page-actions">

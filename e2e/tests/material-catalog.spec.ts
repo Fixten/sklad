@@ -76,7 +76,9 @@ test("material catalog full flow", async ({ page, request }) => {
   const { type, material, variant } = await seed(request);
 
   await page.goto("/materials");
-  await expect(page.getByRole("heading", { name: "Материалы" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Все материалы" }),
+  ).toBeVisible();
 
   await searchField(page).fill(variantName);
   await expect(page.getByRole("link", { name: materialName })).toBeVisible();
@@ -87,7 +89,7 @@ test("material catalog full flow", async ({ page, request }) => {
   await page.getByRole("link", { name: materialName }).click();
   await expect(page).toHaveURL(`/materials/material/${String(material.id)}`);
   await expect(
-    page.getByRole("heading", { name: materialName, level: 1 }),
+    page.getByRole("heading", { name: `Материал ${materialName}`, level: 1 }),
   ).toBeVisible();
   await expect(page.getByRole("link", { name: variantName })).toBeVisible();
 
@@ -118,7 +120,7 @@ test("material catalog full flow", async ({ page, request }) => {
   await page.getByLabel("Название").fill(renamedVariant);
   await page.getByRole("button", { name: "Сохранить" }).click();
   await expect(
-    page.getByRole("heading", { name: renamedVariant, level: 1 }),
+    page.getByRole("heading", { name: `Вариант ${renamedVariant}`, level: 1 }),
   ).toBeVisible();
   await expect(page.getByText("Единица: штука")).toBeVisible();
 
@@ -127,7 +129,7 @@ test("material catalog full flow", async ({ page, request }) => {
   await page.getByLabel("Название").fill(newTypeName);
   await page.getByRole("button", { name: "Сохранить" }).click();
   await expect(
-    page.getByRole("heading", { name: newTypeName, level: 1 }),
+    page.getByRole("heading", { name: `Тип ${newTypeName}`, level: 1 }),
   ).toBeVisible();
 
   await page.goto("/materials");
@@ -136,7 +138,10 @@ test("material catalog full flow", async ({ page, request }) => {
   await pickOption(page, "Тип", newTypeName);
   await page.getByRole("button", { name: "Сохранить" }).click();
   await expect(
-    page.getByRole("heading", { name: newMaterialName, level: 1 }),
+    page.getByRole("heading", {
+      name: `Материал ${newMaterialName}`,
+      level: 1,
+    }),
   ).toBeVisible();
 
   await page.goto("/materials");
@@ -147,7 +152,7 @@ test("material catalog full flow", async ({ page, request }) => {
   await pickOption(page, "Материал", newMaterialName);
   await page.getByRole("button", { name: "Сохранить" }).click();
   await expect(
-    page.getByRole("heading", { name: newVariantName, level: 1 }),
+    page.getByRole("heading", { name: `Вариант ${newVariantName}`, level: 1 }),
   ).toBeVisible();
 
   await page

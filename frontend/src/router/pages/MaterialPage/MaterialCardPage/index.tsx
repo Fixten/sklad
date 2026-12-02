@@ -35,10 +35,11 @@ export default function MaterialCardPage() {
   const materialId = material.id;
   const type = types.getMap().get(material.material_type_id);
   const editing = editingId === materialId;
+  const title = `Материал ${material.name}`;
 
   if (editing) {
     return (
-      <PageLayout title={material.name} hidden={!!material.deleted_at}>
+      <PageLayout title={title} hidden={!!material.deleted_at}>
         <EditForm entity={material} onDone={() => setEditingId(undefined)} />
       </PageLayout>
     );
@@ -46,7 +47,7 @@ export default function MaterialCardPage() {
 
   return (
     <PageLayout
-      title={material.name}
+      title={title}
       hidden={!!material.deleted_at}
       actions={
         <div className="flex flex-wrap gap-2" data-testid="page-actions">

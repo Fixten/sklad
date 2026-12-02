@@ -86,7 +86,9 @@ export default function SupplyCardPage() {
     types: types.getMap(),
     suppliers: supplierMap,
   });
-  const title = context.variant?.name ?? "Поставка";
+  const title = context.variant
+    ? `Поставка ${context.variant.name}`
+    : "Поставка";
   const currentVariantId = currentSupply.material_variant_id;
   const editing = !currentSupply.deleted_at && editingId === currentSupply.id;
   const movedVariant =

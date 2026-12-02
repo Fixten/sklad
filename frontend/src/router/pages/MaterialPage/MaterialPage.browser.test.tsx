@@ -484,7 +484,7 @@ test("opens the type page from a card title", async () => {
   await screen.getByRole("link", { name: "Древесина" }).click();
 
   await expect
-    .element(screen.getByRole("heading", { name: "Древесина", level: 1 }))
+    .element(screen.getByRole("heading", { name: "Тип Древесина", level: 1 }))
     .toBeInTheDocument();
   await expect.element(screen.getByText("Пиломатериалы")).toBeInTheDocument();
   await expect.element(screen.getByText("Доска сосна")).toBeInTheDocument();
@@ -503,7 +503,9 @@ test("opens the material page from a card title", async () => {
   await screen.getByRole("link", { name: "Доска сосна" }).click();
 
   await expect
-    .element(screen.getByRole("heading", { name: "Доска сосна", level: 1 }))
+    .element(
+      screen.getByRole("heading", { name: "Материал Доска сосна", level: 1 }),
+    )
     .toBeInTheDocument();
   await expect.element(screen.getByText("Сорт первый")).toBeInTheDocument();
   await expect.element(screen.getByText("Древесина")).toBeInTheDocument();
@@ -527,7 +529,7 @@ test("shows a hidden type as context on the material page", async () => {
   await screen.getByRole("link", { name: "Фанера" }).click();
 
   await expect
-    .element(screen.getByRole("heading", { name: "Фанера", level: 1 }))
+    .element(screen.getByRole("heading", { name: "Материал Фанера", level: 1 }))
     .toBeInTheDocument();
   await expect.element(screen.getByText("Скрытый тип")).toBeInTheDocument();
   await expect.element(screen.getByText("Фанера 4мм")).toBeInTheDocument();
@@ -541,7 +543,9 @@ test("opens the variant page from a card title", async () => {
   await screen.getByRole("link", { name: "Доска 100x20" }).click();
 
   await expect
-    .element(screen.getByRole("heading", { name: "Доска 100x20", level: 1 }))
+    .element(
+      screen.getByRole("heading", { name: "Вариант Доска 100x20", level: 1 }),
+    )
     .toBeInTheDocument();
   await expect
     .element(screen.getByText("Доска сосна · Древесина"))
@@ -588,7 +592,9 @@ test("shows hidden parent context on the variant page", async () => {
   const screen = await renderPage("/materials/variant/103");
 
   await expect
-    .element(screen.getByRole("heading", { name: "Фанера 4мм", level: 1 }))
+    .element(
+      screen.getByRole("heading", { name: "Вариант Фанера 4мм", level: 1 }),
+    )
     .toBeInTheDocument();
   await expect
     .element(screen.getByText("Фанера · Скрытый тип"))
@@ -599,7 +605,9 @@ test("shows material card page content", async () => {
   stubPageApi(catalogFixtures);
   const screen = await renderPage("/materials/material/10");
   await expect
-    .element(screen.getByRole("heading", { name: "Доска сосна", level: 1 }))
+    .element(
+      screen.getByRole("heading", { name: "Материал Доска сосна", level: 1 }),
+    )
     .toBeInTheDocument();
 });
 
@@ -645,7 +653,9 @@ test("starts a prefilled supply from the material page", async () => {
   stubPageApi(catalogFixtures);
   const screen = await renderPage("/materials/material/10");
   await expect
-    .element(screen.getByRole("heading", { name: "Доска сосна", level: 1 }))
+    .element(
+      screen.getByRole("heading", { name: "Материал Доска сосна", level: 1 }),
+    )
     .toBeInTheDocument();
 
   await screen
@@ -660,7 +670,9 @@ test("starts a prefilled supply from the variant page", async () => {
   stubPageApi(catalogFixtures);
   const screen = await renderPage("/materials/variant/100");
   await expect
-    .element(screen.getByRole("heading", { name: "Доска 100x20", level: 1 }))
+    .element(
+      screen.getByRole("heading", { name: "Вариант Доска 100x20", level: 1 }),
+    )
     .toBeInTheDocument();
 
   await screen.getByRole("button", { name: "Добавить поставку" }).click();
@@ -765,7 +777,7 @@ test("edits a type: prefilled form, PATCH body and updated view", async () => {
 
   await expect
     .element(
-      screen.getByRole("heading", { name: "Древесина твёрдая", level: 1 }),
+      screen.getByRole("heading", { name: "Тип Древесина твёрдая", level: 1 }),
     )
     .toBeInTheDocument();
   await expect.element(screen.getByText("Твёрдые породы")).toBeInTheDocument();
@@ -836,7 +848,9 @@ test("edits a material: prefilled form, PATCH body and updated view", async () =
   await screen.getByRole("button", { name: "Сохранить" }).click();
 
   await expect
-    .element(screen.getByRole("heading", { name: "Доска липа", level: 1 }))
+    .element(
+      screen.getByRole("heading", { name: "Материал Доска липа", level: 1 }),
+    )
     .toBeInTheDocument();
   await expect.element(screen.getByText("Металл")).toBeInTheDocument();
   expect(patchesTo(requests, "/api/material/10")?.body).toEqual({
@@ -921,7 +935,9 @@ test("keeps a hidden material selectable but omits it from a variant PATCH", asy
   await screen.getByRole("button", { name: "Сохранить" }).click();
 
   await expect
-    .element(screen.getByRole("heading", { name: "Скрытый шпон 2", level: 1 }))
+    .element(
+      screen.getByRole("heading", { name: "Вариант Скрытый шпон 2", level: 1 }),
+    )
     .toBeInTheDocument();
   expect(patchesTo(requests, "/api/material-variant/107")?.body).toEqual({
     name: "Скрытый шпон 2",
@@ -953,7 +969,9 @@ test("omits the unit from the PATCH when the detail cannot be loaded", async () 
   await screen.getByRole("button", { name: "Сохранить" }).click();
 
   await expect
-    .element(screen.getByRole("heading", { name: "Доска 100x25", level: 1 }))
+    .element(
+      screen.getByRole("heading", { name: "Вариант Доска 100x25", level: 1 }),
+    )
     .toBeInTheDocument();
   expect(patchesTo(requests, "/api/material-variant/100")?.body).toEqual({
     name: "Доска 100x25",
@@ -968,7 +986,9 @@ test("prefills freshly saved values on a quick re-edit", async () => {
   await screen.getByLabelText("Название").fill("Доска липа");
   await screen.getByRole("button", { name: "Сохранить" }).click();
   await expect
-    .element(screen.getByRole("heading", { name: "Доска липа", level: 1 }))
+    .element(
+      screen.getByRole("heading", { name: "Материал Доска липа", level: 1 }),
+    )
     .toBeInTheDocument();
 
   await screen.getByRole("button", { name: "Редактировать" }).click();
@@ -1023,7 +1043,9 @@ test("edits a variant: prefilled form, PATCH body and updated view", async () =>
   await screen.getByRole("button", { name: "Сохранить" }).click();
 
   await expect
-    .element(screen.getByRole("heading", { name: "Доска 100x25", level: 1 }))
+    .element(
+      screen.getByRole("heading", { name: "Вариант Доска 100x25", level: 1 }),
+    )
     .toBeInTheDocument();
   await expect.element(screen.getByText("Болт · Металл")).toBeInTheDocument();
   await expect.element(screen.getByText("Единица: штука")).toBeInTheDocument();
@@ -1123,7 +1145,9 @@ test("fetches the unit lock on edit and omits a locked unit from the PATCH", asy
   await screen.getByRole("button", { name: "Сохранить" }).click();
 
   await expect
-    .element(screen.getByRole("heading", { name: "Доска 200x40", level: 1 }))
+    .element(
+      screen.getByRole("heading", { name: "Вариант Доска 200x40", level: 1 }),
+    )
     .toBeInTheDocument();
   expect(patchesTo(requests, "/api/material-variant/100")?.body).toEqual({
     name: "Доска 200x40",
@@ -1232,7 +1256,7 @@ test("creates a type from the command palette and opens its page", async () => {
   await screen.getByRole("button", { name: "Сохранить" }).click();
 
   await expect
-    .element(screen.getByRole("heading", { name: "Пластик", level: 1 }))
+    .element(screen.getByRole("heading", { name: "Тип Пластик", level: 1 }))
     .toBeInTheDocument();
   await expect.element(screen.getByText("Листовой")).toBeInTheDocument();
   expect(postsTo(requests, "/api/material-type")?.body).toEqual({
@@ -1253,7 +1277,7 @@ test("creates a material from the command palette and opens its page", async () 
   await screen.getByRole("button", { name: "Сохранить" }).click();
 
   await expect
-    .element(screen.getByRole("heading", { name: "Кедр", level: 1 }))
+    .element(screen.getByRole("heading", { name: "Материал Кедр", level: 1 }))
     .toBeInTheDocument();
   await expect.element(screen.getByText("Сибирский")).toBeInTheDocument();
   await expect.element(screen.getByText("Древесина")).toBeInTheDocument();
@@ -1277,7 +1301,9 @@ test("creates a variant from the command palette and opens its page", async () =
   await screen.getByRole("button", { name: "Сохранить" }).click();
 
   await expect
-    .element(screen.getByRole("heading", { name: "Гайка М8", level: 1 }))
+    .element(
+      screen.getByRole("heading", { name: "Вариант Гайка М8", level: 1 }),
+    )
     .toBeInTheDocument();
   await expect.element(screen.getByText("Единица: штука")).toBeInTheDocument();
   await expect.element(screen.getByText("Болт · Металл")).toBeInTheDocument();
@@ -1301,7 +1327,7 @@ test("creates a material from a type page with the type prefilled", async () => 
   await screen.getByRole("button", { name: "Сохранить" }).click();
 
   await expect
-    .element(screen.getByRole("heading", { name: "Шайба", level: 1 }))
+    .element(screen.getByRole("heading", { name: "Материал Шайба", level: 1 }))
     .toBeInTheDocument();
   await expect.element(screen.getByText("Металл")).toBeInTheDocument();
   expect(postsTo(requests, "/api/material")?.body).toEqual({
@@ -1326,7 +1352,9 @@ test("creates a variant from a material page with the material prefilled", async
   await screen.getByRole("button", { name: "Сохранить" }).click();
 
   await expect
-    .element(screen.getByRole("heading", { name: "Болт М10", level: 1 }))
+    .element(
+      screen.getByRole("heading", { name: "Вариант Болт М10", level: 1 }),
+    )
     .toBeInTheDocument();
   await expect.element(screen.getByText("Болт · Металл")).toBeInTheDocument();
   expect(postsTo(requests, "/api/material-variant")?.body).toEqual({
@@ -1361,7 +1389,10 @@ test("excludes hidden parents when creating and hides add button on hidden paren
   const hiddenTypeScreen = await renderPage("/materials/type/3");
   await expect
     .element(
-      hiddenTypeScreen.getByRole("heading", { name: "Скрытый тип", level: 1 }),
+      hiddenTypeScreen.getByRole("heading", {
+        name: "Тип Скрытый тип",
+        level: 1,
+      }),
     )
     .toBeInTheDocument();
   await expect
@@ -1374,7 +1405,7 @@ test("excludes hidden parents when creating and hides add button on hidden paren
   await expect
     .element(
       hiddenMaterialScreen.getByRole("heading", {
-        name: "Скрытый материал",
+        name: "Материал Скрытый материал",
         level: 1,
       }),
     )
@@ -1473,7 +1504,7 @@ test("resets open edit form when the route :id changes", async () => {
 
   await router.navigate("/materials/type/2");
   await expect
-    .element(screen.getByRole("heading", { name: "Металл", level: 1 }))
+    .element(screen.getByRole("heading", { name: "Тип Металл", level: 1 }))
     .toBeInTheDocument();
   await expect
     .element(screen.getByLabelText("Название"))
@@ -1484,7 +1515,9 @@ test("resets open edit form when the route :id changes", async () => {
 
   await router.navigate("/materials/material/10");
   await expect
-    .element(screen.getByRole("heading", { name: "Доска сосна", level: 1 }))
+    .element(
+      screen.getByRole("heading", { name: "Материал Доска сосна", level: 1 }),
+    )
     .toBeInTheDocument();
   await expect
     .element(screen.getByLabelText("Название"))
