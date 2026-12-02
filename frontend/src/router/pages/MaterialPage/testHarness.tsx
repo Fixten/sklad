@@ -81,7 +81,7 @@ export const openSupplyPage = async (screen: Page) => {
   await screen.getByPlaceholder("Начать работу").click();
   await screen.getByText("Добавить поставку").click();
 
-  const heading = screen.getByRole("heading", { name: "Поставка" });
+  const heading = screen.getByRole("heading", { name: "Добавить поставку" });
   await expect.element(heading).toBeInTheDocument();
 
   return heading;

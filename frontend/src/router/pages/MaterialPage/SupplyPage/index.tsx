@@ -3,7 +3,7 @@ import PageLayout from "@/layout/PageLayout";
 
 export default function SupplyPage() {
   return (
-    <PageLayout title="Поставка">
+    <PageLayout title="Добавить поставку">
       <SupplyCreate />
     </PageLayout>
   );

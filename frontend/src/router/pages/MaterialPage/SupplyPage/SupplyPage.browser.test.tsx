@@ -7,7 +7,7 @@ test("renders the flat supply page without a dialog", async () => {
   const screen = await renderPage();
 
   await expect
-    .element(screen.getByRole("heading", { name: "Поставка" }))
+    .element(screen.getByRole("heading", { name: "Добавить поставку" }))
     .toBeInTheDocument();
   await expect.element(screen.getByLabelText("Поиск")).toBeInTheDocument();
   await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();

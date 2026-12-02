@@ -644,7 +644,7 @@ test("starts a prefilled supply from a variant card", async () => {
     .click();
 
   await expect
-    .element(screen.getByRole("heading", { name: "Поставка" }))
+    .element(screen.getByRole("heading", { name: "Добавить поставку" }))
     .toBeInTheDocument();
   await expectPrefilledDoskaSupply(screen);
 });
