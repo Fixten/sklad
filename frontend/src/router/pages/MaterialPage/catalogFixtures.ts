@@ -176,7 +176,9 @@ export const pageRoutes = (fixtures: PageFixtures = {}) => {
   const materials = (fixtures.materials ?? []).map((row) => ({ ...row }));
   const types = (fixtures.types ?? []).map((row) => ({ ...row }));
   const variants = (fixtures.variants ?? []).map((row) => ({ ...row }));
-  const suppliers = fixtures.suppliers ?? supplierFixtures;
+  const suppliers = (fixtures.suppliers ?? supplierFixtures).map((row) => ({
+    ...row,
+  }));
   const supplies = (fixtures.supplies ?? []).map((row) => ({ ...row }));
 
   const active = <T extends { deleted_at?: string | null }>(rows: T[]) =>
@@ -361,7 +363,74 @@ export const pageRoutes = (fixtures: PageFixtures = {}) => {
         return { ...row, unit_locked: false };
       },
     },
-    "/api/supplier": { get: () => suppliers },
+    "/api/supplier": {
+      get: () => suppliers,
+      post: ({ body }: { body: Record<string, unknown> }) => {
+        const id = Math.max(0, ...suppliers.map((row) => row.id)) + 1;
+        const row: SupplierModel = {
+          id,
+          name: String(body.name),
+          description:
+            typeof body.description === "string" ? body.description : null,
+          url: typeof body.url === "string" ? body.url : null,
+          contact: typeof body.contact === "string" ? body.contact : null,
+          created_at: "2026-04-01T10:00:00.000Z",
+          updated_at: "2026-04-01T10:00:00.000Z",
+          deleted_at: null,
+        };
+        suppliers.push(row);
+        return row;
+      },
+    },
+    "/api/supplier/{id}": {
+      get: ({ path }: { path: string }) => {
+        const row = suppliers.find((supplier) => supplier.id === idFrom(path));
+        return row ?? errorResponse(404, "not found");
+      },
+      patch: ({
+        body,
+        path,
+      }: {
+        body: Record<string, unknown>;
+        path: string;
+      }) => {
+        const row = suppliers.find((supplier) => supplier.id === idFrom(path));
+        if (!row) return errorResponse(404, "not found");
+        Object.assign(row, body);
+        return row;
+      },
+      delete: ({ path }: { path: string }) => {
+        const id = idFrom(path);
+        const index = suppliers.findIndex((supplier) => supplier.id === id);
+        if (index === -1) return errorResponse(404, "not found");
+        const row = suppliers[index];
+        if (row === undefined) return errorResponse(404, "not found");
+        const hasReferences = supplies.some(
+          (supply) => supply.supplier_id === id,
+        );
+        if (hasReferences) {
+          row.deleted_at = "2026-04-01T10:00:00.000Z";
+        } else {
+          suppliers.splice(index, 1);
+        }
+        return { message: "deleted" };
+      },
+    },
+    "/api/supplier/restore/{id}": {
+      post: ({ path }: { path: string }) => {
+        const row = suppliers.find((supplier) => supplier.id === idFrom(path));
+        if (!row) return errorResponse(404, "not found");
+        const conflict = suppliers.some(
+          (other) =>
+            other.id !== row.id &&
+            !other.deleted_at &&
+            other.name.toLowerCase() === row.name.toLowerCase(),
+        );
+        if (conflict) return errorResponse(409, "NAME_ALREADY_EXISTS");
+        row.deleted_at = null;
+        return row;
+      },
+    },
     "/api/supply": {
       get: ({ search }: { search: URLSearchParams }) => {
         const variantId = search.get("material_variant_id");

@@ -2420,7 +2420,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List active suppliers */
+        /** List suppliers */
         get: {
             parameters: {
                 query?: never;
@@ -2430,7 +2430,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Active suppliers */
+                /** @description Suppliers */
                 200: {
                     headers: {
                         [name: string]: unknown;

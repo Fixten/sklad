@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { MemoryRouter, Routes, Route } from "react-router";
+import { MemoryRouter, Route, Routes } from "react-router";
 
-import Link, { NavLink } from "./index";
+import Link, { ExternalLink, NavLink } from "./index";
 
 const decorator = (Story: React.FC) => (
   <MemoryRouter initialEntries={["/"]}>
@@ -33,5 +33,11 @@ export const NavLinks: Story = {
       <NavLink to="/settings">Settings</NavLink>
       <NavLink to="/material">Material</NavLink>
     </nav>
+  ),
+};
+
+export const External: StoryObj<typeof ExternalLink> = {
+  render: () => (
+    <ExternalLink href="https://example.com">example.com</ExternalLink>
   ),
 };

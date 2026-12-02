@@ -96,7 +96,7 @@ test("material catalog full flow", async ({ page, request }) => {
   await page.goto("/materials");
   await selectLevel(page, "Варианты");
   await searchField(page).fill(variantName);
-  await page.getByRole("link", { name: "Добавить поставку" }).click();
+  await page.getByRole("button", { name: "Добавить поставку" }).click();
 
   await expect(page).toHaveURL(
     `/materials/supply?variant=${String(variant.id)}`,

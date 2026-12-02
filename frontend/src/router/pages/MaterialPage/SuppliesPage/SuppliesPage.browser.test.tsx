@@ -184,6 +184,9 @@ test("offers to create the first supply from an empty list", async () => {
   await expect
     .element(screen.getByRole("link", { name: "Добавить поставку" }))
     .toHaveAttribute("href", pathsRouter.supply);
+  await expect
+    .element(screen.getByRole("button", { name: "Добавить поставку" }))
+    .toBeInTheDocument();
 });
 
 test("keeps the variant in the create link from an empty filtered list", async () => {
@@ -195,6 +198,39 @@ test("keeps the variant in the create link from an empty filtered list", async (
   await expect
     .element(screen.getByRole("link", { name: "Добавить поставку" }))
     .toHaveAttribute("href", `${pathsRouter.supply}?variant=101`);
+  await screen.getByRole("button", { name: "Добавить поставку" }).click();
+  await expect
+    .element(screen.getByRole("heading", { name: "Поставка", exact: true }))
+    .toBeInTheDocument();
+  await expect.element(screen.getByLabelText("Тип")).toHaveValue("Металл");
+  await expect.element(screen.getByLabelText("Материал")).toHaveValue("Болт");
+  await expect
+    .element(screen.getByLabelText("Вариант"))
+    .toHaveValue("Саморез 35");
+  await expect
+    .element(screen.getByRole("combobox", { name: /Единица/ }))
+    .toMatchTextContent("штука");
+});
+
+test("opens a prefilled supply from a filtered supplies page", async () => {
+  stubPageApi(suppliesFixtures);
+  const screen = await renderPage(`${pathsRouter.supplies}?variant=100`);
+
+  await screen.getByRole("button", { name: "Добавить поставку" }).click();
+
+  await expect
+    .element(screen.getByRole("heading", { name: "Поставка" }))
+    .toBeInTheDocument();
+  await expect.element(screen.getByLabelText("Тип")).toHaveValue("Древесина");
+  await expect
+    .element(screen.getByLabelText("Материал"))
+    .toHaveValue("Доска сосна");
+  await expect
+    .element(screen.getByLabelText("Вариант"))
+    .toHaveValue("Доска 100x20");
+  await expect
+    .element(screen.getByRole("combobox", { name: /Единица/ }))
+    .toMatchTextContent("метр");
 });
 
 test("shows the hidden toggle only when hidden supplies exist", async () => {
@@ -239,6 +275,7 @@ test("toggles hidden supplies and restores from a list card", async () => {
 
   await screen.getByRole("button", { name: "Восстановить" }).click();
 
+  await expect.element(screen.getByText("Восстановлено")).toBeInTheDocument();
   await expect
     .element(screen.getByText("Скрытая поставка"))
     .toBeInTheDocument();

@@ -5,7 +5,7 @@ import { render } from "vitest-browser-react";
 import type { Routes } from "@/test/apiStub";
 import { stubRoutes } from "@/test/apiStub.vitest";
 
-import useSupplier from "./useSupplier";
+import useSupplierData from "./useSupplier";
 
 const routes = {
   "/api/supplier": {
@@ -25,7 +25,7 @@ test("returns non-deleted suppliers and keeps deleted rows on the query", async 
   stubRoutes(routes);
 
   const Harness = () => {
-    const { getActiveData, query } = useSupplier();
+    const { getActiveData, query } = useSupplierData();
     const suppliers = getActiveData();
     return (
       <>

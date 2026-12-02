@@ -20,6 +20,12 @@ interface NavLinkProps extends LinkProps {
   end?: boolean;
 }
 
+interface ExternalLinkProps {
+  href: string;
+  children: React.ReactNode;
+  className?: string;
+}
+
 export default function Link({ to, children, className, unstyled }: LinkProps) {
   return (
     <RouterLink
@@ -50,5 +56,18 @@ export function NavLink({
     >
       {children}
     </RouterNavLink>
+  );
+}
+
+export function ExternalLink({ href, children, className }: ExternalLinkProps) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className={cn(linkClassName, focusClassName, className)}
+    >
+      {children}
+    </a>
   );
 }

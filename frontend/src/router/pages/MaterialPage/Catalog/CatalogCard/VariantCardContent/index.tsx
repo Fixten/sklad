@@ -6,7 +6,7 @@ import type { MaterialTypeModel } from "@/features/MaterialType/MaterialType.mod
 import { UnitShortLabels } from "@/features/units";
 import type { VariantModel } from "@/features/Variant/Variant.model";
 import { formatLocalDate } from "@/lib/date";
-import { CreateActionButton, SuppliesActionButton } from "@ui/ActionButtons";
+import { AddSupplyActionButton, SuppliesActionButton } from "@ui/ActionButtons";
 import Typography from "@ui/Typography";
 
 interface Props {
@@ -40,14 +40,12 @@ export default function VariantCardContent(props: Props) {
       ) : null}
       {isFeatureEnabled("supply") ? (
         <div className="flex items-center gap-2 self-start">
-          {props.hidden ? null : (
-            <CreateActionButton
-              label="Добавить поставку"
-              onClick={() => {
-                void navigate(props.supplyTo);
-              }}
-            />
-          )}
+          <AddSupplyActionButton
+            hidden={props.hidden}
+            onClick={() => {
+              void navigate(props.supplyTo);
+            }}
+          />
           <SuppliesActionButton
             onClick={() => {
               void navigate(props.suppliesTo);

@@ -42,6 +42,7 @@ interface RenderOptions {
   form?: boolean;
   submit?: boolean;
   routes?: StubRoutes;
+  initialEntry?: string;
 }
 
 export async function renderSupply(
@@ -70,7 +71,7 @@ export async function renderSupply(
       { path: "/materials/supply", element: content },
       { path: "/materials", element: <div>Материалы</div> },
     ],
-    { initialEntries: ["/materials/supply"] },
+    { initialEntries: [options.initialEntry ?? "/materials/supply"] },
   );
 
   const screen = await render(

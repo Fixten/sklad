@@ -40,6 +40,15 @@ describe("SupplierService", () => {
     jest.clearAllMocks();
   });
 
+  describe("getAll", () => {
+    test("returns all suppliers including soft-deleted", () => {
+      const rows = [row(), row({ id: 2, deleted_at: new Date() })];
+      repo.getAll.mockReturnValue(rows);
+
+      expect(service.getAll()).toBe(rows);
+    });
+  });
+
   describe("create", () => {
     test("stores the name and defaults the optional fields to null", () => {
       repo.getAll.mockReturnValue([]);

@@ -1,3 +1,6 @@
+import { useQuery } from "@tanstack/react-query";
+
+import { retryApiError } from "@/api/api-error";
 import { useApiMutations, useFeatureData } from "@/lib/useFeature";
 
 import SupplierApi from "./Supplier.api";
@@ -11,6 +14,15 @@ export default function useSupplierData() {
 }
 
 export type SuppliersData = ReturnType<typeof useSupplierData>;
+
+export function useSupplier(id: number) {
+  return useQuery({
+    queryKey: [...queryKey, "detail", id],
+    queryFn: () => api.get(id),
+    retry: retryApiError,
+    enabled: Number.isInteger(id) && id > 0,
+  });
+}
 
 export function useSupplierMutations() {
   return useApiMutations(queryKey, api);

@@ -12,7 +12,7 @@ import useVariantData, {
 import PageLayout from "@/layout/PageLayout";
 import pathsRouter from "@/router/paths.router";
 import {
-  CreateActionButton,
+  AddSupplyActionButton,
   EditActionButton,
   SuppliesActionButton,
 } from "@ui/ActionButtons";
@@ -78,20 +78,14 @@ export default function VariantPage() {
       hidden={!!variant.deleted_at}
       actions={
         <div className="flex flex-wrap gap-2" data-testid="page-actions">
-          {isFeatureEnabled("supply") ? (
-            <>
-              {variant.deleted_at ? null : (
-                <CreateActionButton
-                  label="Добавить поставку"
-                  onClick={() => {
-                    void navigate(
-                      `${pathsRouter.supply}?variant=${String(variantId)}`,
-                    );
-                  }}
-                />
-              )}
-            </>
-          ) : null}
+          <AddSupplyActionButton
+            hidden={!!variant.deleted_at}
+            onClick={() => {
+              void navigate(
+                `${pathsRouter.supply}?variant=${String(variantId)}`,
+              );
+            }}
+          />
           <EditActionButton
             deleted={!!variant.deleted_at}
             onClick={() => setEditingId(variantId)}

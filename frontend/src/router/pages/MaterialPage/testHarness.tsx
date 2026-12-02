@@ -15,9 +15,11 @@ import {
   suppliesFixtures,
 } from "./catalogFixtures";
 import CreateMaterialPage from "./CreateMaterialPage";
+import CreateSupplierPage from "./CreateSupplierPage";
 import CreateTypePage from "./CreateTypePage";
 import CreateVariantPage from "./CreateVariantPage";
 import MaterialCardPage from "./MaterialCardPage";
+import SupplierPage from "./SupplierPage";
 import SuppliersPage from "./SuppliersPage";
 import SuppliesPage from "./SuppliesPage";
 import SupplyCardPage from "./SupplyCardPage";
@@ -58,6 +60,8 @@ export const renderPage = async (
           { path: pathsRouter.supplies, element: <SuppliesPage /> },
           { path: pathsRouter.supplyItem, element: <SupplyCardPage /> },
           { path: pathsRouter.suppliers, element: <SuppliersPage /> },
+          { path: pathsRouter.supplierNew, element: <CreateSupplierPage /> },
+          { path: pathsRouter.supplierItem, element: <SupplierPage /> },
           { path: pathsRouter.materialType, element: <TypePage /> },
           { path: pathsRouter.materialItem, element: <MaterialCardPage /> },
           { path: pathsRouter.materialVariant, element: <VariantPage /> },

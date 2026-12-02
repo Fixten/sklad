@@ -28,10 +28,10 @@ export function registerSupplierOpenApi(registry: OpenAPIRegistry) {
     method: "get",
     path: base,
     tags: ["Supplier"],
-    summary: "List active suppliers",
+    summary: "List suppliers",
     responses: {
       200: {
-        description: "Active suppliers",
+        description: "Suppliers",
         content: jsonContent(z.array(supplier)),
       },
       ...errors,
