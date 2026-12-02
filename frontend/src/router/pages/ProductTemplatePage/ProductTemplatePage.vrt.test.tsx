@@ -73,3 +73,46 @@ test("renders template not found", async () => {
     .toBeInTheDocument();
   await expect(viewport()).toMatchScreenshot();
 });
+
+test("renders the template list with hidden templates revealed", async () => {
+  stubPageApi({
+    ...catalogFixtures,
+    templates: [
+      ...catalogFixtures.templates,
+      {
+        id: 3,
+        name: "Скрытый шаблон",
+        description: "Скрытый",
+        production_instructions: null,
+        drawing_description: null,
+        expected_production_work_hours: 1,
+        development_work_hours: null,
+        materials: [],
+        created_at: "2026-01-01T00:00:00.000Z",
+        deleted_at: "2026-01-02T00:00:00.000Z",
+      },
+    ],
+  });
+  const screen = await renderPage();
+
+  await screen.getByRole("button", { name: "Показать скрытые" }).click();
+  await expect.element(page.getByText("Скрытый шаблон")).toBeInTheDocument();
+  await expect(viewport()).toMatchScreenshot();
+});
+
+test("renders the create template form", async () => {
+  stubPageApi(catalogFixtures);
+  await renderPage(pathsRouter.productTemplateNew);
+
+  await expect.element(page.getByLabelText("Название")).toBeInTheDocument();
+  await expect(viewport()).toMatchScreenshot();
+});
+
+test("renders the edit template form", async () => {
+  stubPageApi(catalogFixtures);
+  const screen = await renderPage(`${pathsRouter.products}/template/1`);
+
+  await screen.getByRole("button", { name: "Редактировать" }).click();
+  await expect.element(page.getByLabelText("Название")).toBeInTheDocument();
+  await expect(viewport()).toMatchScreenshot();
+});

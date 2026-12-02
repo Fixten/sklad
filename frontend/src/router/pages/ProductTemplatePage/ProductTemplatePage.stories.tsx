@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router";
+import { screen, userEvent } from "storybook/test";
 
 import AppLayout from "@/layout/App.layout";
 
 import { catalogFixtures, stubCatalogApi } from "./catalogFixtures";
+import CreateProductTemplatePage from "./CreateProductTemplatePage";
 import TemplateCardPage from "./TemplateCardPage";
 
 import ProductTemplatePage from "./index";
@@ -25,6 +27,10 @@ const meta = {
             <Routes>
               <Route element={<AppLayout />}>
                 <Route path="/products" element={<Story />} />
+                <Route
+                  path="/products/template/new"
+                  element={<CreateProductTemplatePage />}
+                />
                 <Route
                   path="/products/template/:id"
                   element={<TemplateCardPage />}
@@ -50,6 +56,48 @@ export const Default: Story = {};
 
 export const Empty: Story = {
   beforeEach: () => stubCatalogApi({ ...catalogFixtures, templates: [] }),
+};
+
+export const HiddenList: Story = {
+  beforeEach: () =>
+    stubCatalogApi({
+      ...catalogFixtures,
+      templates: [
+        ...catalogFixtures.templates,
+        {
+          id: 3,
+          name: "Скрытый шаблон",
+          description: "Скрытый",
+          production_instructions: null,
+          drawing_description: null,
+          expected_production_work_hours: 1,
+          development_work_hours: null,
+          materials: [],
+          created_at: "2026-01-01T00:00:00.000Z",
+          deleted_at: "2026-01-02T00:00:00.000Z",
+        },
+      ],
+    }),
+  play: async () => {
+    await userEvent.click(
+      screen.getByRole("button", { name: "Показать скрытые" }),
+    );
+  },
+};
+
+export const CreateForm: Story = {
+  render: () => <CreateProductTemplatePage />,
+  parameters: { initialEntry: "/products/template/new" },
+};
+
+export const EditForm: Story = {
+  render: () => <TemplateCardPage />,
+  parameters: { initialEntry: "/products/template/1" },
+  play: async () => {
+    await userEvent.click(
+      screen.getByRole("button", { name: "Редактировать" }),
+    );
+  },
 };
 
 export const DetailWithMaterials: Story = {
