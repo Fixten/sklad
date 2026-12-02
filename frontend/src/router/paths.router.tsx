@@ -13,5 +13,6 @@ export default {
   materialItem: "/materials/material/:id",
   materialVariant: "/materials/variant/:id",
   products: "/products",
+  productTemplateNew: "/products/template/new",
   productTemplate: "/products/template/:id",
 };

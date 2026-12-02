@@ -218,7 +218,7 @@ test("template page shows deleted variant by name", async () => {
   const screen = await renderPage(`${pathsRouter.products}/template/4`);
 
   await expect
-    .element(screen.getByText("Скрытый вариант (Доска сосна)"))
+    .element(screen.getByText("Скрытый вариант (Доска сосна) (скрыт)"))
     .toBeInTheDocument();
   await expect.element(screen.getByText("2 шт")).toBeInTheDocument();
 });

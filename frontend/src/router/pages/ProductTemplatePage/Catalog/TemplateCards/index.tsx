@@ -1,4 +1,4 @@
-import { generatePath } from "react-router";
+import { generatePath, useNavigate } from "react-router";
 
 import useMaterialData from "@/features/Material/useMaterial";
 import useMaterialTypeData from "@/features/MaterialType/useMaterialType";
@@ -6,6 +6,8 @@ import useProductTemplateData from "@/features/ProductTemplate/useProductTemplat
 import useVariantData from "@/features/Variant/useVariant";
 import summarizeNames from "@/lib/summarizeNames";
 import pathsRouter from "@/router/paths.router";
+import { CopyIcon } from "@ui/Icon";
+import IconButton from "@ui/IconButton";
 import Typography from "@ui/Typography";
 
 import CardGrid from "../CardGrid";
@@ -16,6 +18,7 @@ interface Props {
 }
 
 export default function TemplateCards(props: Props) {
+  const navigate = useNavigate();
   const templates = useProductTemplateData();
   const materials = useMaterialData();
   const types = useMaterialTypeData();
@@ -100,6 +103,21 @@ export default function TemplateCards(props: Props) {
               id: String(template.id),
             })}
             description={template.description ?? undefined}
+            actions={
+              template.deleted_at ? undefined : (
+                <IconButton
+                  aria-label="Дублировать"
+                  title="Дублировать"
+                  onClick={() => {
+                    void navigate(pathsRouter.productTemplateNew, {
+                      state: { duplicateFrom: template },
+                    });
+                  }}
+                >
+                  <CopyIcon aria-hidden="true" />
+                </IconButton>
+              )
+            }
             content={
               <>
                 {summary ? (

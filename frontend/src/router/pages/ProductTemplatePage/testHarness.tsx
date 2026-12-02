@@ -12,6 +12,7 @@ import {
   catalogFixtures,
   pageRoutes,
 } from "./catalogFixtures";
+import CreateProductTemplatePage from "./CreateProductTemplatePage";
 import TemplateCardPage from "./TemplateCardPage";
 
 import ProductTemplatePage from "./index";
@@ -35,6 +36,10 @@ export const renderPage = async (
         element: <AppLayout />,
         children: [
           { path: pathsRouter.products, element: <ProductTemplatePage /> },
+          {
+            path: pathsRouter.productTemplateNew,
+            element: <CreateProductTemplatePage />,
+          },
           {
             path: pathsRouter.productTemplate,
             element: <TemplateCardPage />,

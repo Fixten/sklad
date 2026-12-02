@@ -1,9 +1,14 @@
+import { useNavigate } from "react-router";
+
 import PageLayout from "@/layout/PageLayout";
+import pathsRouter from "@/router/paths.router";
 import CommandPalette from "@ui/CommandPalette";
 
 import TemplateCatalog from "./Catalog";
 
 export default function ProductTemplatePage() {
+  const navigate = useNavigate();
+
   return (
     <PageLayout title="Шаблоны изделий">
       <CommandPalette
@@ -13,7 +18,9 @@ export default function ProductTemplatePage() {
           {
             value: "template-new",
             label: "Добавить шаблон",
-            onSelect: () => undefined,
+            onSelect: () => {
+              void navigate(pathsRouter.productTemplateNew);
+            },
           },
         ]}
       />
