@@ -61,3 +61,23 @@ test("renders the caption", async () => {
 
   await expect.element(screen.getByText("Древесина")).toBeInTheDocument();
 });
+
+test("keeps actions on the right when the title is long", async () => {
+  const screen = await renderLayout({
+    title:
+      "Материал Очень длинное название материала которое должно переноситься внутри заголовка",
+    actions: <button type="button">Действие</button>,
+  });
+
+  const heading = screen.getByRole("heading", { level: 1 });
+  const action = screen.getByRole("button", { name: "Действие" });
+
+  await expect.element(heading).toBeInTheDocument();
+  await expect.element(action).toBeInTheDocument();
+
+  const headingBox = heading.element().getBoundingClientRect();
+  const actionBox = action.element().getBoundingClientRect();
+
+  expect(actionBox.top).toBeLessThan(headingBox.bottom);
+  expect(actionBox.left).toBeGreaterThan(headingBox.left);
+});

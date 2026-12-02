@@ -53,9 +53,9 @@ export default function PageLayout({
         </Link>
       ) : null}
       {actions ? (
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          {titleBlock}
-          {actions}
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0 flex-1">{titleBlock}</div>
+          <div className="shrink-0">{actions}</div>
         </div>
       ) : (
         titleBlock
