@@ -25,7 +25,7 @@ export default function InputFieldGroup({
 }: InputFieldGroupProps) {
   return (
     <FieldSet {...props} className={className}>
-      <FieldLegend className="text-muted-foreground mb-0">{label}</FieldLegend>
+      <FieldLegend className="mb-4">{label}</FieldLegend>
       {description ? <FieldDescription>{description}</FieldDescription> : null}
       <FieldGroup className="gap-6">{children}</FieldGroup>
     </FieldSet>

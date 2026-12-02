@@ -4,6 +4,8 @@ import useMaterialData from "@/features/Material/useMaterial";
 import { UnitShortLabels } from "@/features/units";
 import useVariantData from "@/features/Variant/useVariant";
 import { Button } from "@ui/Button";
+import { Trash2Icon } from "@ui/Icon";
+import IconButton from "@ui/IconButton";
 import { FormInputField } from "@ui/InputField";
 import InputFieldGroup from "@ui/InputFieldGroup";
 import { FormOptionPicker } from "@ui/OptionPicker";
@@ -44,83 +46,94 @@ export default function MaterialsSection() {
   });
 
   return (
-    <InputFieldGroup label="Материалы" className="gap-4">
+    <InputFieldGroup label="Материалы">
       {fields.length === 0 ? (
-        <Typography className="text-muted-foreground">
-          Материалы не добавлены
-        </Typography>
-      ) : null}
-
-      {fields.map((field, index) => {
-        const selected = rows[index]?.variantId ?? "";
-        const selectedNum = Number(selected);
-        const variant =
-          selected !== "" && Number.isFinite(selectedNum)
-            ? variantMap.get(selectedNum)
-            : undefined;
-        const unit = variant ? UnitShortLabels[variant.unit] : undefined;
-        const options = baseOptions.filter(
-          (option) =>
-            option.value === selected || !selectedIds.has(option.value),
-        );
-        if (
-          selected &&
-          variant?.deleted_at &&
-          !options.some((option) => option.value === selected)
-        ) {
-          options.unshift({
-            value: selected,
-            label: optionLabel(selectedNum),
-          });
-        }
-
-        return (
-          <div
-            key={field.id}
-            className="grid gap-4 sm:grid-cols-[1fr_12rem_auto] sm:items-start"
+        <div className="flex items-center justify-between gap-4">
+          <Typography className="text-muted-foreground">
+            Не добавлено
+          </Typography>
+          <Button
+            variant="outline"
+            onClick={() => append({ variantId: "", quantity: "" })}
           >
-            <FormOptionPicker
-              control={control}
-              name={
-                `materials.${String(index)}.variantId` as `materials.${number}.variantId`
-              }
-              label="Вариант"
-              options={options}
-              loading={variants.query.isLoading}
-            />
-            <FormInputField
-              control={control}
-              name={
-                `materials.${String(index)}.quantity` as `materials.${number}.quantity`
-              }
-              label="Количество"
-              type="number"
-              inputMode="decimal"
-              min={variant?.unit === "pieces" ? "1" : "0.001"}
-              step={variant?.unit === "pieces" ? "1" : "0.001"}
-              unit={unit}
-            />
-            <div className="sm:pt-8">
-              <Button
-                variant="ghost"
-                onClick={() => remove(index)}
-                aria-label="Удалить материал"
-              >
-                Удалить
-              </Button>
-            </div>
-          </div>
-        );
-      })}
+            Добавить материал
+          </Button>
+        </div>
+      ) : (
+        <>
+          {fields.map((field, index) => {
+            const selected = rows[index]?.variantId ?? "";
+            const selectedNum = Number(selected);
+            const variant =
+              selected !== "" && Number.isFinite(selectedNum)
+                ? variantMap.get(selectedNum)
+                : undefined;
+            const unit = variant ? UnitShortLabels[variant.unit] : undefined;
+            const options = baseOptions.filter(
+              (option) =>
+                option.value === selected || !selectedIds.has(option.value),
+            );
+            if (
+              selected &&
+              variant?.deleted_at &&
+              !options.some((option) => option.value === selected)
+            ) {
+              options.unshift({
+                value: selected,
+                label: optionLabel(selectedNum),
+              });
+            }
 
-      <div>
-        <Button
-          variant="outline"
-          onClick={() => append({ variantId: "", quantity: "" })}
-        >
-          Добавить материал
-        </Button>
-      </div>
+            return (
+              <div
+                key={field.id}
+                className="grid gap-4 sm:grid-cols-[1fr_12rem_auto] sm:items-start"
+              >
+                <FormOptionPicker
+                  control={control}
+                  name={
+                    `materials.${String(index)}.variantId` as `materials.${number}.variantId`
+                  }
+                  label="Вариант"
+                  options={options}
+                  loading={variants.query.isLoading}
+                />
+                <FormInputField
+                  control={control}
+                  name={
+                    `materials.${String(index)}.quantity` as `materials.${number}.quantity`
+                  }
+                  label="Количество"
+                  type="number"
+                  inputMode="decimal"
+                  min={variant?.unit === "pieces" ? "1" : "0.001"}
+                  step={variant?.unit === "pieces" ? "1" : "0.001"}
+                  unit={unit}
+                />
+                <div className="sm:pt-6">
+                  <IconButton
+                    variant="ghost"
+                    aria-label="Удалить материал"
+                    title="Удалить материал"
+                    onClick={() => remove(index)}
+                  >
+                    <Trash2Icon aria-hidden="true" />
+                  </IconButton>
+                </div>
+              </div>
+            );
+          })}
+
+          <div className="flex justify-end">
+            <Button
+              variant="outline"
+              onClick={() => append({ variantId: "", quantity: "" })}
+            >
+              Добавить материал
+            </Button>
+          </div>
+        </>
+      )}
     </InputFieldGroup>
   );
 }

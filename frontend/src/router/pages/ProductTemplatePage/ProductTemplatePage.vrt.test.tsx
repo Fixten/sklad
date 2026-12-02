@@ -108,6 +108,17 @@ test("renders the create template form", async () => {
   await expect(viewport()).toMatchScreenshot();
 });
 
+test("renders the create template form with one material row", async () => {
+  stubPageApi(catalogFixtures);
+  const screen = await renderPage(pathsRouter.productTemplateNew);
+
+  await screen.getByRole("button", { name: "Добавить материал" }).click();
+  await expect
+    .element(screen.getByRole("button", { name: "Удалить материал" }))
+    .toBeInTheDocument();
+  await expect(viewport()).toMatchScreenshot();
+});
+
 test("renders the edit template form", async () => {
   stubPageApi(catalogFixtures);
   const screen = await renderPage(`${pathsRouter.products}/template/1`);
