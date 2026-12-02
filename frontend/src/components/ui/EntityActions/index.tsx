@@ -11,6 +11,7 @@ interface Props {
   onRestore: () => void | Promise<void>;
   deleteBusy?: boolean;
   restoreBusy?: boolean;
+  deleteCaption?: string;
 }
 
 export default function EntityActions(props: Props) {
@@ -44,7 +45,8 @@ export default function EntityActions(props: Props) {
           <div className="flex flex-col gap-1">
             <Typography variant="label">Удалить?</Typography>
             <Typography variant="caption" className="text-muted-foreground">
-              Если запись используется, она будет скрыта, а не удалена.
+              {props.deleteCaption ??
+                "Если запись используется, она будет скрыта, а не удалена."}
             </Typography>
           </div>
           <div className="flex items-center gap-2">

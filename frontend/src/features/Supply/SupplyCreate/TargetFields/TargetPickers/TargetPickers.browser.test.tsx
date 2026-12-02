@@ -158,12 +158,16 @@ const commitChain = async (screen: Screen) => {
 
 const changeType = async (screen: Screen, name: string) => {
   await screen.getByLabelText("Тип").fill(name);
-  await screen.getByRole("option", { name }).click();
+  const option = screen.getByRole("option", { name });
+  await expect.element(option).toBeVisible();
+  await option.click();
 };
 
 const changeMaterial = async (screen: Screen, name: string) => {
   await screen.getByLabelText("Материал").fill(name);
-  await screen.getByRole("option", { name }).click();
+  const option = screen.getByRole("option", { name });
+  await expect.element(option).toBeVisible();
+  await option.click();
 };
 
 test("offers no create row for an unknown material", async () => {

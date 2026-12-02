@@ -6,6 +6,7 @@ const userMessages: Record<string, string> = {
   [ErrorMessages.NAME_ALREADY_EXISTS]: "Такое имя уже занято.",
   [ErrorMessages.REFERENCED_ITEM_DELETED]:
     "Скрыто, восстановите, чтобы продолжить.",
+  [ErrorMessages.VARIANT_ALREADY_IN_TEMPLATE]: "Этот вариант уже добавлен.",
 };
 
 export const userMessage = (message: string) =>

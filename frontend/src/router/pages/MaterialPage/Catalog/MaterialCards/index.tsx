@@ -8,9 +8,9 @@ import useMaterialData, {
 import useMaterialTypeData from "@/features/MaterialType/useMaterialType";
 import useVariantData from "@/features/Variant/useVariant";
 import pathsRouter from "@/router/paths.router";
+import EntityActions from "@ui/EntityActions";
 import { toastSuccess } from "@ui/Toast";
 
-import EntityActions from "../../EntityActions";
 import CardGrid from "../CardGrid";
 import CatalogCard from "../CatalogCard";
 import MaterialCardContent from "../CatalogCard/MaterialCardContent";

@@ -1,8 +1,7 @@
 import type { MaterialTypeModel } from "@/features/MaterialType/MaterialType.model";
 import type { VariantModel } from "@/features/Variant/Variant.model";
+import summarizeNames from "@/lib/summarizeNames";
 import Typography from "@ui/Typography";
-
-import summarizeNames from "../summarizeNames";
 
 interface Props {
   type?: MaterialTypeModel;
