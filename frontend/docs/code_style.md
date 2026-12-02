@@ -39,9 +39,11 @@
   add implementation detail to them; implementation belongs in code.
 - Render all text through `@ui/Typography`; base `body` carries `type-body`, so raw
   `p`/`span`/`div` inherit the body role (`type-*` wins when set).
-- use if\else for multiline conditions
+- use if\else for multiline conditions. Never use chained ternaries.
 - Prefer using ui/* components, if there is something missing do one of this:
   - check if one of component should be extended
   - check if there are ui/base components that can be used to build ui/ component
   - look for a component in shadcn library (use shadcn skill)
   - look for a component in base ui library
+- 1 file per component
+-
