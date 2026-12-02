@@ -3,7 +3,6 @@ import { Button } from "@ui/Button";
 import { Form, useZodForm } from "@ui/Form";
 import InlineError from "@ui/InlineError";
 import { FormInputField } from "@ui/InputField";
-import { FieldGroup } from "@ui/InputFieldGroup";
 import { toastSuccess } from "@ui/Toast";
 
 import { settingsSchema } from "../schema";
@@ -45,18 +44,16 @@ export default function SettingsForm(props: Props) {
       onSubmit={onSubmit}
       className="flex max-w-md flex-col gap-6"
     >
-      <FieldGroup className="gap-6">
-        <FormInputField
-          control={form.control}
-          name="workHourCost"
-          label="Стоимость часа работы"
-          type="number"
-          inputMode="numeric"
-          min="0"
-          step="1"
-          unit="руб./час"
-        />
-      </FieldGroup>
+      <FormInputField
+        control={form.control}
+        name="workHourCost"
+        label="Стоимость часа работы"
+        type="number"
+        inputMode="numeric"
+        min="0"
+        step="1"
+        unit="руб./час"
+      />
       <InlineError message={form.rootError.message} />
       <div className="flex gap-4">
         <Button

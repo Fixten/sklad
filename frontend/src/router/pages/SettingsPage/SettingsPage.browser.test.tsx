@@ -1,48 +1,11 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { createMemoryRouter, RouterProvider } from "react-router";
 import { expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
-import { render } from "vitest-browser-react";
 
-import pathsRouter from "@/router/paths.router";
+import type { SettingsModel } from "@/features/Settings/Settings.model";
 import { errorResponse, stubRoutes } from "@/test/apiStub.vitest";
-import Toaster from "@ui/Toast";
 
-import SettingsPage from "./index";
-
-interface SettingsRow {
-  id: number;
-  work_hour_cost: number;
-  created_at: string;
-  updated_at?: string | null;
-  deleted_at?: string | null;
-}
-
-const settingsRow = (workHourCost: number): SettingsRow => ({
-  id: 1,
-  work_hour_cost: workHourCost,
-  created_at: "2026-01-01T00:00:00.000Z",
-  updated_at: "2026-01-01T00:00:00.000Z",
-  deleted_at: null,
-});
-
-const renderPage = async () => {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false, gcTime: 0 } },
-  });
-
-  const router = createMemoryRouter(
-    [{ path: pathsRouter.settings, element: <SettingsPage /> }],
-    { initialEntries: [pathsRouter.settings] },
-  );
-
-  return render(
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-      <Toaster />
-    </QueryClientProvider>,
-  );
-};
+import { settingsRow } from "./fixtures";
+import { renderPage } from "./testHarness";
 
 test("loads the current labor cost", async () => {
   stubRoutes({
@@ -66,8 +29,8 @@ test("loads the current labor cost", async () => {
 });
 
 test("shows loading state while settings load", async () => {
-  let resolveGet: (row: SettingsRow) => void = () => undefined;
-  const getPromise = new Promise<SettingsRow>((resolve) => {
+  let resolveGet: (row: SettingsModel) => void = () => undefined;
+  const getPromise = new Promise<SettingsModel>((resolve) => {
     resolveGet = resolve;
   });
   stubRoutes({
@@ -78,7 +41,9 @@ test("shows loading state while settings load", async () => {
 
   const screen = await renderPage();
 
-  await expect.element(screen.getByLabelText("Загрузка")).toBeInTheDocument();
+  await expect
+    .element(screen.getByLabelText("Стоимость часа работы"))
+    .not.toBeInTheDocument();
 
   resolveGet(settingsRow(150000));
 
@@ -135,8 +100,8 @@ test("saves integer rubles as kopecks and shows success", async () => {
 
 test("shows pending save state while request is in flight", async () => {
   let current = settingsRow(0);
-  let resolvePost: (row: SettingsRow) => void = () => undefined;
-  const postPromise = new Promise<SettingsRow>((resolve) => {
+  let resolvePost: (row: SettingsModel) => void = () => undefined;
+  const postPromise = new Promise<SettingsModel>((resolve) => {
     resolvePost = resolve;
   });
   stubRoutes({

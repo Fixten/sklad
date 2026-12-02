@@ -1,32 +1,28 @@
 import useSettings from "@/features/Settings/useSettings";
 import PageLayout from "@/layout/PageLayout";
-import { Spinner } from "@ui/Spinner";
-import Typography from "@ui/Typography";
 
 import SettingsForm from "./SettingsForm";
 
 export default function SettingsPage() {
   const { query, mutation } = useSettings();
 
-  let content = (
-    <div className="border-border border p-6">
+  if (query.isLoading) {
+    return <PageLayout title="" />;
+  }
+
+  if (query.isError || !query.data) {
+    return <PageLayout title="Не удалось загрузить настройки" />;
+  }
+
+  return (
+    <PageLayout title="Настройки">
       <SettingsForm
-        key={String(query.data?.id)}
-        workHourCost={query.data?.work_hour_cost ?? 0}
+        key={String(query.data.id)}
+        workHourCost={query.data.work_hour_cost}
         onSubmit={async (draft) => {
           await mutation.mutateAsync(draft.work_hour_cost);
         }}
       />
-    </div>
+    </PageLayout>
   );
-
-  if (query.isLoading) {
-    content = <Spinner aria-label="Загрузка" />;
-  } else if (query.isError || !query.data) {
-    content = (
-      <Typography role="alert">Не удалось загрузить настройки</Typography>
-    );
-  }
-
-  return <PageLayout title="Настройки">{content}</PageLayout>;
 }
