@@ -25,7 +25,7 @@
 - Prefer `undefined` over `null` everywhere in project code.
 - Each component lives in its own folder: `Component/index.tsx` inside its parent folder.
 - Use default export first as main export. Named export can be used for secondary entities.
-- Prefer function declaration for explicit return.
+- Prefer function declaration over arrow functions for explicit return.
 - A component takes one `props` parameter and reads `props.name`; do not destructure in the
   signature.
 - Give every component with props an `interface Props`; do not inline the props type.

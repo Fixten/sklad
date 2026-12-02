@@ -1,5 +1,5 @@
-import Typography from "@/components/ui/Typography";
 import { Unit } from "@/features/units";
+import Typography from "@ui/Typography";
 
 import { formatUnitCost, UnitCostPreview } from "../../supplyFormRules";
 

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import type { SupplierModel } from "@/features/Supplier/Supplier.model";
 import CatalogCard from "@/router/pages/MaterialPage/Catalog/CatalogCard";
+import { ExternalLink } from "@ui/Link";
 import Typography from "@ui/Typography";
 
 interface Props {
@@ -26,16 +27,9 @@ export default function SupplierCard(props: Props) {
             </Typography>
           ) : null}
           {props.supplier.url ? (
-            <Typography
-              variant="caption"
-              tagName="a"
-              href={props.supplier.url}
-              target="_blank"
-              rel="noreferrer"
-              className="text-foreground decoration-primary hover:text-primary underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
-            >
+            <ExternalLink href={props.supplier.url} className="type-caption">
               Ссылка
-            </Typography>
+            </ExternalLink>
           ) : null}
         </>
       }

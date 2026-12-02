@@ -6,14 +6,18 @@ import useMaterialData from "@/features/Material/useMaterial";
 import useMaterialTypeData from "@/features/MaterialType/useMaterialType";
 import useSupplierData from "@/features/Supplier/useSupplier";
 import type { SupplyModel } from "@/features/Supply/Supply.model";
+import { formatUnitCost } from "@/features/Supply/supplyFormRules";
 import { useSupply, useSupplyMutations } from "@/features/Supply/useSupply";
+import { UnitShortLabels } from "@/features/units";
 import useVariantData from "@/features/Variant/useVariant";
 import PageLayout from "@/layout/PageLayout";
-import SupplyCard from "@/router/pages/MaterialPage/SuppliesPage/SupplyCard";
+import { formatAmount } from "@/lib/amount";
+import { formatLocalDate } from "@/lib/date";
 import { resolveSupplyContext } from "@/router/pages/MaterialPage/SuppliesPage/supplyContext";
 import pathsRouter from "@/router/paths.router";
 import { EditActionButton } from "@ui/ActionButtons";
 import EntityActions from "@ui/EntityActions";
+import { ExternalLink } from "@ui/Link";
 import { toastError, toastSuccess } from "@ui/Toast";
 import Typography from "@ui/Typography";
 
@@ -91,6 +95,13 @@ export default function SupplyCardPage() {
   const editing = !currentSupply.deleted_at && editingId === currentSupply.id;
   const movedVariant =
     movedVariantId === undefined ? undefined : variantMap.get(movedVariantId);
+  const contextNames = [
+    context.type?.name,
+    context.material?.name,
+    context.variant?.name,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   function onDone(updated: SupplyModel) {
     setMovedVariantId(
@@ -165,7 +176,36 @@ export default function SupplyCardPage() {
           {`Поставка перенесена в «${movedVariant.name}»`}
         </Typography>
       ) : null}
-      <SupplyCard supply={currentSupply} context={context} showPurchasePrice />
+      {currentSupply.description ? (
+        <Typography>{currentSupply.description}</Typography>
+      ) : null}
+      <div className="flex flex-col gap-2">
+        {contextNames ? (
+          <Typography variant="caption">{contextNames}</Typography>
+        ) : null}
+        <Typography variant="caption">
+          {`Количество: ${String(currentSupply.quantity)} ${UnitShortLabels[context.unit]} · Остаток: ${String(currentSupply.remaining_quantity)} ${UnitShortLabels[context.unit]}`}
+        </Typography>
+        <Typography variant="caption">
+          {`Цена за единицу: ${formatUnitCost(currentSupply.unit_purchase_cost, context.unit)}`}
+        </Typography>
+        <Typography variant="caption">
+          {`Цена закупки, всего: ${formatAmount(currentSupply.purchase_price)} ₽`}
+        </Typography>
+        {context.supplier ? (
+          <Typography variant="caption">
+            {`Поставщик: ${context.supplier.name}`}
+          </Typography>
+        ) : null}
+        {currentSupply.url ? (
+          <ExternalLink href={currentSupply.url} className="type-caption">
+            Ссылка
+          </ExternalLink>
+        ) : null}
+        <Typography variant="caption">
+          {`Дата: ${formatLocalDate(currentSupply.created_at)}`}
+        </Typography>
+      </div>
     </PageLayout>
   );
 }

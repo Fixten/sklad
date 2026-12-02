@@ -153,10 +153,28 @@ test("shows restore failure as a toast", async () => {
     .toBeInTheDocument();
 });
 
-test("deletes supplier from detail page", async () => {
+test("soft-deletes a referenced supplier and keeps it hidden on the page", async () => {
+  stubPageApi(suppliesFixtures);
+  const screen = await renderPage(detailPath(5));
+
+  await screen.getByRole("button", { name: "Удалить" }).click();
+  await screen.getByRole("button", { name: "Да" }).click();
+
+  await expect.element(screen.getByText("Удалено")).toBeInTheDocument();
+  await expect.element(screen.getByText("Скрыто").first()).toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("button", { name: "Восстановить" }))
+    .toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("button", { name: "Редактировать" }))
+    .not.toBeInTheDocument();
+});
+
+test("hard-deletes an unreferenced supplier and returns to suppliers", async () => {
   const requests = stubPageApi({
     ...suppliesFixtures,
     suppliers: [supplier],
+    supplies: [],
   });
   const screen = await renderPage(detailPath(5));
 

@@ -6,6 +6,7 @@ import { UnitShortLabels } from "@/features/units";
 import { formatAmount } from "@/lib/amount";
 import { formatLocalDate } from "@/lib/date";
 import CatalogCard from "@/router/pages/MaterialPage/Catalog/CatalogCard";
+import { ExternalLink } from "@ui/Link";
 import Typography from "@ui/Typography";
 
 import type { SupplyContext } from "../useSuppliesView";
@@ -56,16 +57,9 @@ export default function SupplyCard(props: Props) {
             </Typography>
           ) : null}
           {props.supply.url ? (
-            <Typography
-              variant="caption"
-              tagName="a"
-              href={props.supply.url}
-              target="_blank"
-              rel="noreferrer"
-              className="text-foreground decoration-primary hover:text-primary underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
-            >
+            <ExternalLink href={props.supply.url} className="type-caption">
               Ссылка
-            </Typography>
+            </ExternalLink>
           ) : null}
           <Typography variant="caption">
             {`Дата: ${formatLocalDate(props.supply.created_at)}`}
