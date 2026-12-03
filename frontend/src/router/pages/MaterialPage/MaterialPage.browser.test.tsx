@@ -1249,6 +1249,22 @@ test("shows create actions in command palette", async () => {
   await expect
     .element(screen.getByRole("option", { name: "Добавить вариант" }))
     .toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("option", { name: "Добавить поставщика" }))
+    .toBeInTheDocument();
+});
+
+test("opens create supplier page from command palette", async () => {
+  stubPageApi(catalogFixtures);
+  const screen = await renderPage();
+
+  await selectCommandAction(screen, "Добавить поставщика");
+
+  await expect
+    .element(
+      screen.getByRole("heading", { name: "Добавить поставщика", level: 1 }),
+    )
+    .toBeInTheDocument();
 });
 
 test("creates a type from the command palette and opens its page", async () => {

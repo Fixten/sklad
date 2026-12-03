@@ -31,7 +31,7 @@ test("renders template detail with materials", async () => {
     .element(page.getByRole("heading", { name: "Табурет", level: 1 }))
     .toBeInTheDocument();
   await expect
-    .element(page.getByText("Доска 100x20 (Доска сосна)"))
+    .element(page.getByText("Доска сосна - Доска 100x20"))
     .toBeInTheDocument();
   await expect(viewport()).toMatchScreenshot();
 });
@@ -59,7 +59,7 @@ test("renders template detail with hidden-deleted variant", async () => {
     .element(page.getByRole("heading", { name: "Стул", level: 1 }))
     .toBeInTheDocument();
   await expect
-    .element(page.getByText("Скрытый вариант (Доска сосна) (Скрыто)"))
+    .element(page.getByText("Доска сосна - Скрытый вариант (Скрыто)"))
     .toBeInTheDocument();
   await expect(viewport()).toMatchScreenshot();
 });

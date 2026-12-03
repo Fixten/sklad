@@ -183,7 +183,7 @@ test("validates piece quantity as whole number", async () => {
   await screen.getByLabelText("Название").fill("С проверкой");
   await screen.getByRole("button", { name: "Добавить материал" }).click();
   await screen.getByLabelText("Вариант").click();
-  await screen.getByRole("option", { name: "Саморез 35 (Болт)" }).click();
+  await screen.getByRole("option", { name: "Болт - Саморез 35" }).click();
   await screen.getByLabelText("Количество").fill("1.5");
   await screen.getByRole("button", { name: "Сохранить" }).click();
 

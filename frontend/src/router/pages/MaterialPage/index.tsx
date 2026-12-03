@@ -61,6 +61,13 @@ export default function MaterialPage() {
           ...(isFeatureEnabled("supplier")
             ? [
                 {
+                  value: "supplier-new",
+                  label: "Добавить поставщика",
+                  onSelect: () => {
+                    void navigate(pathsRouter.supplierNew);
+                  },
+                },
+                {
                   value: "suppliers",
                   label: "Поставщики",
                   onSelect: () => {

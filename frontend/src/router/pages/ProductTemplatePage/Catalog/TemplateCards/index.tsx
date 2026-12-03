@@ -131,7 +131,14 @@ export default function TemplateCards(props: Props) {
     >
       {visible.map((template) => {
         const names = template.materials
-          .map((row) => variantLabel(row.material_variant_id)?.name)
+          .map((row) => {
+            const label = variantLabel(row.material_variant_id);
+            if (!label) return undefined;
+            if (label.materialName) {
+              return `${label.materialName} - ${label.name}`;
+            }
+            return label.name;
+          })
           .filter((name): name is string => !!name);
         const summary = summarizeNames(names);
         const hours = template.expected_production_work_hours;

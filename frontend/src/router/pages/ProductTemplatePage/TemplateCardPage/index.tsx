@@ -146,9 +146,14 @@ export default function TemplateCardPage() {
             const material = variant
               ? materialMap.get(variant.material_id)
               : undefined;
-            const name = variant
-              ? `${variant.name}${material ? ` (${material.name})` : ""}`
-              : `Вариант #${String(row.material_variant_id)}`;
+            let name = `Вариант #${String(row.material_variant_id)}`;
+            if (variant) {
+              if (material) {
+                name = `${material.name} - ${variant.name}`;
+              } else {
+                name = variant.name;
+              }
+            }
             const unit = variant ? UnitShortLabels[variant.unit] : "";
 
             return (

@@ -24,6 +24,7 @@ docs and dictate changes.
 - Make issue explanations short and simple. Provide high level description which is easy to understand, if detailed technical explanation seems important - suggest to user further explanation.
 - Chages to the docs should always be motivated by desision\design\new task implementation.
 - Use command from package.json files for tsc\linting\test, never emit tsc results into project's source files.
+- Run browser and e2e tests in sync not in parallel.
 
 # Skills
 

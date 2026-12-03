@@ -33,7 +33,7 @@ export default function MaterialsSection() {
     const variant = variantMap.get(variantId);
     if (!variant) return `Вариант #${String(variantId)}`;
     const material = materialMap.get(variant.material_id);
-    const name = material ? `${variant.name} (${material.name})` : variant.name;
+    const name = material ? `${material.name} - ${variant.name}` : variant.name;
     return variant.deleted_at ? `${name} (Скрыто)` : name;
   };
 
@@ -41,7 +41,7 @@ export default function MaterialsSection() {
     const material = materialMap.get(variant.material_id);
     return {
       value: String(variant.id),
-      label: material ? `${variant.name} (${material.name})` : variant.name,
+      label: material ? `${material.name} - ${variant.name}` : variant.name,
     };
   });
 

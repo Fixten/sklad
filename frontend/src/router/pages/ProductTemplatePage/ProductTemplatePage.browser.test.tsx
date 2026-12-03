@@ -77,7 +77,7 @@ test("renders template cards with summary and hours", async () => {
   await expect.element(screen.getByText("Табурет")).toBeInTheDocument();
   await expect.element(screen.getByText("Простой табурет")).toBeInTheDocument();
   await expect
-    .element(screen.getByText("Доска 100x20, Саморез 35"))
+    .element(screen.getByText("Доска сосна - Доска 100x20, Болт - Саморез 35"))
     .toBeInTheDocument();
   await expect
     .element(screen.getByText("Ожидаемые часы: 2.5"))
@@ -115,7 +115,9 @@ test("card material summary shows first 3 and remainder", async () => {
 
   await expect
     .element(
-      screen.getByText("Доска 100x20, Саморез 35, Скрытый вариант и ещё 1"),
+      screen.getByText(
+        "Доска сосна - Доска 100x20, Болт - Саморез 35, Доска сосна - Скрытый вариант и ещё 1",
+      ),
     )
     .toBeInTheDocument();
 });
@@ -180,11 +182,11 @@ test("template page shows all fields and materials", async () => {
   await expect.element(screen.getByText("2.5")).toBeInTheDocument();
   await expect.element(screen.getByText("1")).toBeInTheDocument();
   await expect
-    .element(screen.getByText("Доска 100x20 (Доска сосна)"))
+    .element(screen.getByText("Доска сосна - Доска 100x20"))
     .toBeInTheDocument();
   await expect.element(screen.getByText("2 м")).toBeInTheDocument();
   await expect
-    .element(screen.getByText("Саморез 35 (Болт)"))
+    .element(screen.getByText("Болт - Саморез 35"))
     .toBeInTheDocument();
   await expect.element(screen.getByText("4 шт")).toBeInTheDocument();
 });
@@ -223,7 +225,7 @@ test("template page shows deleted variant by name", async () => {
   const screen = await renderPage(`${pathsRouter.products}/template/4`);
 
   await expect
-    .element(screen.getByText("Скрытый вариант (Доска сосна) (Скрыто)"))
+    .element(screen.getByText("Доска сосна - Скрытый вариант (Скрыто)"))
     .toBeInTheDocument();
   await expect.element(screen.getByText("2 шт")).toBeInTheDocument();
 });
