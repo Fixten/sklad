@@ -44,7 +44,7 @@ The user maintains Product Templates: reusable definitions of a product. A templ
 ### Fields
 
 - «Название» is required.
-- «Описание», «Инструкция по производству», and «Описание чертежа» are optional text.
+- «Описание», «Инструкция», and «Рисунок» are optional text.
 - «Ожидаемые часы производства» and «Часы разработки» are optional. When filled, they accept up to three decimal places and cannot be negative. Zero is allowed. Clearing a field makes the hours absent.
 - «Материалы» is optional. A template may be saved with no Material Variants.
 

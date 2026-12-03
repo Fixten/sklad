@@ -110,12 +110,12 @@ export default function FullTemplateForm(props: TemplateFormProps) {
         <FormInputField
           control={form.control}
           name="productionInstructions"
-          label="Инструкция по производству"
+          label="Инструкция"
         />
         <FormInputField
           control={form.control}
           name="drawingDescription"
-          label="Описание чертежа"
+          label="Рисунок"
         />
         <FieldGroup className="grid gap-5 sm:grid-cols-2">
           <FormInputField

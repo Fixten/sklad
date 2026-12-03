@@ -118,11 +118,8 @@ export default function TemplateCardPage() {
       }
     >
       <Field label="Описание" value={template.description} />
-      <Field
-        label="Инструкция по производству"
-        value={template.production_instructions}
-      />
-      <Field label="Описание чертежа" value={template.drawing_description} />
+      <Field label="Инструкция" value={template.production_instructions} />
+      <Field label="Рисунок" value={template.drawing_description} />
       <Field
         label="Ожидаемые часы производства"
         value={hours(template.expected_production_work_hours)}
