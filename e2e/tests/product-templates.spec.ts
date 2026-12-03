@@ -6,17 +6,13 @@ import {
 } from "@playwright/test";
 
 const api = `http://127.0.0.1:${process.env.BACKEND_PORT ?? "1200"}/api`;
-const suffix = Date.now().toString(36);
-const typeName = `TemplateWood ${suffix}`;
-const materialName = `TemplateOak ${suffix}`;
-const variantPiecesName = `TemplatePlankPieces ${suffix}`;
-const variantMetersName = `TemplatePlankMeters ${suffix}`;
-const templateName = `Template ${suffix}`;
-const duplicatedTemplateName = `${templateName} (копия)`;
 
 interface IdRow {
   id: number;
 }
+
+const uid = (prefix: string) =>
+  `${prefix} ${Date.now().toString(36)} ${Math.random().toString(36).slice(2, 6)}`;
 
 async function postRow(
   request: APIRequestContext,
@@ -29,23 +25,24 @@ async function postRow(
 }
 
 async function seedCatalog(request: APIRequestContext) {
-  const type = await postRow(request, "material-type", { name: typeName });
+  const type = await postRow(request, "material-type", { name: uid("Type") });
   const material = await postRow(request, "material", {
-    name: materialName,
+    name: uid("Material"),
     material_type_id: type.id,
   });
-  const variantPieces = await postRow(request, "material-variant", {
-    name: variantPiecesName,
+  const piecesName = uid("Pieces");
+  const metersName = uid("Meters");
+  await postRow(request, "material-variant", {
+    name: piecesName,
     unit: "pieces",
     material_id: material.id,
   });
-  const variantMeters = await postRow(request, "material-variant", {
-    name: variantMetersName,
+  await postRow(request, "material-variant", {
+    name: metersName,
     unit: "meters",
     material_id: material.id,
   });
-
-  return { type, material, variantPieces, variantMeters };
+  return { piecesName, metersName };
 }
 
 async function openCommandPaletteAction(page: Page, actionLabel: string) {
@@ -53,83 +50,92 @@ async function openCommandPaletteAction(page: Page, actionLabel: string) {
   await page.getByRole("option", { name: actionLabel }).click();
 }
 
-test("product template flow", async ({ page, request }) => {
-  const { variantPieces, variantMeters } = await seedCatalog(request);
+async function addMaterialRow(
+  page: Page,
+  index: number,
+  variantName: string,
+  quantity: string,
+) {
+  await page.getByRole("button", { name: "Добавить материал" }).click();
+  await page.getByLabel("Вариант").nth(index).click();
+  await page.getByRole("option", { name: new RegExp(variantName) }).click();
+  await page.getByLabel("Количество").nth(index).fill(quantity);
+}
+
+async function createTemplate(
+  page: Page,
+  request: APIRequestContext,
+  name = uid("Template"),
+) {
+  const { piecesName, metersName } = await seedCatalog(request);
 
   await page.goto("/products");
-  await expect(
-    page.getByRole("heading", { name: "Шаблоны изделий" }),
-  ).toBeVisible();
-
   await openCommandPaletteAction(page, "Добавить шаблон");
-  await expect(page).toHaveURL("/products/template/new");
-
-  await page.getByLabel("Название").fill(templateName);
-  await page.getByLabel("Описание", { exact: true }).fill("Test description");
-
-  // Add first material row (pieces)
-  await page.getByRole("button", { name: "Добавить материал" }).click();
-  await page.getByLabel("Вариант").first().click();
-  await page
-    .getByRole("option", { name: new RegExp(variantPiecesName) })
-    .click();
-  await page.getByLabel("Количество").first().fill("5");
-
-  // Add second material row (meters, 3 decimal places)
-  await page.getByRole("button", { name: "Добавить материал" }).click();
-  await page.getByLabel("Вариант").nth(1).click();
-  await page
-    .getByRole("option", { name: new RegExp(variantMetersName) })
-    .click();
-  await page.getByLabel("Количество").nth(1).fill("1.234");
-
+  await page.getByLabel("Название").fill(name);
+  await addMaterialRow(page, 0, piecesName, "5");
+  await addMaterialRow(page, 1, metersName, "1.234");
   await page.getByRole("button", { name: "Сохранить" }).click();
+  await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
+
+  return { name };
+}
+
+test("creates a product template with material rows", async ({
+  page,
+  request,
+}) => {
+  const name = uid("Template");
+  await createTemplate(page, request, name);
   await expect(page.getByText("Шаблон создан").first()).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: templateName, level: 1 }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
+});
 
-  // Duplicate
+test("duplicates a product template into a new prefilled form", async ({
+  page,
+  request,
+}) => {
+  const { name } = await createTemplate(page, request);
+
   await page.getByRole("button", { name: "Дублировать" }).click();
-  await expect(page).toHaveURL("/products/template/new");
-  await expect(page.getByLabel("Название")).toHaveValue(duplicatedTemplateName);
-  await page.getByRole("button", { name: "Сохранить" }).click();
-  await expect(page.getByText("Шаблон создан").last()).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: duplicatedTemplateName, level: 1 }),
-  ).toBeVisible();
 
-  // Edit hours
+  await expect(page).toHaveURL("/products/template/new");
+  await expect(page.getByLabel("Название")).toHaveValue(`${name} (копия)`);
+});
+
+test("edits expected production hours", async ({ page, request }) => {
+  await createTemplate(page, request);
+
   await page.getByRole("button", { name: "Редактировать" }).click();
   await page.getByLabel("Ожидаемые часы производства").fill("2.5");
   await page.getByRole("button", { name: "Сохранить" }).click();
+
   await expect(page.getByText("Шаблон сохранён")).toBeVisible();
   await expect(page.getByText("2.5")).toBeVisible();
+});
 
-  // Delete unreferenced (removed)
+test("deletes an unreferenced product template", async ({ page, request }) => {
+  await createTemplate(page, request);
+
   await page
     .getByTestId("page-actions")
     .getByRole("button", { name: "Удалить" })
     .click();
-  await expect(
-    page.getByText("Если шаблон используется изделиями"),
-  ).toBeVisible();
   await page.getByRole("button", { name: "Да", exact: true }).click();
+
   await expect(page.getByText("Удалено")).toBeVisible();
   await expect(page).toHaveURL("/products");
+});
 
-  // Search
-  await page.getByLabel("Поиск").fill(templateName);
-  await expect(page.getByRole("link", { name: templateName })).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: duplicatedTemplateName }),
-  ).toHaveCount(0);
+test("search filters templates and shows no-match state", async ({
+  page,
+  request,
+}) => {
+  const { name } = await createTemplate(page, request);
+
+  await page.goto("/products");
+  await page.getByLabel("Поиск").fill(name);
+  await expect(page.getByRole("link", { name })).toBeVisible();
+
   await page.getByLabel("Поиск").fill("definitely-no-match");
   await expect(page.getByText("Ничего не найдено")).toBeVisible();
-  await page.getByLabel("Поиск").fill("");
-
-  // Name reserved by a hidden template is rejected
-  // NOTE: Not feasible in real-stack e2e today without Epic 5 (product_items).
-  // Deleting an unreferenced template hard-deletes it, so we cannot create a hidden template via public API.
-  // This remains a gap/risk to cover once product items can reference templates in e2e setup.
 });

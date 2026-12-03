@@ -19,7 +19,8 @@
     "lint:staged": "lint-staged",
     "front:api": "openapi-typescript ./backend/public/spec.json -o ./frontend/src/api/schema.d.ts",
     "e2e": "pnpm --filter e2e test:e2e",
-    "e2e:ui": "pnpm --filter e2e test:e2e:ui"
+    "e2e:ui": "pnpm --filter e2e test:e2e:ui",
+    "fullcheck": "pnpm --filter backend fullcheck && pnpm --filter frontend fullcheck && pnpm e2e"
   },
   "dependencies": {
     "@tsconfig/recommended": "^1.0.13"

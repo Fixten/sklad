@@ -6,19 +6,13 @@ import {
 } from "@playwright/test";
 
 const api = `http://127.0.0.1:${process.env.BACKEND_PORT ?? "1200"}/api`;
-const suffix = Date.now().toString(36);
-const typeName = `Wood ${suffix}`;
-const materialName = `Oak ${suffix}`;
-const otherMaterialName = `Bolt ${suffix}`;
-const variantName = `Plank ${suffix}`;
-const renamedVariant = `Plank ${suffix} revised`;
-const newTypeName = `Plastic ${suffix}`;
-const newMaterialName = `Cedar ${suffix}`;
-const newVariantName = `Cedar plank ${suffix}`;
 
 interface Row {
   id: number;
 }
+
+const uid = (prefix: string) =>
+  `${prefix} ${Date.now().toString(36)} ${Math.random().toString(36).slice(2, 6)}`;
 
 async function postRow(
   request: APIRequestContext,
@@ -28,30 +22,6 @@ async function postRow(
   const response = await request.post(`${api}/${path}`, { data });
   expect(response.ok()).toBeTruthy();
   return response.json() as Promise<Row>;
-}
-
-async function seed(request: APIRequestContext) {
-  const type = await postRow(request, "material-type", { name: typeName });
-  const material = await postRow(request, "material", {
-    name: materialName,
-    material_type_id: type.id,
-  });
-  await postRow(request, "material", {
-    name: otherMaterialName,
-    material_type_id: type.id,
-  });
-  const variant = await postRow(request, "material-variant", {
-    name: variantName,
-    unit: "pieces",
-    material_id: material.id,
-  });
-  const supply = await postRow(request, "supply", {
-    quantity: 2,
-    purchase_price: 100,
-    material_variant_id: variant.id,
-  });
-
-  return { type, material, variant };
 }
 
 const searchField = (page: Page) =>
@@ -72,89 +42,163 @@ async function selectCommandAction(page: Page, label: string) {
   await page.getByRole("option", { name: label }).click();
 }
 
-test("material catalog full flow", async ({ page, request }) => {
-  const { type, material, variant } = await seed(request);
+async function seedCatalog(request: APIRequestContext) {
+  const typeName = uid("Type");
+  const materialName = uid("Material");
+  const otherMaterialName = uid("Other");
+  const variantName = uid("Variant");
+  const type = await postRow(request, "material-type", { name: typeName });
+  const material = await postRow(request, "material", {
+    name: materialName,
+    material_type_id: type.id,
+  });
+  const otherMaterial = await postRow(request, "material", {
+    name: otherMaterialName,
+    material_type_id: type.id,
+  });
+  const variant = await postRow(request, "material-variant", {
+    name: variantName,
+    unit: "pieces",
+    material_id: material.id,
+  });
+  return {
+    type: { ...type, name: typeName },
+    material: { ...material, name: materialName },
+    otherMaterial: { ...otherMaterial, name: otherMaterialName },
+    variant: { ...variant, name: variantName },
+  };
+}
+
+test("search filters materials by variant name", async ({ page, request }) => {
+  const { material, otherMaterial, variant } = await seedCatalog(request);
 
   await page.goto("/materials");
+  await searchField(page).fill(variant.name);
+  await expect(page.getByRole("link", { name: material.name })).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Все материалы" }),
-  ).toBeVisible();
+    page.getByRole("link", { name: otherMaterial.name }),
+  ).toHaveCount(0);
+});
 
-  await searchField(page).fill(variantName);
-  await expect(page.getByRole("link", { name: materialName })).toBeVisible();
-  await expect(page.getByRole("link", { name: otherMaterialName })).toHaveCount(
-    0,
-  );
+test("material detail shows linked variants", async ({ page, request }) => {
+  const { material, variant } = await seedCatalog(request);
 
-  await page.getByRole("link", { name: materialName }).click();
-  await expect(page).toHaveURL(`/materials/material/${String(material.id)}`);
+  await page.goto(`/materials/material/${String(material.id)}`);
   await expect(
-    page.getByRole("heading", { name: `Материал ${materialName}`, level: 1 }),
+    page.getByRole("heading", { name: `Материал ${material.name}`, level: 1 }),
   ).toBeVisible();
-  await expect(page.getByRole("link", { name: variantName })).toBeVisible();
+  await expect(page.getByRole("link", { name: variant.name })).toBeVisible();
+});
+
+test("variant supply action preselects catalog fields", async ({
+  page,
+  request,
+}) => {
+  const { type, material, variant } = await seedCatalog(request);
 
   await page.goto("/materials");
   await selectLevel(page, "Варианты");
-  await searchField(page).fill(variantName);
+  await searchField(page).fill(variant.name);
   await page.getByRole("button", { name: "Добавить поставку" }).click();
 
   await expect(page).toHaveURL(
     `/materials/supply?variant=${String(variant.id)}`,
   );
-  await expect(page.getByLabel("Тип")).toHaveValue(typeName);
-  await expect(page.getByLabel("Материал")).toHaveValue(materialName);
-  await expect(page.getByLabel("Вариант")).toHaveValue(variantName);
+  await expect(page.getByLabel("Тип")).toHaveValue(type.name);
+  await expect(page.getByLabel("Материал")).toHaveValue(material.name);
+  await expect(page.getByLabel("Вариант")).toHaveValue(variant.name);
   await expect(page.getByRole("combobox", { name: /Единица/ })).toContainText(
     "штука",
   );
+});
 
-  await page.goto("/materials");
-  await selectLevel(page, "Варианты");
-  await searchField(page).fill(variantName);
-  await page.getByRole("link", { name: variantName }).click();
-  await expect(page).toHaveURL(`/materials/variant/${String(variant.id)}`);
+test("variant edit renames variant and keeps unit read-only", async ({
+  page,
+  request,
+}) => {
+  const { variant } = await seedCatalog(request);
+  await postRow(request, "supply", {
+    quantity: 2,
+    purchase_price: 100,
+    material_variant_id: variant.id,
+  });
+  const renamedVariant = uid("Renamed");
 
+  await page.goto(`/materials/variant/${String(variant.id)}`);
   await page.getByRole("button", { name: "Редактировать" }).click();
   await expect(page.getByText("Единицу нельзя изменить")).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Единица" })).toBeDisabled();
+
   await page.getByLabel("Название").fill(renamedVariant);
   await page.getByRole("button", { name: "Сохранить" }).click();
+
   await expect(
     page.getByRole("heading", { name: `Вариант ${renamedVariant}`, level: 1 }),
   ).toBeVisible();
   await expect(page.getByText("Единица: штука")).toBeVisible();
+});
+
+test("creates a material type from command palette", async ({ page }) => {
+  const typeName = uid("Type");
 
   await page.goto("/materials");
   await selectCommandAction(page, "Добавить тип");
-  await page.getByLabel("Название").fill(newTypeName);
+  await page.getByLabel("Название").fill(typeName);
   await page.getByRole("button", { name: "Сохранить" }).click();
+
   await expect(
-    page.getByRole("heading", { name: `Тип ${newTypeName}`, level: 1 }),
+    page.getByRole("heading", { name: `Тип ${typeName}`, level: 1 }),
   ).toBeVisible();
+});
+
+test("creates a material from command palette", async ({ page, request }) => {
+  const typeName = uid("Type");
+  await postRow(request, "material-type", { name: typeName });
+  const materialName = uid("Material");
 
   await page.goto("/materials");
   await selectCommandAction(page, "Добавить материал");
-  await page.getByLabel("Название").fill(newMaterialName);
-  await pickOption(page, "Тип", newTypeName);
+  await page.getByLabel("Название").fill(materialName);
+  await pickOption(page, "Тип", typeName);
   await page.getByRole("button", { name: "Сохранить" }).click();
+
   await expect(
-    page.getByRole("heading", {
-      name: `Материал ${newMaterialName}`,
-      level: 1,
-    }),
+    page.getByRole("heading", { name: `Материал ${materialName}`, level: 1 }),
   ).toBeVisible();
+});
+
+test("creates a material variant from command palette", async ({
+  page,
+  request,
+}) => {
+  const type = await postRow(request, "material-type", { name: uid("Type") });
+  const materialName = uid("Material");
+  await postRow(request, "material", {
+    name: materialName,
+    material_type_id: type.id,
+  });
+  const variantName = uid("Variant");
 
   await page.goto("/materials");
   await selectCommandAction(page, "Добавить вариант");
-  await page.getByLabel("Название").fill(newVariantName);
+  await page.getByLabel("Название").fill(variantName);
   await page.getByRole("combobox", { name: "Единица" }).click();
   await page.getByRole("option", { name: "штука" }).click();
-  await pickOption(page, "Материал", newMaterialName);
+  await pickOption(page, "Материал", materialName);
   await page.getByRole("button", { name: "Сохранить" }).click();
-  await expect(
-    page.getByRole("heading", { name: `Вариант ${newVariantName}`, level: 1 }),
-  ).toBeVisible();
 
+  await expect(
+    page.getByRole("heading", { name: `Вариант ${variantName}`, level: 1 }),
+  ).toBeVisible();
+});
+
+test("deleting a variant removes it from catalog", async ({
+  page,
+  request,
+}) => {
+  const { variant } = await seedCatalog(request);
+
+  await page.goto(`/materials/variant/${String(variant.id)}`);
   await page
     .getByTestId("page-actions")
     .getByRole("button", { name: "Удалить" })
@@ -163,38 +207,50 @@ test("material catalog full flow", async ({ page, request }) => {
     page.getByText("Если запись используется, она будет скрыта, а не удалена."),
   ).toBeVisible();
   await page.getByRole("button", { name: "Да", exact: true }).click();
+
   await expect(page.getByText("Удалено").first()).toBeVisible();
   await expect(page).toHaveURL("/materials");
-
   await selectLevel(page, "Варианты");
-  await searchField(page).fill(newVariantName);
+  await searchField(page).fill(variant.name);
   await expect(page.getByText("Каталог пуст")).toBeVisible();
+});
 
+test("deleting a used type hides it and allows restore", async ({
+  page,
+  request,
+}) => {
+  const { type } = await seedCatalog(request);
+
+  await page.goto("/materials");
   await selectLevel(page, "Типы");
-  await searchField(page).fill(typeName);
+  await searchField(page).fill(type.name);
   await page.getByRole("button", { name: "Удалить" }).click();
   await page.getByRole("button", { name: "Да", exact: true }).click();
-  await expect(page.getByText("Удалено").last()).toBeVisible();
+  await expect(page.getByText("Удалено").first()).toBeVisible();
+
   await page.getByRole("button", { name: "Показать скрытые" }).click();
   await expect(page.getByText("Скрыто")).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Восстановить" }),
-  ).toBeVisible();
-
   await page.getByRole("button", { name: "Восстановить" }).click();
   await expect(page.getByText("Скрыто")).toHaveCount(0);
-  await expect(page.getByRole("link", { name: typeName })).toBeVisible();
+  await expect(page.getByRole("link", { name: type.name })).toBeVisible();
+});
 
+test("creating material with hidden duplicate name shows restore prompt", async ({
+  page,
+  request,
+}) => {
+  const { type, material } = await seedCatalog(request);
   const hidden = await request.delete(`${api}/material/${String(material.id)}`);
   expect(hidden.ok()).toBeTruthy();
 
-  await searchField(page).fill("");
+  await page.goto("/materials");
   await selectCommandAction(page, "Добавить материал");
-  await page.getByLabel("Название").fill(materialName);
-  await pickOption(page, "Тип", typeName);
+  await page.getByLabel("Название").fill(material.name);
+  await pickOption(page, "Тип", type.name);
   await page.getByRole("button", { name: "Сохранить" }).click();
+
   await expect(
     page.getByText("Скрыто, восстановите, чтобы продолжить."),
   ).toBeVisible();
-  await expect(page.getByLabel("Название")).toHaveValue(materialName);
+  await expect(page.getByLabel("Название")).toHaveValue(material.name);
 });

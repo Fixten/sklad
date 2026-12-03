@@ -17,3 +17,10 @@ Started from root with `pnpm e2e` / `pnpm e2e:ui`; intentionally **not** in `ful
 - Use `127.0.0.1`, **not `localhost`**, in the Playwright `request` fixture: under WSL
   `APIRequestContext` hangs on `localhost` (hits the request timeout) while `127.0.0.1`/`[::1]`
   answer in ~10ms. Chromium (`page.goto`) is unaffected.
+
+## Test design
+
+- One test checks one behavior/scenario. Keep tests small and focused.
+- No "full flow", "everything works", or multi-feature journey tests. Split into separate tests.
+- Seed preconditions through the API; use the UI for the behavior under test.
+- If a test grows long or asserts unrelated things, split it before adding more.

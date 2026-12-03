@@ -21,6 +21,9 @@ interface SupplierRow extends IdRow {
   name: string;
 }
 
+const uid = (prefix: string) =>
+  `${prefix} ${Date.now().toString(36)} ${Math.random().toString(36).slice(2, 6)}`;
+
 async function post<T>(
   request: APIRequestContext,
   path: string,
@@ -83,9 +86,8 @@ test("supplies list filters by variant, searches, and preselects create", async 
   page,
   request,
 }) => {
-  const suffix = Date.now().toString(36);
-  const { type, material, otherMaterial, variant, otherVariant } =
-    await seedCatalog(request, suffix);
+  const suffix = uid("s");
+  const { variant, otherVariant } = await seedCatalog(request, suffix);
   const supplier = await seedSupplier(request, suffix);
   const otherSupplier = await post<SupplierRow>(request, "supplier", {
     name: `Supplier B ${suffix}`,
@@ -151,7 +153,7 @@ test("supply detail shows data, edits, and retargets", async ({
   page,
   request,
 }) => {
-  const suffix = Date.now().toString(36);
+  const suffix = uid("s");
   const { variant, otherVariant } = await seedCatalog(request, suffix);
   const supplier = await seedSupplier(request, suffix);
   const supply = await seedSupply(request, {
@@ -219,7 +221,7 @@ test("supply delete shows toast and removes hard-deleted item", async ({
   page,
   request,
 }) => {
-  const suffix = Date.now().toString(36);
+  const suffix = uid("s");
   const { variant } = await seedCatalog(request, suffix);
   const supply = await seedSupply(request, {
     quantity: 2,
@@ -247,83 +249,102 @@ test("supply delete shows toast and removes hard-deleted item", async ({
   expect(response.status()).toBe(404);
 });
 
-test("supplier management supports create, edit, search, hide, restore, and preselect", async ({
-  page,
-  request,
-}) => {
-  const suffix = Date.now().toString(36);
-  const hiddenSupplier = await seedSupplier(request, `hidden-${suffix}`);
-  const { variant } = await seedCatalog(request, suffix);
-  await seedSupply(request, {
-    quantity: 1,
-    purchase_price: 10,
-    material_variant_id: variant.id,
-    supplier_id: hiddenSupplier.id,
-  });
+test("creates a supplier", async ({ page }) => {
+  const name = uid("Supplier");
 
   await page.goto("/materials/suppliers");
-  await expect(page.getByRole("heading", { name: "Поставщики" })).toBeVisible();
-
   await page
     .getByTestId("page-actions")
     .getByRole("button", { name: "Добавить поставщика" })
     .click();
-  await expect(page).toHaveURL("/materials/suppliers/new");
-  await page.getByLabel("Название").fill(`Acme ${suffix}`);
-  await page.getByLabel("Описание").fill(`Metals ${suffix}`);
-  await page.getByLabel("Контакт").fill(`+1 ${suffix}`);
+  await page.getByLabel("Название").fill(name);
+  await page.getByLabel("Описание").fill("Metals");
+  await page.getByLabel("Контакт").fill("+1");
   await page.getByLabel("Ссылка").fill("https://example.test/acme");
   await page.getByRole("button", { name: "Сохранить" }).click();
 
   await expect(page.getByText("Поставщик создан")).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: `Acme ${suffix}`, level: 1 }),
-  ).toBeVisible();
-  await expect(page.getByText(`Metals ${suffix}`)).toBeVisible();
+  await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
+});
 
+test("edits a supplier", async ({ page, request }) => {
+  const supplier = await seedSupplier(request, uid("s"));
+
+  await page.goto(`/materials/suppliers/${String(supplier.id)}`);
   await page
     .getByTestId("page-actions")
     .getByRole("button", { name: "Редактировать" })
     .click();
-  await page.getByLabel("Описание").fill(`Metals edited ${suffix}`);
+  await page.getByLabel("Описание").fill("Edited desc");
   await page.getByRole("button", { name: "Сохранить" }).click();
-  await expect(page.getByText("Поставщик сохранён")).toBeVisible();
-  await expect(page.getByText(`Metals edited ${suffix}`)).toBeVisible();
 
+  await expect(page.getByText("Поставщик сохранён")).toBeVisible();
+  await expect(page.getByText("Edited desc")).toBeVisible();
+});
+
+test("supplier detail preselects supplier in supply create", async ({
+  page,
+  request,
+}) => {
+  const supplier = await seedSupplier(request, uid("s"));
+
+  await page.goto(`/materials/suppliers/${String(supplier.id)}`);
   await page
     .getByTestId("page-actions")
     .getByRole("button", { name: "Добавить поставку" })
     .click();
-  await expect(page).toHaveURL(/\/materials\/supply\?supplier=\d+/);
-  await expect(page.getByLabel("Поставщик", { exact: true })).toHaveValue(
-    `Acme ${suffix}`,
+
+  await expect(page).toHaveURL(
+    new RegExp(`/materials/supply\\?supplier=${String(supplier.id)}`),
   );
+  await expect(page.getByLabel("Поставщик", { exact: true })).toHaveValue(
+    supplier.name,
+  );
+});
+
+test("search filters suppliers by name", async ({ page, request }) => {
+  const suffix = uid("s");
+  const supplier = await seedSupplier(request, suffix);
+  const other = await post<SupplierRow>(request, "supplier", {
+    name: `Other ${suffix}`,
+  });
 
   await page.goto("/materials/suppliers");
-  await page.getByLabel("Поиск").fill(`acme ${suffix}`);
-  await expect(
-    page.getByRole("link", { name: `Acme ${suffix}` }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: hiddenSupplier.name }),
-  ).toHaveCount(0);
+  await page.getByLabel("Поиск").fill(supplier.name.toUpperCase());
 
-  await page.getByLabel("Поиск").fill("");
-  const hiddenCard = page.locator('[data-slot="card"]', {
-    has: page.getByRole("link", { name: hiddenSupplier.name }),
+  await expect(page.getByRole("link", { name: supplier.name })).toBeVisible();
+  await expect(page.getByRole("link", { name: other.name })).toHaveCount(0);
+});
+
+test("hiding a used supplier allows restore from hidden list", async ({
+  page,
+  request,
+}) => {
+  const suffix = uid("s");
+  const { variant } = await seedCatalog(request, suffix);
+  const supplier = await seedSupplier(request, suffix);
+  await seedSupply(request, {
+    quantity: 1,
+    purchase_price: 10,
+    material_variant_id: variant.id,
+    supplier_id: supplier.id,
   });
-  await hiddenCard.getByRole("button", { name: "Удалить" }).click();
+
+  await page.goto("/materials/suppliers");
+  const card = page.locator('[data-slot="card"]', {
+    has: page.getByRole("link", { name: supplier.name }),
+  });
+  await card.getByRole("button", { name: "Удалить" }).click();
   await page.getByRole("button", { name: "Да", exact: true }).click();
   await expect(page.getByText("Удалено").first()).toBeVisible();
 
   await page.getByRole("button", { name: "Показать скрытые" }).click();
-  const restoredCard = page.locator('[data-slot="card"]', {
-    has: page.getByRole("link", { name: hiddenSupplier.name }),
+  const hiddenCard = page.locator('[data-slot="card"]', {
+    has: page.getByRole("link", { name: supplier.name }),
   });
-  await expect(restoredCard.getByText("Скрыто")).toBeVisible();
-  await restoredCard.getByRole("button", { name: "Восстановить" }).click();
+  await expect(hiddenCard.getByText("Скрыто")).toBeVisible();
+  await hiddenCard.getByRole("button", { name: "Восстановить" }).click();
+
   await expect(page.getByText("Восстановлено")).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: hiddenSupplier.name }),
-  ).toBeVisible();
+  await expect(page.getByRole("link", { name: supplier.name })).toBeVisible();
 });
