@@ -63,12 +63,12 @@ For a newly produced Product Item:
 
 The user selects which Supplies may be used but does not manually allocate quantities to individual Supplies. If a selected Supply does not contain enough material, the application consumes its remaining quantity and continues with the next selected Supply. If the selected Supplies do not contain enough material in total, the Product Item cannot be created.
 
-For an existing physical Product Item, the same creation flow is used, including material and labor information, but Supply stock is not consumed.
+For an existing physical Product Item, the user records the same template, material quantities, labor, and additional cost information. Supplies are not selected, and Supply stock is not consumed.
 
 The user can edit Product Item information after creation, including its material consumption and other cost inputs.
 
 ## Batch Production
 
-The user can create multiple Product Items from the same Product Template in one operation.
+The user can create multiple newly produced Product Items from the same Product Template in one operation.
 
 Supplies are selected for the whole batch. Each resulting Product Item is an independent record and can be edited individually afterward.

@@ -24,11 +24,10 @@ Product Items can be created in two ways within the same product flow:
    - Create the Product Item.
 
 2. **Record an existing physical Product Item**
-   - Use the same Product Item creation flow and product information.
-   - Determine its cost from the selected Supplies and entered labor/additional cost information.
-   - Do not consume or reduce Supply stock.
+   - Record the same template, material quantities, labor, and additional cost information.
+   - Do not select Supplies, and do not consume or reduce Supply stock.
 
-The flow also supports batch creation of multiple Product Items from the same Product Template. Supplies are selected for the batch, while each resulting Product Item remains an independent record.
+The flow also supports batch creation of multiple newly produced Product Items from the same Product Template. Supplies are selected for the batch, while each resulting Product Item remains an independent record.
 
 The user can edit Product Item information after creation. Product Item deletion is intended for correcting erroneous records.
 
