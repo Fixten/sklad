@@ -1,12 +1,15 @@
-import { useFieldArray } from "react-hook-form";
+import { useFieldArray, useWatch } from "react-hook-form";
 
+import useMaterialData from "@/features/Material/useMaterial";
+import useVariantData from "@/features/Variant/useVariant";
 import { Button } from "@ui/Button";
+import Collapsible from "@ui/Collapsible";
 import { Form } from "@ui/Form";
 import { Plus, Trash2 } from "@ui/Icon";
 import IconButton from "@ui/IconButton";
 import InlineError from "@ui/InlineError";
+import { FieldGroup } from "@ui/InputFieldGroup";
 import { LeaveGuard } from "@ui/LeaveGuard";
-import Typography from "@ui/Typography";
 
 import RowDetailsFields from "./DetailsFields/RowDetailsFields";
 import SharedFields from "./DetailsFields/SharedFields";
@@ -21,50 +24,63 @@ interface Props {
   discardDraft: SupplyCreateForm["discardDraft"];
 }
 
-export default function SupplyCreate({
-  form,
-  onSubmit,
-  saveDraft,
-  discardDraft,
-}: Props) {
+export default function SupplyCreate(props: Props) {
   const { fields, append, remove } = useFieldArray({
-    control: form.control,
+    control: props.form.control,
     name: "rows",
   });
-  const shouldBlock = form.formState.isDirty && !form.formState.isSubmitting;
+  const rows = useWatch({ control: props.form.control, name: "rows" });
+  const { getMap: getMaterials } = useMaterialData();
+  const { getMap: getVariants } = useVariantData();
+  const materials = getMaterials();
+  const variants = getVariants();
+  const shouldBlock =
+    props.form.formState.isDirty && !props.form.formState.isSubmitting;
 
   return (
-    <Form form={form} onSubmit={onSubmit} className="flex flex-col gap-8">
+    <Form
+      form={props.form}
+      onSubmit={props.onSubmit}
+      className="flex flex-col gap-8"
+    >
       <SharedFields />
 
-      <div className="flex flex-col gap-6">
-        {fields.map((field, index) => (
-          <section
-            key={field.id}
-            className="flex flex-col gap-6 rounded-md border p-4"
-          >
-            <div className="flex items-center justify-between gap-4">
-              <Typography variant="label" className="text-muted-foreground">
-                Вариант {String(index + 1)}
-              </Typography>
-              {fields.length > 1 ? (
-                <IconButton
-                  aria-label={`Удалить строку ${String(index + 1)}`}
-                  variant="ghost"
-                  onClick={() => remove(index)}
-                >
-                  <Trash2 />
-                </IconButton>
-              ) : null}
-            </div>
+      <FieldGroup className="gap-6">
+        {fields.map((field, index) => {
+          const row = rows[index] ?? supplyRowDefaults;
+          const material = materials.get(Number(row.materialId));
+          const variant = variants.get(Number(row.variantId));
+          const fallbackTitle = `Вариант ${String(index + 1)}`;
+          const title =
+            material && variant
+              ? `${material.name} - ${variant.name}`
+              : fallbackTitle;
 
-            <TargetFields rowId={index} />
-            <RowDetailsFields rowId={index} />
-          </section>
-        ))}
-      </div>
+          return (
+            <section key={field.id} className="bg-card rounded-none p-4">
+              <Collapsible
+                title={title}
+                action={
+                  fields.length > 1 ? (
+                    <IconButton
+                      aria-label={`Удалить строку ${String(index + 1)}`}
+                      variant="ghost"
+                      onClick={() => remove(index)}
+                    >
+                      <Trash2 />
+                    </IconButton>
+                  ) : undefined
+                }
+              >
+                <TargetFields rowId={index} />
+                <RowDetailsFields rowId={index} />
+              </Collapsible>
+            </section>
+          );
+        })}
+      </FieldGroup>
 
-      <div>
+      <div className="flex justify-center">
         <IconButton
           aria-label="Добавить строку"
           onClick={() => append({ ...supplyRowDefaults })}
@@ -73,12 +89,12 @@ export default function SupplyCreate({
         </IconButton>
       </div>
 
-      <InlineError message={form.rootError.message} />
+      <InlineError message={props.form.rootError.message} />
       <Button
         type="submit"
-        pending={form.formState.isSubmitting}
+        pending={props.form.formState.isSubmitting}
         pendingLabel="Сохраняем…"
-        className="self-end"
+        className="self-start"
       >
         Сохранить
       </Button>
@@ -89,8 +105,8 @@ export default function SupplyCreate({
         saveAndLeaveLabel="Сохранить черновик и уйти"
         discardAndLeaveLabel="Уйти и сбросить форму"
         stayLabel="Остаться"
-        onSaveAndLeave={saveDraft}
-        onDiscardAndLeave={discardDraft}
+        onSaveAndLeave={props.saveDraft}
+        onDiscardAndLeave={props.discardDraft}
       />
     </Form>
   );

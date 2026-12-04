@@ -118,6 +118,57 @@ test("adds and removes rows but keeps the last row", async () => {
     .not.toBeInTheDocument();
 });
 
+test("uses selected material and variant in row heading", async () => {
+  localStorage.clear();
+  const screen = await renderSupply(<SupplyCreateStory />, { form: false });
+
+  await expect
+    .element(screen.getByRole("heading", { name: "Вариант 1" }))
+    .toBeInTheDocument();
+
+  await selectDoska(screen);
+
+  await expect
+    .element(screen.getByRole("heading", { name: "Дуб - Доска 40 мм" }))
+    .toBeInTheDocument();
+
+  await screen.getByLabelText("Вариант").fill("");
+
+  await expect
+    .element(screen.getByRole("heading", { name: "Вариант 1" }))
+    .toBeInTheDocument();
+});
+
+test("keeps collapsed row values in submission", async () => {
+  localStorage.clear();
+  const screen = await renderSupply(<SupplyCreateStory />, { form: false });
+
+  await fillDoskaSupply(screen);
+
+  const trigger = screen.getByRole("button", { name: "Дуб - Доска 40 мм" });
+  trigger.element().focus();
+  await userEvent.keyboard("{Space}");
+
+  await expect.element(screen.getByLabelText("Количество")).not.toBeVisible();
+
+  await screen.getByRole("button", { name: "Сохранить" }).click();
+
+  await expect.element(screen.getByText("Материалы")).toBeInTheDocument();
+
+  const request = screen.requests.find(
+    (row) => row.method === "POST" && row.path === "/api/supply",
+  );
+  expect(request?.body).toMatchObject({
+    items: [
+      {
+        material_variant_id: 100,
+        quantity: 2,
+        purchase_price: 500,
+      },
+    ],
+  });
+});
+
 test("saves a batch and returns to the materials page", async () => {
   localStorage.clear();
   const screen = await renderSupply(<SupplyCreateStory />, { form: false });

@@ -60,6 +60,7 @@ function getSelectedOption(options: OptionPickerOption[], value?: string) {
 export default function OptionPicker(props: OptionPickerProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const hintId = useId();
+  const errorId = useId();
   const [query, setQuery] = useState("");
   const filter = useComboboxFilter();
 
@@ -88,6 +89,10 @@ export default function OptionPicker(props: OptionPickerProps) {
   }
 
   const hint = selectedOption?.newItemLabel ? "Создать" : undefined;
+  const describedBy =
+    [hint ? hintId : undefined, props.error ? errorId : undefined]
+      .filter(Boolean)
+      .join(" ") || undefined;
 
   function onSelect(option: OptionPickerOption | null) {
     props.onSelect(option?.value ?? "");
@@ -108,7 +113,8 @@ export default function OptionPicker(props: OptionPickerProps) {
         <ComboboxInput
           ref={inputRef}
           placeholder={props.placeholder}
-          aria-describedby={hint ? hintId : undefined}
+          aria-describedby={describedBy}
+          aria-invalid={props.error ? true : undefined}
         >
           {props.loading && (
             <InputGroupAddon align="inline-end">
@@ -130,7 +136,7 @@ export default function OptionPicker(props: OptionPickerProps) {
         </ComboboxContent>
       </Combobox>
       {hint && <FieldDescription id={hintId}>{hint}</FieldDescription>}
-      {props.error && <FieldError>{props.error}</FieldError>}
+      {props.error ? <FieldError id={errorId}>{props.error}</FieldError> : null}
     </Field>
   );
 }

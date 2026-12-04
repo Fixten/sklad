@@ -35,7 +35,7 @@ test("applies the requested variant", async () => {
 
   expect(saveClass).toContain("bg-primary");
   expect(cancelClass).not.toContain("bg-primary");
-  expect(cancelClass).toContain("hover:bg-muted");
+  expect(cancelClass).toContain("hover:bg-foreground/10");
 });
 
 test("supports the pending state on a regular button", async () => {

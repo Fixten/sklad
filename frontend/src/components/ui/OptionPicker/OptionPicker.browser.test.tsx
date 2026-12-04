@@ -80,7 +80,15 @@ test("shows the error message", async () => {
     />,
   );
 
+  const input = screen.getByRole("combobox");
+  const error = screen.container.querySelector('[role="alert"]');
+
   await expect.element(screen.getByText("Обязательное поле")).toBeVisible();
+  await expect.element(input).toHaveAttribute("aria-invalid", "true");
+  expect(error?.id).toBeTruthy();
+  await expect
+    .element(input)
+    .toHaveAttribute("aria-describedby", error?.id ?? "");
 });
 
 test("shows the placeholder", async () => {

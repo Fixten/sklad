@@ -10,6 +10,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   optimizeDeps: {
     include: [
+      "@base-ui/react/collapsible",
       "@base-ui/react/dialog",
       "@base-ui/react/popover",
       "@base-ui/react/select",
