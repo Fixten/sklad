@@ -28,6 +28,7 @@ The system consists of:
 - React frontend SPA
 - Node.js backend REST API
 - SQLite database
+- Photo file storage on a persistent Docker volume
 
 Production runs using Docker Compose, with frontend and backend running in separate containers.
 
@@ -47,11 +48,12 @@ Production runs using Docker Compose, with frontend and backend running in separ
               │ Express + TS        │
               └──────────┬──────────┘
                          │
-                         ▼
-              ┌─────────────────────┐
-              │       SQLite        │
-              │       Drizzle       │
-              └─────────────────────┘
+             ┌───────────┴───────────┐
+             ▼                       ▼
+  ┌─────────────────────┐ ┌─────────────────────┐
+  │       SQLite        │ │   Photo storage     │
+  │       Drizzle       │ │ Docker volume       │
+  └─────────────────────┘ └─────────────────────┘
 ```
 
 The system is intentionally simple and does not currently require:
@@ -199,6 +201,10 @@ Repositories encapsulate database access through Drizzle and should prevent data
 
 Every table has exactly one owning feature, and only that feature's repository writes it. Other features read it through the owner's service (the chain above) or through a projection method on their own repository (see `docs/tech/data modeling.md` §36).
 
+### File storage
+
+Photo files follow the same ownership rule as tables: the Material Variant feature owns them. Filesystem access stays inside that feature rather than becoming a shared layer. The service decides whether a photo operation is allowed, and the feature's own file writer performs it; other features see only the reference exposed by the Material Variant service.
+
 ### Schema
 
 Responsible for data validation and/or API input/output schemas as defined by the existing implementation conventions.
@@ -275,6 +281,8 @@ Supply
 ```
 
 Material Types, Materials, and Material Variants represent reusable definitions.
+
+A Material Variant may carry a photo as part of that definition. It is not an independent domain entity, not stock, and not a historical record.
 
 Supplies represent actual purchased stock.
 
@@ -492,6 +500,20 @@ The API is organized around application resources and operations rather than dir
 
 Simple CRUD resources can use conventional REST operations.
 
+### Binary resources
+
+A Material Variant photo is a binary sub-resource, not part of the variant's JSON representation:
+
+```text
+PUT    /api/material-variant/{id}/photo
+GET    /api/material-variant/{id}/photo
+DELETE /api/material-variant/{id}/photo
+```
+
+`PUT` takes the image bytes as the raw request body, with the request `Content-Type` naming the image type. `GET` returns those bytes with the same type and answers `404 Item was not found` when there is no photo. JSON responses carry only a presence flag, keeping list and detail responses text-only. No multipart parsing or base64 encoding is introduced.
+
+Upload is a separate step after variant creation: creation stays a plain JSON request, and a skipped or failed upload leaves a valid variant without a photo. Transport constraints are validated at the API boundary (see `docs/tech/data modeling.md` §34). The endpoints live on the Material Variant router, so the existing `materialVariant` feature flag gates them with the rest of the feature.
+
 Business operations that involve multiple entities should be represented as explicit application operations where appropriate.
 
 For example, production is conceptually different from simply inserting a Product Item because it may involve:
@@ -543,6 +565,7 @@ Configuration is intentionally kept simple.
 Expected configuration includes items such as:
 
 - database location
+- photo storage location
 - backend port
 - frontend/backend runtime configuration
 
@@ -654,7 +677,8 @@ Docker Compose
 │
 └── Backend container
        │
-       └── SQLite database
+       ├── SQLite database
+       └── Photo storage volume
 ```
 
 The application is not intended to be publicly accessible.
@@ -682,6 +706,8 @@ The deployment should provide:
 - protection against accidental deletion/corruption of the active database
 
 SQLite backups should be performed using a mechanism appropriate for SQLite's transactional behavior rather than simply copying the database file while it may be actively written.
+
+Photo files live outside SQLite, so a database backup alone does not preserve them. The deployment backup must include the photo volume in the same backup set, and the restore procedure must restore both. Photos are business data, not a regenerable cache.
 
 The backup strategy should be designed so that application development, migrations, or accidental data corruption do not result in irreversible loss of business data.
 
@@ -718,6 +744,10 @@ Multi-record changes should be atomic.
 - **Cross-feature operation:** the orchestrating service may open the transaction boundary through a shared db transaction runner, then calls owning feature services/repositories. Each repository writes only its own tables and accepts the transaction context when participating.
 - **A transaction body must be `sync`.**
 
+### Writes that span file and database
+
+File writes and row updates cannot share one transaction. Order them so the database never points at a missing file: write the new file, update the row, then remove the previous file. An interrupted operation may leave an unreferenced file; that is preferable to a broken reference.
+
 ### Avoid premature abstraction
 
 Shared infrastructure, generic frameworks, event buses, repositories, and other abstractions should only be introduced when a concrete requirement justifies them.
@@ -753,6 +783,9 @@ Future capabilities such as authentication, additional users, reporting, or inte
 | Monetary storage       | Integer kopecks                                                                                                                    |
 | Material stock         | Derived from Supplies                                                                                                              |
 | Material Variant stock | Derived on read from active Supplies                                                                                               |
+| Photo storage          | Files on a dedicated Docker volume; the DB stores only the reference                                                                |
+| Photo API              | Raw binary sub-resource endpoints under the Material Variant router                                                                 |
+| Photo feature flag     | No separate flag; gated with `materialVariant`                                                                                      |
 | Product stock          | Derived from Product Items                                                                                                         |
 | Deletion policy        | Default hard delete; soft delete only when entity has historical references (e.g. Supplies)                                        |
 | Table ownership        | Every table written only by its owning feature's repository (§5)                                                                   |

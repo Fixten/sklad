@@ -2,17 +2,18 @@
 
 ## Purpose
 
-The user maintains the material catalog — Material Types, Materials, and Material Variants — and starts supplies from a Variant. The catalog is organized around Materials: a Variant is reached through its Material. Catalog entities are created here, not during supply creation.
+The user maintains the material catalog — Material Types, Materials, and Material Variants — and starts supplies from a Variant. The catalog is organized around Materials: a Variant is reached through its Material. A Variant can carry a photo to make it recognizable in the catalog. Catalog entities are created here, not during supply creation.
 
 ## User flow
 
 1. The Materials page is the catalog. Its main list is Materials.
 2. The level switcher also offers Variants and Types.
 3. The user finds the Material with the search box, which matches Material, Type, and Variant names.
-4. The user opens the Material's page. It lists the Material's Variants with their stock and last supply date.
+4. The user opens the Material's page. It lists the Material's Variants with their photos, stock and last supply date.
 5. The user finds the needed Variant and chooses "Добавить поставку"; supply creation opens with that Variant filled.
-6. The user can add, edit, delete, and restore entities from the list and their pages.
-7. The user returns to the list when done.
+6. When creating or editing a Variant, the user can add, replace, or remove its photo.
+7. The user can add, edit, delete, and restore entities from the list and their pages.
+8. The user returns to the list when done.
 
 ## Behavior
 
@@ -24,6 +25,8 @@ The user maintains the material catalog — Material Types, Materials, and Mater
 - A Material card shows the name, description, its Type, and its Variants: how many and their names.
 - A Type card shows the name, description, and its Materials: how many and their names.
 - A Variant card shows the name, its Material and Type, its available stock with unit, and the date of its last supply.
+- A Variant card also shows the Variant's photo when it has one. This applies both in the Variants list and in a Material's Variants list.
+- A Variant without a photo shows no image area; the rest of the card stays as it is.
 - A Variant with no supplies shows zero stock and no last supply date.
 - When a card has many children, it summarizes them rather than listing every name.
 - Child information shows active children only.
@@ -36,7 +39,7 @@ The user maintains the material catalog — Material Types, Materials, and Mater
 - A page heading identifies the entity kind: `Тип {name}`, `Материал {name}`, `Вариант {name}`; a supply page uses `Поставка {variant name}` or `Поставка` when variant context is unavailable.
 - A Material page lists its Variants and is where the user finds a Variant to supply.
 - A Variant card offers "Добавить поставку", which starts supply creation with the Variant filled. It is available both in the Variants list and on the Material page.
-- A Variant page links to its detailed supplies and also offers "Добавить поставку".
+- A Variant page links to its detailed supplies, shows its current photo when one exists, and also offers "Добавить поставку".
 - A Material page shows its Type; a Variant page shows its Material and Type.
 
 ### Creating
@@ -45,6 +48,9 @@ The user maintains the material catalog — Material Types, Materials, and Mater
 - Creating from a list asks for the parent as well: a Material needs a Type; a Variant needs a Material and a unit. A Type needs only its own fields.
 - Creating from a parent's page prefills the parent: "Добавить материал" on a Type page, "Добавить вариант" on a Material page.
 - A Type needs a name; a Material needs a name; a Variant needs a name and a unit. Description is optional for Types and Materials.
+- A Variant's photo is optional and can be selected while creating it.
+- Saving creates the Variant and applies the selected photo. If the Variant is saved but the photo cannot be applied, the Variant remains saved; the user stays on its page, sees the problem, and can retry there without re-entering the other values.
+- A photo of an unsupported type or larger than the allowed size is not applied and is reported on the page.
 - A Material needs an existing Type; when there is none, the user adds a Type first.
 - Creating an entity opens its page.
 
@@ -53,7 +59,9 @@ The user maintains the material catalog — Material Types, Materials, and Mater
 - Editing happens on the card's page, not in the list.
 - Editing a Type changes: name and description.
 - Editing a Material changes: name, description, and the Type it belongs to.
-- Editing a Variant changes: name, unit, and the Material it belongs to.
+- Editing a Variant changes: name, unit, the Material it belongs to, and optionally its photo.
+- The current photo can be replaced or removed. The change takes effect when the user saves; leaving the page without saving keeps the existing photo.
+- After removal the Variant has no photo, and its cards show no image area.
 - A Variant's unit is read-only once the variant has supplies or production usage; the page indicates that the unit cannot change.
 - Saving with missing or invalid values shows the problem on the page and does not save. Saving keeps the user on the page.
 
@@ -69,7 +77,7 @@ The user maintains the material catalog — Material Types, Materials, and Mater
 
 - Hidden entities are marked «Скрыто» wherever they appear.
 - A "показать скрытые" toggle reveals hidden cards in the list.
-- A hidden card offers restore in the list; its page offers rename and restore only. It cannot be given new children.
+- A hidden card offers restore in the list; its page offers rename and restore. A hidden Variant's page also allows adding, replacing, and removing its photo. A hidden card cannot be given new children.
 - Restoring makes it a normal entity again.
 - Restoring never fails on a name: a hidden entity's name stays reserved, so no active entity can hold it.
 - A hidden parent does not prevent a child from being visible, and restoring a child does not restore its parent; each entity is restored separately.
@@ -89,6 +97,11 @@ The user maintains the material catalog — Material Types, Materials, and Mater
 - Creating an entity whose name is held by a hidden entity is rejected with a message that points at the hidden entity; the user restores it (via the hidden toggle) or renames it and creates the new entity.
 - A variant has historical usage: its unit is locked; changing it requires creating a different variant.
 - A Variant has no supplies: its card shows zero stock and no last supply date; "Добавить поставку" is the way to add one.
+- Two Variants are hard to tell apart by name: their photos on the Variant cards help the user recognize the right one in the Variants list and on a Material's page.
+- A Variant has no photo: its cards show no image area, and the user can add a photo while editing it.
+- The user picks a photo while creating a Variant: it is applied on save. If it cannot be applied, the Variant still exists and the user retries from its page.
+- The user changes or removes a photo but leaves without saving: the original photo stays.
+- A Variant is hidden: its page still allows photo changes along with rename and restore.
 - A card has many children: it shows a summary rather than every name.
 - Optional fields are left empty: Type and Material descriptions may stay empty.
 
@@ -99,3 +112,5 @@ The user maintains the material catalog — Material Types, Materials, and Mater
 - Product Templates.
 - Viewing material consumption or usage history.
 - Stock display beyond a Variant's total and last supply date.
+- Photos on Material Types or Materials.
+- Displaying a Variant photo during supply creation; that is covered by the supply creation flow.

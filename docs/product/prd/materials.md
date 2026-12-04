@@ -24,6 +24,8 @@ The user can create, view, edit, and delete Materials when permitted by existing
 
 A Material Variant belongs to a Material and distinguishes a specific version of that Material, such as a color.
 
+A Material Variant may have a photo. The photo is optional. The user can add, view, replace, and remove the photo when creating or editing a Material Variant.
+
 The user can create, view, edit, and delete Material Variants when permitted by existing data relationships.
 
 ## Supplies
