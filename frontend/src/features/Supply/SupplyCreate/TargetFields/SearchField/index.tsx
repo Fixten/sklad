@@ -36,7 +36,7 @@ export default function SearchField({ rowId }: Props) {
   const catalog = getCatalogWithNames();
   const options = catalog.map((item) => ({
     value: String(item.variant.id),
-    label: item.variant.name,
+    label: `${item.material.name} - ${item.variant.name}`,
     keywords: [item.type.name, item.material.name],
   }));
 

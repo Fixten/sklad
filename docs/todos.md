@@ -9,7 +9,7 @@
 - [x] frontend/src/features/Supply/SupplySheet/steps/VariantStep/useVariantStep.ts - run is a code smell
 - [x] Toast for a landed write. The supply flow should close with a toast. There is no toast primitive yet.
 - [x] Make supply creation work with multi variants
-- [] make combobox show material - variant in results and select
+- [x] make combobox show material - variant in results and select
 - [] add photo to variant
 - [] add square meters units
 - [] make ui for square meteres that allows to enter dementions but saves resulting value

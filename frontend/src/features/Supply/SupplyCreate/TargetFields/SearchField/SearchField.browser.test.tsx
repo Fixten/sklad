@@ -13,20 +13,20 @@ test("searches variants inline and selects one", async () => {
     .element(screen.getByRole("listbox", { name: "Варианты" }))
     .toBeInTheDocument();
   await expect
-    .element(screen.getByRole("option", { name: /Доска 40 мм/ }))
+    .element(screen.getByRole("option", { name: "Дуб - Доска 40 мм" }))
     .toBeInTheDocument();
   await expect
-    .element(screen.getByRole("option", { name: /Брусок 60 × 60/ }))
+    .element(screen.getByRole("option", { name: "Дуб - Брусок 60 × 60" }))
     .toBeInTheDocument();
   await expect
-    .element(screen.getByRole("option", { name: /Рейка 20 × 40/ }))
+    .element(screen.getByRole("option", { name: "Дуб - Рейка 20 × 40" }))
     .toBeInTheDocument();
 
-  await screen.getByRole("option", { name: /Доска 40 мм/ }).click();
+  await screen.getByRole("option", { name: "Дуб - Доска 40 мм" }).click();
 
   await expect
     .element(screen.getByLabelText("Поиск"))
-    .toHaveValue("Доска 40 мм");
+    .toHaveValue("Дуб - Доска 40 мм");
   await expect.element(screen.getByRole("listbox")).not.toBeInTheDocument();
 });
 
@@ -40,6 +40,6 @@ test("starts a new search when the selected field is edited", async () => {
     .element(screen.getByRole("listbox", { name: "Варианты" }))
     .toBeInTheDocument();
   await expect
-    .element(screen.getByRole("option", { name: /Брусок 60 × 60/ }))
+    .element(screen.getByRole("option", { name: "Дуб - Брусок 60 × 60" }))
     .toBeInTheDocument();
 });
