@@ -2,11 +2,12 @@ import { expect, test } from "vitest";
 
 import { renderSupply } from "../testHarness";
 
-import DetailsFields from ".";
+import RowDetailsFields from "./RowDetailsFields";
+import SharedFields from "./SharedFields";
 
-test("shows the unit cost", async () => {
-  const screen = await renderSupply(<DetailsFields />, {
-    defaults: { unit: "meters", quantity: "20", price: "12500" },
+test("shows the unit cost for a row", async () => {
+  const screen = await renderSupply(<RowDetailsFields rowId={0} />, {
+    rowDefaults: { unit: "meters", quantity: "20", price: "12500" },
   });
 
   await expect.element(screen.getByText("Цена за единицу")).toBeInTheDocument();
@@ -14,8 +15,8 @@ test("shows the unit cost", async () => {
 });
 
 test("uses whole-piece quantity limits for pieces", async () => {
-  const screen = await renderSupply(<DetailsFields />, {
-    defaults: { unit: "pieces" },
+  const screen = await renderSupply(<RowDetailsFields rowId={0} />, {
+    rowDefaults: { unit: "pieces" },
   });
 
   const quantity = screen.getByLabelText("Количество");
@@ -24,7 +25,7 @@ test("uses whole-piece quantity limits for pieces", async () => {
 });
 
 test("commits a picked existing supplier", async () => {
-  const screen = await renderSupply(<DetailsFields />);
+  const screen = await renderSupply(<SharedFields />);
 
   const supplier = screen.getByLabelText("Поставщик");
   await supplier.click();
@@ -35,7 +36,7 @@ test("commits a picked existing supplier", async () => {
 });
 
 test("offers no create row for an unknown supplier", async () => {
-  const screen = await renderSupply(<DetailsFields />);
+  const screen = await renderSupply(<SharedFields />);
 
   const supplier = screen.getByLabelText("Поставщик");
   await supplier.click();

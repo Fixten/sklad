@@ -5,15 +5,23 @@ import useVariantData from "@/features/Variant/useVariant";
 import { FormOptionPicker } from "@ui/OptionPicker";
 import type { OptionPickerOption } from "@ui/OptionPicker/OptionPicker";
 
-import type { SupplyFormValues } from "../../supplyForm";
+import { rowField } from "../../supplyForm";
+import type { SupplyBatchFormValues } from "../../supplyForm";
 
 import { writeOptions } from "./writeOptions";
 
-export default function VariantPicker() {
+interface Props {
+  rowId: number;
+}
+
+export default function VariantPicker({ rowId }: Props) {
   const { getMap: materialsMap } = useMaterial();
   const { getActiveData, getMap } = useVariantData();
-  const { control, setValue } = useFormContext<SupplyFormValues>();
-  const materialString = useWatch({ control, name: "materialId" });
+  const { control, setValue } = useFormContext<SupplyBatchFormValues>();
+  const materialString = useWatch({
+    control,
+    name: rowField(rowId, "materialId"),
+  });
   const material = Number(materialString);
   const materials = materialsMap();
   const variants = getActiveData();
@@ -34,13 +42,13 @@ export default function VariantPicker() {
 
   function onSelect(value: string) {
     const unit = variantsMap.get(Number(value))?.unit;
-    if (unit) setValue("unit", unit, writeOptions);
+    if (unit) setValue(rowField(rowId, "unit"), unit, writeOptions);
   }
 
   return (
     <FormOptionPicker
       control={control}
-      name="variantId"
+      name={rowField(rowId, "variantId")}
       label="Вариант"
       options={options}
       onSelect={onSelect}

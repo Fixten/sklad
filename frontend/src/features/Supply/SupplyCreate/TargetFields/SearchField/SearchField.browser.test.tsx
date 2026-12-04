@@ -5,7 +5,7 @@ import { renderSupply, selectDoska } from "../../testHarness";
 import SearchField from ".";
 
 test("searches variants inline and selects one", async () => {
-  const screen = await renderSupply(<SearchField />);
+  const screen = await renderSupply(<SearchField rowId={0} />);
 
   await screen.getByLabelText("Поиск").fill("Дуб");
 
@@ -31,7 +31,7 @@ test("searches variants inline and selects one", async () => {
 });
 
 test("starts a new search when the selected field is edited", async () => {
-  const screen = await renderSupply(<SearchField />);
+  const screen = await renderSupply(<SearchField rowId={0} />);
 
   await selectDoska(screen);
   await screen.getByLabelText("Поиск").fill("Брусок");

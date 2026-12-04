@@ -4,14 +4,19 @@ import useMaterialType from "@/features/MaterialType/useMaterialType";
 import { FormOptionPicker } from "@ui/OptionPicker";
 import type { OptionPickerOption } from "@ui/OptionPicker/OptionPicker";
 
-import type { SupplyFormValues } from "../../supplyForm";
+import { rowField } from "../../supplyForm";
+import type { SupplyBatchFormValues } from "../../supplyForm";
 
 import { writeOptions } from "./writeOptions";
 
-export default function TypePicker() {
+interface Props {
+  rowId: number;
+}
+
+export default function TypePicker({ rowId }: Props) {
   const { getAllData } = useMaterialType();
-  const { control, setValue } = useFormContext<SupplyFormValues>();
-  const typeString = useWatch({ control, name: "typeId" });
+  const { control, setValue } = useFormContext<SupplyBatchFormValues>();
+  const typeString = useWatch({ control, name: rowField(rowId, "typeId") });
   const type = Number(typeString);
   const types = getAllData();
 
@@ -23,16 +28,16 @@ export default function TypePicker() {
   function onSelect(id: string) {
     const numberId = Number(id);
     if (numberId !== type) {
-      setValue("materialId", "", writeOptions);
-      setValue("variantId", "", writeOptions);
-      setValue("unit", "", writeOptions);
+      setValue(rowField(rowId, "materialId"), "", writeOptions);
+      setValue(rowField(rowId, "variantId"), "", writeOptions);
+      setValue(rowField(rowId, "unit"), "", writeOptions);
     }
   }
 
   return (
     <FormOptionPicker
       control={control}
-      name="typeId"
+      name={rowField(rowId, "typeId")}
       label="Тип"
       options={options}
       onSelect={onSelect}

@@ -8,21 +8,37 @@ import type { RecordedRequest, Routes as StubRoutes } from "@/test/apiStub";
 import { stubRoutes } from "@/test/apiStub.vitest";
 import { Form, useZodForm } from "@ui/Form";
 
-import { createSupplyFormSchema, supplyFormDefaults } from "./supplyForm";
-import type { SupplyFormValues } from "./supplyForm";
+import {
+  createSupplyBatchFormSchema,
+  supplyBatchFormDefaults,
+  supplyRowDefaults,
+} from "./supplyForm";
+import type { SupplyBatchFormValues, SupplyBatchRowValues } from "./supplyForm";
 
-const supplyFormSchema = createSupplyFormSchema();
+const supplyFormSchema = createSupplyBatchFormSchema();
 
 interface HarnessProps {
   children: ReactNode;
-  defaults?: Partial<SupplyFormValues>;
+  defaults?: Partial<SupplyBatchFormValues>;
+  rowDefaults?: Partial<SupplyBatchRowValues>;
   submit: boolean;
 }
 
 function Harness(props: HarnessProps) {
   const form = useZodForm({
     schema: supplyFormSchema,
-    defaultValues: { ...supplyFormDefaults, ...props.defaults },
+    defaultValues: {
+      ...supplyBatchFormDefaults,
+      ...props.defaults,
+      rows: [
+        {
+          ...supplyRowDefaults,
+          ...(props.rowDefaults ?? {}),
+          ...(props.defaults?.rows?.[0] ?? {}),
+        },
+        ...(props.defaults?.rows?.slice(1) ?? []),
+      ],
+    },
   });
 
   return (
@@ -38,7 +54,8 @@ function Harness(props: HarnessProps) {
 }
 
 interface RenderOptions {
-  defaults?: Partial<SupplyFormValues>;
+  defaults?: Partial<SupplyBatchFormValues>;
+  rowDefaults?: Partial<SupplyBatchRowValues>;
   form?: boolean;
   submit?: boolean;
   routes?: StubRoutes;
@@ -61,7 +78,11 @@ export async function renderSupply(
     options.form === false ? (
       children
     ) : (
-      <Harness defaults={options.defaults} submit={options.submit ?? true}>
+      <Harness
+        defaults={options.defaults}
+        rowDefaults={options.rowDefaults}
+        submit={options.submit ?? true}
+      >
         {children}
       </Harness>
     );

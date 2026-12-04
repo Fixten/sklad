@@ -49,7 +49,7 @@ supplyRouter.post(
   "/",
   validateBody(supplyCreateZ),
   (req: Request<Record<string, string>, unknown, SupplyCreateInput>, res) => {
-    sendRow(res, service.create(req.body));
+    sendList(res, service.createBatch(req.body));
   },
 );
 

@@ -33,9 +33,15 @@ const stock: SupplyStock = {
 };
 
 const supplyBody: SupplyDTO = {
-  material_variant_id: 100,
-  quantity: 8,
-  purchase_price: 24000,
+  supplier_id: 5,
+  description: "Партия",
+  items: [
+    {
+      material_variant_id: 100,
+      quantity: 8,
+      purchase_price: 24000,
+    },
+  ],
 };
 
 const patchBody: SupplyPatchDTO = { description: "Новая партия" };
@@ -44,7 +50,7 @@ const stubApi = () =>
   stubRoutes({
     "/api/supply": {
       get: () => [supply],
-      post: () => supply,
+      post: () => [supply],
     },
     "/api/supply/{id}": {
       get: () => supply,
@@ -103,7 +109,7 @@ describe("SupplyApi", () => {
   it("create() posts the supply body", async () => {
     const requests = stubApi();
 
-    await expect(api.create(supplyBody)).resolves.toEqual(supply);
+    await expect(api.create(supplyBody)).resolves.toEqual([supply]);
 
     expect(requests.at(-1)).toMatchObject({
       path: "/api/supply",

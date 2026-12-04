@@ -21,20 +21,27 @@ import { SupplyModel } from "./supply.schema.js";
 
 import type { MaterialUnit } from "@/features/materialVariant/utils/quantity.js";
 
-export interface SupplyCreateInput {
-  description?: string;
-  purchase_price: DecimalInput;
-  quantity: DecimalInput;
-  url?: string;
+export interface SupplyCreateItemInput {
   material_variant_id: number;
-  supplier_id?: number;
+  quantity: DecimalInput;
+  purchase_price: DecimalInput;
+  url?: string;
 }
 
-export type SupplyUpdateInput = Partial<
-  Omit<SupplyCreateInput, "supplier_id">
-> & {
-  supplier_id?: number | null;
-};
+export interface SupplyCreateInput {
+  supplier_id?: number;
+  description?: string;
+  items: SupplyCreateItemInput[];
+}
+
+export type SupplyUpdateInput = Partial<{
+  description: string;
+  purchase_price: DecimalInput;
+  quantity: DecimalInput;
+  url: string;
+  material_variant_id: number;
+  supplier_id: number | null;
+}>;
 
 export interface SupplyRow {
   id: number;
@@ -128,21 +135,40 @@ export default class SupplyService {
     };
   }
 
-  create(input: SupplyCreateInput): SupplyRow {
-    const variant = this.getVariant(input.material_variant_id);
+  createBatch(input: SupplyCreateInput): SupplyRow[] {
     const supplierId = this.resolveSupplierId(input.supplier_id);
-    const quantity = toScaledQuantity(input.quantity, variant.unit);
-    assertPositiveQuantity(quantity);
-    const purchasePrice = rubToKopecks(input.purchase_price);
-    const created = this.repository.create({
-      description: input.description ?? null,
-      purchase_price: purchasePrice,
-      quantity,
-      url: input.url ?? null,
-      material_variant_id: variant.id,
-      supplier_id: supplierId,
+    const description = input.description ?? null;
+    const prepared = input.items.map((item) => {
+      const variant = this.getVariant(item.material_variant_id);
+      const quantity = toScaledQuantity(item.quantity, variant.unit);
+      assertPositiveQuantity(quantity);
+      const purchasePrice = rubToKopecks(item.purchase_price);
+      return {
+        model: {
+          description,
+          purchase_price: purchasePrice,
+          quantity,
+          url: item.url ?? null,
+          material_variant_id: variant.id,
+          supplier_id: supplierId,
+        } satisfies SupplyModel,
+        unit: variant.unit,
+      };
     });
-    return toRow({ ...created, unit: variant.unit, consumed_quantity: 0 });
+
+    const created = this.repository.createManyAtomically(
+      prepared.map((row) => row.model),
+    );
+
+    return created.map((row, index) => {
+      const preparedRow = prepared[index];
+      if (!preparedRow) throw new Error(ErrorMessages.ITEM_NOT_FOUND);
+      return toRow({
+        ...row,
+        unit: preparedRow.unit,
+        consumed_quantity: 0,
+      });
+    });
   }
 
   private assertVariantMoveAllowed(

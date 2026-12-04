@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
 import zod from "zod";
 
-import { createSupplyFormSchema, supplyFormDefaults } from "./supplyForm";
-import type { SupplyFormValues } from "./supplyForm";
+import {
+  createSupplyBatchFormSchema,
+  createSupplyFormSchema,
+  supplyBatchFormDefaults,
+  supplyFormDefaults,
+  supplyRowDefaults,
+} from "./supplyForm";
+import type { SupplyBatchFormValues, SupplyFormValues } from "./supplyForm";
 
 const base: SupplyFormValues = {
   ...supplyFormDefaults,
@@ -107,5 +113,128 @@ describe("createSupplyFormSchema", () => {
     expect(errorsOf(parse({ price: "-1" })).price).toEqual([
       "Укажите цену закупки",
     ]);
+  });
+});
+
+const batchBase: SupplyBatchFormValues = {
+  ...supplyBatchFormDefaults,
+  supplierId: "5",
+  description: "  Партия  ",
+  rows: [
+    {
+      ...supplyRowDefaults,
+      typeId: "1",
+      materialId: "10",
+      variantId: "100",
+      unit: "meters",
+      quantity: "8",
+      price: "24000",
+      url: "  https://example.com  ",
+    },
+  ],
+};
+
+const parseBatch = (patch: Partial<SupplyBatchFormValues> = {}) =>
+  createSupplyBatchFormSchema().safeParse({
+    ...batchBase,
+    ...patch,
+  });
+
+describe("createSupplyBatchFormSchema", () => {
+  it("maps a valid batch into a draft", () => {
+    const result = parseBatch();
+
+    expect(result.success).toBe(true);
+    expect(result.data?.supplierId).toBe(5);
+    expect(result.data?.description).toBe("Партия");
+    expect(result.data?.rows).toEqual([
+      {
+        variantId: 100,
+        quantity: 8,
+        purchasePrice: 24000,
+        url: "https://example.com",
+      },
+    ]);
+  });
+
+  const messagesAt = (
+    result: ReturnType<typeof parseBatch>,
+    path: (string | number)[],
+  ) =>
+    result.success
+      ? []
+      : result.error.issues
+          .filter((issue) => issue.path.join(".") === path.join("."))
+          .map((issue) => issue.message);
+
+  it("reports missing values per row", () => {
+    const result = parseBatch({
+      rows: [
+        {
+          ...supplyRowDefaults,
+          typeId: "1",
+          materialId: "10",
+          variantId: "",
+          unit: "",
+          quantity: "",
+          price: "",
+          url: "",
+        },
+      ],
+    });
+
+    expect(result.success).toBe(false);
+    expect(messagesAt(result, ["rows", 0, "variantId"])).toEqual(["Выберите"]);
+    expect(messagesAt(result, ["rows", 0, "quantity"])).toEqual([
+      "Укажите количество",
+    ]);
+    expect(messagesAt(result, ["rows", 0, "price"])).toEqual([
+      "Укажите цену закупки",
+    ]);
+  });
+
+  it("validates row-level unit rules", () => {
+    const pieces = parseBatch({
+      rows: [
+        {
+          ...(batchBase.rows[0] ?? supplyRowDefaults),
+          unit: "pieces",
+          quantity: "2.5",
+        },
+      ],
+    });
+    expect(messagesAt(pieces, ["rows", 0, "quantity"])).toEqual([
+      "Количество в штуках должно быть целым",
+    ]);
+
+    const meters = parseBatch({
+      rows: [
+        {
+          ...(batchBase.rows[0] ?? supplyRowDefaults),
+          unit: "meters",
+          quantity: "2.1234",
+        },
+      ],
+    });
+    expect(messagesAt(meters, ["rows", 0, "quantity"])).toEqual([
+      "Не больше трёх знаков после запятой",
+    ]);
+  });
+
+  it("trims shared description and accepts empty optional link", () => {
+    const result = parseBatch({
+      description: "  примечание  ",
+      rows: [{ ...(batchBase.rows[0] ?? supplyRowDefaults), url: "   " }],
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.data?.description).toBe("примечание");
+    expect(result.data?.rows[0]?.url).toBeUndefined();
+  });
+
+  it("requires at least one row", () => {
+    const result = parseBatch({ rows: [] });
+
+    expect(result.success).toBe(false);
   });
 });

@@ -70,10 +70,15 @@ export function registerSupplyOpenApi(registry: OpenAPIRegistry) {
     method: "post",
     path: base,
     tags: ["Supply"],
-    summary: "Create a supply",
+    summary: "Create supplies in one batch",
+    description:
+      "Creates multiple independent supplies atomically. Shared supplier and description are applied to every created row.",
     request: bodyOf(supplyCreateZ),
     responses: {
-      200: { description: "The created supply", content: jsonContent(supply) },
+      200: {
+        description: "The created supplies",
+        content: jsonContent(z.array(supply)),
+      },
       ...errors,
     },
   });

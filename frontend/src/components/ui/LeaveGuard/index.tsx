@@ -11,10 +11,29 @@ import {
 
 interface Props {
   shouldBlock: boolean;
+  title?: string;
+  description?: string;
+  stayLabel?: string;
+  leaveLabel?: string;
+  saveAndLeaveLabel?: string;
+  discardAndLeaveLabel?: string;
+  onSaveAndLeave?: () => void;
+  onDiscardAndLeave?: () => void;
 }
 
-function LeaveGuard({ shouldBlock: shouldBlock }: Props) {
+function LeaveGuard({
+  shouldBlock,
+  title = "Уйти?",
+  description = "Данные не сохранены",
+  stayLabel = "Остаться",
+  leaveLabel = "Уйти",
+  saveAndLeaveLabel,
+  discardAndLeaveLabel,
+  onSaveAndLeave,
+  onDiscardAndLeave,
+}: Props) {
   const blocker = useBlocker(shouldBlock);
+  const hasDraftActions = Boolean(onSaveAndLeave && onDiscardAndLeave);
 
   return blocker.state === "blocked" ? (
     <Dialog
@@ -23,16 +42,40 @@ function LeaveGuard({ shouldBlock: shouldBlock }: Props) {
         if (!open) blocker.reset();
       }}
     >
-      <DialogContent className="sm:max-w-sm">
+      <DialogContent
+        className={hasDraftActions ? "sm:max-w-fit" : "sm:max-w-sm"}
+      >
         <DialogHeader>
-          <DialogTitle>Уйти?</DialogTitle>
-          <DialogDescription>Данные не сохранены</DialogDescription>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="ghost" onClick={blocker.reset}>
-            Остаться
+            {stayLabel}
           </Button>
-          <Button onClick={blocker.proceed}>Уйти</Button>
+          {hasDraftActions ? (
+            <>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  onDiscardAndLeave?.();
+                  blocker.proceed();
+                }}
+              >
+                {discardAndLeaveLabel ?? leaveLabel}
+              </Button>
+              <Button
+                onClick={() => {
+                  onSaveAndLeave?.();
+                  blocker.proceed();
+                }}
+              >
+                {saveAndLeaveLabel ?? leaveLabel}
+              </Button>
+            </>
+          ) : (
+            <Button onClick={blocker.proceed}>{leaveLabel}</Button>
+          )}
         </div>
       </DialogContent>
     </Dialog>

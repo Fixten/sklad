@@ -3,15 +3,19 @@ import { useFormContext } from "react-hook-form";
 import { UnitOptions } from "@/features/units";
 import { FormSelectField } from "@ui/SelectField";
 
-import type { SupplyFormValues } from "../../supplyForm";
+import { rowField } from "../../supplyForm";
 
-export default function UnitPicker() {
-  const { control } = useFormContext<SupplyFormValues>();
+interface Props {
+  rowId?: number;
+}
+
+export default function UnitPicker({ rowId }: Props) {
+  const { control } = useFormContext();
 
   return (
     <FormSelectField
       control={control}
-      name="unit"
+      name={rowId === undefined ? "unit" : rowField(rowId, "unit")}
       label="Единица"
       options={UnitOptions}
       disabled

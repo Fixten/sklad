@@ -24,7 +24,7 @@ const hiddenTypeRoutes = {
 } satisfies Routes;
 
 test("fills the target pickers from the search selection", async () => {
-  const screen = await renderSupply(<TargetFields />);
+  const screen = await renderSupply(<TargetFields rowId={0} />);
 
   await selectDoska(screen);
 
@@ -39,7 +39,7 @@ test("fills the target pickers from the search selection", async () => {
 });
 
 test("shows the linked material in the manual picker after a selection", async () => {
-  const screen = await renderSupply(<TargetFields />);
+  const screen = await renderSupply(<TargetFields rowId={0} />);
 
   await selectDoska(screen);
 
@@ -47,7 +47,7 @@ test("shows the linked material in the manual picker after a selection", async (
 });
 
 test("keeps a chain built through the pickers when the search is typed", async () => {
-  const screen = await renderSupply(<TargetFields />);
+  const screen = await renderSupply(<TargetFields rowId={0} />);
 
   await screen.getByLabelText("Тип").click();
   await screen.getByRole("option", { name: "Пиломатериал" }).click();
@@ -73,7 +73,7 @@ test("keeps a chain built through the pickers when the search is typed", async (
 });
 
 test("fills the type with a hidden type name from the search selection", async () => {
-  const screen = await renderSupply(<TargetFields />, {
+  const screen = await renderSupply(<TargetFields rowId={0} />, {
     routes: hiddenTypeRoutes,
   });
 

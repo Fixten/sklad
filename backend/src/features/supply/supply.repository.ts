@@ -148,6 +148,12 @@ export class SupplyRepository {
     return this.baseRepository.addNew(supply);
   }
 
+  createManyAtomically(supplies: SupplyModel[]) {
+    return this.baseRepository.transaction(() =>
+      supplies.map((supply) => this.baseRepository.addNew(supply)),
+    );
+  }
+
   private update(id: number, newValue: Partial<SupplyModel>) {
     return this.baseRepository.updateById(id, newValue);
   }

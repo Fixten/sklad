@@ -5,13 +5,17 @@ import TypePicker from "./TypePicker";
 import UnitPicker from "./UnitPicker";
 import VariantPicker from "./VariantPicker";
 
-export default function TargetPickers() {
+interface Props {
+  rowId: number;
+}
+
+export default function TargetPickers({ rowId }: Props) {
   return (
     <FieldGroup className="grid gap-5 sm:grid-cols-2">
-      <TypePicker />
-      <MaterialPicker />
-      <VariantPicker />
-      <UnitPicker />
+      <TypePicker rowId={rowId} />
+      <MaterialPicker rowId={rowId} />
+      <VariantPicker rowId={rowId} />
+      <UnitPicker rowId={rowId} />
     </FieldGroup>
   );
 }

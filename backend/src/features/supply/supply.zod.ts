@@ -28,7 +28,24 @@ export const supplyRowZ = z
   })
   .strict();
 
+const supplyCreateItemZ = z
+  .object({
+    material_variant_id: z.int(),
+    quantity: decimalZ,
+    purchase_price: decimalZ,
+    url: z.string().optional(),
+  })
+  .strict();
+
 export const supplyCreateZ = z
+  .object({
+    supplier_id: z.int().optional(),
+    description: z.string().optional(),
+    items: z.array(supplyCreateItemZ).min(1),
+  })
+  .strict();
+
+const supplySingleCreateZ = z
   .object({
     description: z.string().optional(),
     purchase_price: decimalZ,
@@ -39,7 +56,7 @@ export const supplyCreateZ = z
   })
   .strict();
 
-export const supplyPatchZ = supplyCreateZ
+export const supplyPatchZ = supplySingleCreateZ
   .partial()
   .extend({ supplier_id: z.int().nullable().optional() });
 

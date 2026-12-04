@@ -207,6 +207,59 @@ describe("SupplyRepository", () => {
     );
   });
 
+  describe("createManyAtomically", () => {
+    test("creates all rows in one transaction", () => {
+      const rows = repository.createManyAtomically([
+        {
+          purchase_price: 100,
+          quantity: 1000,
+          material_variant_id: variantId,
+          supplier_id: null,
+          description: "a",
+          url: null,
+        },
+        {
+          purchase_price: 200,
+          quantity: 2000,
+          material_variant_id: variantId,
+          supplier_id: null,
+          description: "a",
+          url: "https://x.test",
+        },
+      ]);
+
+      expect(rows).toHaveLength(2);
+      expect(repository.getFilteredViews()).toHaveLength(2);
+      expect(rows[0]!.description).toBe("a");
+      expect(rows[1]!.url).toBe("https://x.test");
+    });
+
+    test("rolls back all rows when insert fails", () => {
+      expect(() =>
+        repository.createManyAtomically([
+          {
+            purchase_price: 100,
+            quantity: 1000,
+            material_variant_id: variantId,
+            supplier_id: null,
+            description: null,
+            url: null,
+          },
+          {
+            purchase_price: 100,
+            quantity: 1000,
+            material_variant_id: 999999,
+            supplier_id: null,
+            description: null,
+            url: null,
+          },
+        ]),
+      ).toThrow();
+
+      expect(repository.getFilteredViews()).toEqual([]);
+    });
+  });
+
   describe("updateAtomically", () => {
     test("writes what decide returns and re-reads the row", () => {
       const id = addSupply(1250);

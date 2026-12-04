@@ -3570,7 +3570,8 @@
         "tags": [
           "Supply"
         ],
-        "summary": "Create a supply",
+        "summary": "Create supplies in one batch",
+        "description": "Creates multiple independent supplies atomically. Shared supplier and description are applied to every created row.",
         "requestBody": {
           "required": true,
           "content": {
@@ -3578,43 +3579,56 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "supplier_id": {
+                    "type": "integer"
+                  },
                   "description": {
                     "type": "string"
                   },
-                  "purchase_price": {
-                    "anyOf": [
-                      {
-                        "type": "number"
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "material_variant_id": {
+                          "type": "integer"
+                        },
+                        "quantity": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "string"
+                            }
+                          ]
+                        },
+                        "purchase_price": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "string"
+                            }
+                          ]
+                        },
+                        "url": {
+                          "type": "string"
+                        }
                       },
-                      {
-                        "type": "string"
-                      }
-                    ]
-                  },
-                  "quantity": {
-                    "anyOf": [
-                      {
-                        "type": "number"
-                      },
-                      {
-                        "type": "string"
-                      }
-                    ]
-                  },
-                  "url": {
-                    "type": "string"
-                  },
-                  "material_variant_id": {
-                    "type": "integer"
-                  },
-                  "supplier_id": {
-                    "type": "integer"
+                      "required": [
+                        "material_variant_id",
+                        "quantity",
+                        "purchase_price"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1
                   }
                 },
                 "required": [
-                  "purchase_price",
-                  "quantity",
-                  "material_variant_id"
+                  "items"
                 ],
                 "additionalProperties": false
               }
@@ -3623,11 +3637,14 @@
         },
         "responses": {
           "200": {
-            "description": "The created supply",
+            "description": "The created supplies",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Supply"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Supply"
+                  }
                 }
               }
             }

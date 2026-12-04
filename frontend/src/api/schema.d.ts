@@ -1937,7 +1937,10 @@ export interface paths {
             };
         };
         put?: never;
-        /** Create a supply */
+        /**
+         * Create supplies in one batch
+         * @description Creates multiple independent supplies atomically. Shared supplier and description are applied to every created row.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -1948,23 +1951,25 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
-                        description?: string;
-                        purchase_price: number | string;
-                        quantity: number | string;
-                        url?: string;
-                        material_variant_id: number;
                         supplier_id?: number;
+                        description?: string;
+                        items: {
+                            material_variant_id: number;
+                            quantity: number | string;
+                            purchase_price: number | string;
+                            url?: string;
+                        }[];
                     };
                 };
             };
             responses: {
-                /** @description The created supply */
+                /** @description The created supplies */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["Supply"];
+                        "application/json": components["schemas"]["Supply"][];
                     };
                 };
                 /** @description Invalid request */

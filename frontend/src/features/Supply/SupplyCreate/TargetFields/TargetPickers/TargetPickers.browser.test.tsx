@@ -8,12 +8,20 @@ import type { Routes } from "@/test/apiStub";
 import { stubRoutes } from "@/test/apiStub.vitest";
 import { Form, useZodForm } from "@ui/Form";
 
-import { createSupplyFormSchema, supplyFormDefaults } from "../../supplyForm";
-import type { SupplyDraft, SupplyFormValues } from "../../supplyForm";
+import {
+  createSupplyBatchFormSchema,
+  supplyBatchFormDefaults,
+  supplyRowDefaults,
+} from "../../supplyForm";
+import type {
+  SupplyBatchDraft,
+  SupplyBatchFormValues,
+  SupplyBatchRowValues,
+} from "../../supplyForm";
 
 import TargetPickers from ".";
 
-const supplyFormSchema = createSupplyFormSchema();
+const supplyFormSchema = createSupplyBatchFormSchema();
 const createdAt = "2026-01-01T00:00:00Z";
 
 const types = [
@@ -72,26 +80,44 @@ interface Rows {
 }
 
 interface ProbeProps {
-  control: Control<SupplyFormValues, unknown, SupplyDraft>;
-  name: FieldPath<SupplyFormValues>;
+  control: Control<SupplyBatchFormValues, unknown, SupplyBatchDraft>;
+  name: FieldPath<SupplyBatchFormValues>;
   testId: string;
 }
 
 const Probe = ({ control, name, testId }: ProbeProps) => {
   const value = useWatch({ control, name });
 
-  return <input data-testid={testId} value={value} readOnly />;
+  return (
+    <input
+      data-testid={testId}
+      value={typeof value === "string" ? value : ""}
+      readOnly
+    />
+  );
 };
 
 interface HarnessProps {
-  defaults?: Partial<SupplyFormValues>;
+  defaults?: Partial<SupplyBatchFormValues>;
+  rowDefaults?: Partial<SupplyBatchRowValues>;
   rows?: Rows;
 }
 
-const Harness = ({ defaults }: HarnessProps) => {
+const Harness = ({ defaults, rowDefaults }: HarnessProps) => {
   const form = useZodForm({
     schema: supplyFormSchema,
-    defaultValues: { ...supplyFormDefaults, ...defaults },
+    defaultValues: {
+      ...supplyBatchFormDefaults,
+      ...defaults,
+      rows: [
+        {
+          ...supplyRowDefaults,
+          ...(rowDefaults ?? {}),
+          ...(defaults?.rows?.[0] ?? {}),
+        },
+        ...(defaults?.rows?.slice(1) ?? []),
+      ],
+    },
   });
   const { control } = form;
 
@@ -101,11 +127,11 @@ const Harness = ({ defaults }: HarnessProps) => {
       onSubmit={() => undefined}
       className="flex flex-col gap-8"
     >
-      <TargetPickers />
-      <Probe control={control} name="typeId" testId="typeId" />
-      <Probe control={control} name="materialId" testId="materialId" />
-      <Probe control={control} name="variantId" testId="variantId" />
-      <Probe control={control} name="unit" testId="unit" />
+      <TargetPickers rowId={0} />
+      <Probe control={control} name="rows.0.typeId" testId="typeId" />
+      <Probe control={control} name="rows.0.materialId" testId="materialId" />
+      <Probe control={control} name="rows.0.variantId" testId="variantId" />
+      <Probe control={control} name="rows.0.unit" testId="unit" />
       <button type="submit">Сохранить</button>
     </Form>
   );

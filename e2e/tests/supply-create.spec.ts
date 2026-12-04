@@ -5,13 +5,12 @@ import {
   type Page,
 } from "@playwright/test";
 
-// The in-memory DB resets only when the e2e backend boots, and servers are reused
-// between runs — each run seeds its own uniquely named catalog rows instead of cleaning up.
 const api = `http://127.0.0.1:${process.env.BACKEND_PORT ?? "1200"}/api`;
 const suffix = Date.now().toString(36);
 const typeName = `Wood ${suffix}`;
 const materialName = `Oak ${suffix}`;
 const variantName = `Oak plank ${suffix}`;
+const secondVariantName = `Oak beam ${suffix}`;
 const unitPicker = /Единица/;
 
 interface CatalogVariant {
@@ -20,9 +19,9 @@ interface CatalogVariant {
   unit: string;
 }
 
-async function seedVariant(
+async function seedVariants(
   request: APIRequestContext,
-): Promise<CatalogVariant> {
+): Promise<CatalogVariant[]> {
   const type = await request.post(`${api}/material-type`, {
     data: { name: typeName },
   });
@@ -40,19 +39,30 @@ async function seedVariant(
   });
   expect(variant.ok()).toBeTruthy();
 
-  return variant.json() as Promise<CatalogVariant>;
+  const secondVariant = await request.post(`${api}/material-variant`, {
+    data: { name: secondVariantName, unit: "pieces", material_id: materialId },
+  });
+  expect(secondVariant.ok()).toBeTruthy();
+
+  return [
+    (await variant.json()) as CatalogVariant,
+    (await secondVariant.json()) as CatalogVariant,
+  ];
 }
 
-async function commit(page: Page, label: string, name: string) {
-  await page.getByLabel(label).click();
+async function commit(page: Page, label: string, name: string, index = 0) {
+  const row = page.locator("section").nth(index);
+  await row.getByLabel(label).click();
   await page.getByRole("option", { name }).click();
 }
 
-test("creates a supply through the UI and the stock reflects it", async ({
+test("creates supplies in one batch through the UI and stocks reflect them", async ({
   page,
   request,
 }) => {
-  const variant = await seedVariant(request);
+  const [variant, secondVariant] = await seedVariants(request);
+  if (!variant || !secondVariant)
+    throw new Error("Expected two seeded variants");
 
   await page.goto("/materials");
   await page.getByPlaceholder("Начать работу").click();
@@ -63,21 +73,40 @@ test("creates a supply through the UI and the stock reflects it", async ({
     page.getByRole("heading", { name: "Добавить поставку" }),
   ).toBeVisible();
 
-  await commit(page, "Тип", typeName);
-  await commit(page, "Материал", materialName);
-  await commit(page, "Вариант", variantName);
-  await expect(page.getByRole("combobox", { name: unitPicker })).toBeDisabled();
+  await commit(page, "Тип", typeName, 0);
+  await commit(page, "Материал", materialName, 0);
+  await commit(page, "Вариант", variantName, 0);
+  await expect(
+    page.getByRole("combobox", { name: unitPicker }).nth(0),
+  ).toBeDisabled();
 
-  await page.getByLabel("Количество").fill("2");
-  await page.getByLabel("Цена закупки, всего").fill("500");
+  await page.getByLabel("Количество").nth(0).fill("2");
+  await page.getByLabel("Цена закупки, всего").nth(0).fill("500");
+
+  await page.getByRole("button", { name: "Добавить строку" }).click();
+  await commit(page, "Тип", typeName, 1);
+  await commit(page, "Материал", materialName, 1);
+  await commit(page, "Вариант", secondVariantName, 1);
+  await page.getByLabel("Количество").nth(1).fill("3");
+  await page.getByLabel("Цена закупки, всего").nth(1).fill("700");
+
   await page.getByRole("button", { name: "Сохранить" }).click();
 
   await expect(page).toHaveURL("/materials");
-  await expect(page.getByText("Поставка создана")).toBeVisible();
+  await expect(page.getByText("Поставки созданы")).toBeVisible();
 
   const stock = await request.get(`${api}/supply/stock/${String(variant.id)}`);
   expect(stock.ok()).toBeTruthy();
   expect(await stock.json()).toMatchObject({ quantity: 2, unit: "pieces" });
+
+  const secondStock = await request.get(
+    `${api}/supply/stock/${String(secondVariant.id)}`,
+  );
+  expect(secondStock.ok()).toBeTruthy();
+  expect(await secondStock.json()).toMatchObject({
+    quantity: 3,
+    unit: "pieces",
+  });
 });
 
 test("blocks saving when required fields are missing", async ({

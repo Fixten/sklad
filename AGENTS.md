@@ -24,7 +24,7 @@ docs and dictate changes.
 - Make issue explanations short and simple. Provide high level description which is easy to understand, if detailed technical explanation seems important - suggest to user further explanation.
 - Chages to the docs should always be motivated by desision\design\new task implementation.
 - Use command from package.json files for tsc\linting\test, never emit tsc results into project's source files.
-- Run browser and e2e tests in sync not in parallel.
+- Run heavy test commands one at a time, standalone: no other commands in parallel. Heavy = frontend browser tests, frontend VRT, Playwright e2e, e2e backend tests. Unit/lint/typecheck may batch together, but never during a heavy run.
 
 # Skills
 

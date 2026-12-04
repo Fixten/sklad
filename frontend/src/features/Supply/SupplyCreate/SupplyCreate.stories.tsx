@@ -3,6 +3,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { screen, userEvent } from "storybook/test";
 
+import SupplyCreate from "@/features/Supply/SupplyCreate";
+import useSupplyCreateForm from "@/features/Supply/SupplyCreate/useSupplyCreateForm";
 import {
   stubEmptySupplyPageApi,
   stubPendingSupplyPageApi,
@@ -10,11 +12,21 @@ import {
 } from "@/features/Supply/testFixtures";
 import pathsRouter from "@/router/paths.router";
 
-import SupplyCreate from ".";
-
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false, gcTime: 0 } },
 });
+
+function SupplyCreateStory() {
+  const { form, onSubmit, saveDraft, discardDraft } = useSupplyCreateForm();
+  return (
+    <SupplyCreate
+      form={form}
+      onSubmit={onSubmit}
+      saveDraft={saveDraft}
+      discardDraft={discardDraft}
+    />
+  );
+}
 
 const selectDoska = async () => {
   await userEvent.type(await screen.findByLabelText("Поиск"), "Дуб");
@@ -24,7 +36,7 @@ const selectDoska = async () => {
 };
 
 const meta = {
-  component: SupplyCreate,
+  component: SupplyCreateStory,
   decorators: [
     (Story) => {
       const router = createMemoryRouter(
@@ -56,7 +68,7 @@ const meta = {
   parameters: {
     layout: "fullscreen",
   },
-} satisfies Meta<typeof SupplyCreate>;
+} satisfies Meta<typeof SupplyCreateStory>;
 
 export default meta;
 

@@ -5,20 +5,28 @@ import useMaterialType from "@/features/MaterialType/useMaterialType";
 import { FormOptionPicker } from "@ui/OptionPicker";
 import type { OptionPickerOption } from "@ui/OptionPicker/OptionPicker";
 
-import type { SupplyFormValues } from "../../supplyForm";
+import { rowField } from "../../supplyForm";
+import type { SupplyBatchFormValues } from "../../supplyForm";
 
 import { writeOptions } from "./writeOptions";
 
-export default function MaterialPicker() {
+interface Props {
+  rowId: number;
+}
+
+export default function MaterialPicker({ rowId }: Props) {
   const { getAllData } = useMaterial();
   const { getMap: typesMap } = useMaterialType();
-  const { control, setValue } = useFormContext<SupplyFormValues>();
+  const { control, setValue } = useFormContext<SupplyBatchFormValues>();
   const materials = getAllData();
   const types = typesMap();
 
-  const typeString = useWatch({ control, name: "typeId" });
+  const typeString = useWatch({ control, name: rowField(rowId, "typeId") });
   const type = Number(typeString);
-  const materialString = useWatch({ control, name: "materialId" });
+  const materialString = useWatch({
+    control,
+    name: rowField(rowId, "materialId"),
+  });
   const material = Number(materialString);
 
   const chosenTypeId = type && types.get(type)?.id;
@@ -39,15 +47,15 @@ export default function MaterialPicker() {
 
   function onSelect(value: string) {
     if (Number(value) !== material) {
-      setValue("variantId", "", writeOptions);
-      setValue("unit", "", writeOptions);
+      setValue(rowField(rowId, "variantId"), "", writeOptions);
+      setValue(rowField(rowId, "unit"), "", writeOptions);
     }
   }
 
   return (
     <FormOptionPicker
       control={control}
-      name="materialId"
+      name={rowField(rowId, "materialId")}
       label="Материал"
       options={options}
       onSelect={onSelect}

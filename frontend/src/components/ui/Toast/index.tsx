@@ -15,3 +15,7 @@ export function toastSuccess(title: ReactNode, description?: ReactNode) {
 export function toastError(title: ReactNode, description?: ReactNode) {
   return toast.add({ title, description, type: "error" });
 }
+
+export function toastInfo(title: ReactNode, description?: ReactNode) {
+  return toast.add({ title, description, type: "info" });
+}

@@ -59,19 +59,19 @@ export const supplyPageRoutes = {
   "/api/supply": {
     get: () => [],
     post: ({ body }) =>
-      ({
-        id: 1,
-        quantity: Number(body.quantity),
-        purchase_price: Number(body.purchase_price),
+      body.items.map((item, index) => ({
+        id: index + 1,
+        quantity: Number(item.quantity),
+        purchase_price: Number(item.purchase_price),
         unit: "meters",
-        remaining_quantity: Number(body.quantity),
+        remaining_quantity: Number(item.quantity),
         unit_purchase_cost: 0,
-        material_variant_id: body.material_variant_id,
+        material_variant_id: item.material_variant_id,
         supplier_id: body.supplier_id,
         description: body.description,
-        url: body.url,
+        url: item.url,
         created_at: createdAt,
-      }) satisfies Schemas["Supply"],
+      })) satisfies Schemas["Supply"][],
   },
 } satisfies Routes;
 

@@ -159,39 +159,97 @@ describe("SupplyService", () => {
     });
   });
 
-  describe("create", () => {
-    test("converts decimals to kopecks and scaled quantities", () => {
-      repo.getVariantReference.mockReturnValue({
-        id: 1,
-        unit: "meters",
+  describe("createBatch", () => {
+    test("creates multiple rows with shared supplier and description", () => {
+      repo.getSupplierReference.mockReturnValue({ id: 7, deleted_at: null });
+      repo.getVariantReference.mockImplementation((id: number) => ({
+        id,
+        unit: id === 1 ? "meters" : "pieces",
         deleted_at: null,
-      });
-      repo.create.mockImplementation((value) => view({ ...value }));
-
-      const row = service.create({
-        material_variant_id: 1,
-        purchase_price: "120.129",
-        quantity: "1.250",
-      });
-
-      expect(repo.create).toHaveBeenCalledWith(
-        expect.objectContaining({ purchase_price: 12012, quantity: 1250 }),
+      }));
+      repo.createManyAtomically.mockImplementation((values) =>
+        values.map((value, index) =>
+          view({
+            id: index + 1,
+            ...value,
+          }),
+        ),
       );
-      expect(row.quantity).toBe(1.25);
-      expect(row.unit).toBe("meters");
+
+      const rows = service.createBatch({
+        supplier_id: 7,
+        description: "  batch note  ",
+        items: [
+          {
+            material_variant_id: 1,
+            quantity: "1.250",
+            purchase_price: "120.129",
+            url: "https://a.test",
+          },
+          {
+            material_variant_id: 2,
+            quantity: 3,
+            purchase_price: 45,
+          },
+        ],
+      });
+
+      expect(repo.createManyAtomically).toHaveBeenCalledWith([
+        expect.objectContaining({
+          supplier_id: 7,
+          description: "  batch note  ",
+          material_variant_id: 1,
+          quantity: 1250,
+          purchase_price: 12012,
+          url: "https://a.test",
+        }),
+        expect.objectContaining({
+          supplier_id: 7,
+          description: "  batch note  ",
+          material_variant_id: 2,
+          quantity: 3,
+          purchase_price: 4500,
+          url: null,
+        }),
+      ]);
+      expect(rows).toHaveLength(2);
+      expect(rows[0]).toMatchObject({
+        unit: "meters",
+        quantity: 1.25,
+        purchase_price: 120.12,
+        supplier_id: 7,
+      });
+      expect(rows[1]).toMatchObject({
+        unit: "pieces",
+        quantity: 3,
+        purchase_price: 45,
+        supplier_id: 7,
+      });
+    });
+
+    test("rejects a missing supplier before creating rows", () => {
+      repo.getSupplierReference.mockReturnValue(undefined);
+
+      expect(() =>
+        service.createBatch({
+          supplier_id: 99,
+          items: [{ material_variant_id: 1, purchase_price: 1, quantity: 1 }],
+        }),
+      ).toThrow(ErrorMessages.ITEM_NOT_FOUND);
+
+      expect(repo.getVariantReference).not.toHaveBeenCalled();
+      expect(repo.createManyAtomically).not.toHaveBeenCalled();
     });
 
     test("rejects a supply for a missing variant", () => {
       repo.getVariantReference.mockReturnValue(undefined);
 
       expect(() =>
-        service.create({
-          material_variant_id: 999,
-          purchase_price: 1,
-          quantity: 1,
+        service.createBatch({
+          items: [{ material_variant_id: 999, purchase_price: 1, quantity: 1 }],
         }),
       ).toThrow(ErrorMessages.ITEM_NOT_FOUND);
-      expect(repo.create).not.toHaveBeenCalled();
+      expect(repo.createManyAtomically).not.toHaveBeenCalled();
     });
 
     test("rejects a supply for a soft-deleted variant", () => {
@@ -202,12 +260,11 @@ describe("SupplyService", () => {
       });
 
       expect(() =>
-        service.create({
-          material_variant_id: 1,
-          purchase_price: 1,
-          quantity: 1,
+        service.createBatch({
+          items: [{ material_variant_id: 1, purchase_price: 1, quantity: 1 }],
         }),
       ).toThrow(ErrorMessages.REFERENCED_ITEM_DELETED);
+      expect(repo.createManyAtomically).not.toHaveBeenCalled();
     });
 
     test("rejects a quantity beyond the precision of the unit", () => {
@@ -218,13 +275,11 @@ describe("SupplyService", () => {
       });
 
       expect(() =>
-        service.create({
-          material_variant_id: 1,
-          purchase_price: 1,
-          quantity: 1.5,
+        service.createBatch({
+          items: [{ material_variant_id: 1, purchase_price: 1, quantity: 1.5 }],
         }),
       ).toThrow(ErrorMessages.INVALID_DECIMAL_PRECISION);
-      expect(repo.create).not.toHaveBeenCalled();
+      expect(repo.createManyAtomically).not.toHaveBeenCalled();
     });
 
     test("rejects a non-positive quantity and a negative price", () => {
@@ -235,20 +290,37 @@ describe("SupplyService", () => {
       });
 
       expect(() =>
-        service.create({
-          material_variant_id: 1,
-          purchase_price: 1,
-          quantity: 0,
+        service.createBatch({
+          items: [{ material_variant_id: 1, purchase_price: 1, quantity: 0 }],
         }),
       ).toThrow(ErrorMessages.QUANTITY_NOT_POSITIVE);
       expect(() =>
-        service.create({
-          material_variant_id: 1,
-          purchase_price: "-0.01",
-          quantity: 1,
+        service.createBatch({
+          items: [
+            { material_variant_id: 1, purchase_price: "-0.01", quantity: 1 },
+          ],
         }),
       ).toThrow(ErrorMessages.PRICE_NEGATIVE);
-      expect(repo.create).not.toHaveBeenCalled();
+      expect(repo.createManyAtomically).not.toHaveBeenCalled();
+    });
+
+    test("creates nothing when a later item is invalid", () => {
+      repo.getVariantReference.mockImplementation((id: number) => {
+        if (id === 2) return undefined;
+        return { id, unit: "pieces", deleted_at: null };
+      });
+
+      expect(() =>
+        service.createBatch({
+          description: "batch",
+          items: [
+            { material_variant_id: 1, purchase_price: 10, quantity: 1 },
+            { material_variant_id: 2, purchase_price: 10, quantity: 1 },
+          ],
+        }),
+      ).toThrow(ErrorMessages.ITEM_NOT_FOUND);
+
+      expect(repo.createManyAtomically).not.toHaveBeenCalled();
     });
   });
 
@@ -361,22 +433,15 @@ describe("SupplyService", () => {
 
   describe("supplier reference", () => {
     test("rejects attaching a supply to a missing supplier", () => {
-      repo.getVariantReference.mockReturnValue({
-        id: 1,
-        unit: "pieces",
-        deleted_at: null,
-      });
       repo.getSupplierReference.mockReturnValue(undefined);
 
       expect(() =>
-        service.create({
-          material_variant_id: 1,
-          purchase_price: 1,
-          quantity: 1,
+        service.createBatch({
           supplier_id: 99,
+          items: [{ material_variant_id: 1, purchase_price: 1, quantity: 1 }],
         }),
       ).toThrow(ErrorMessages.ITEM_NOT_FOUND);
-      expect(repo.create).not.toHaveBeenCalled();
+      expect(repo.createManyAtomically).not.toHaveBeenCalled();
     });
 
     test("attaches a supply to a soft-deleted supplier", () => {
@@ -389,18 +454,18 @@ describe("SupplyService", () => {
         id: 2,
         deleted_at: new Date(),
       });
-      repo.create.mockReturnValue(view({ id: 2, supplier_id: 2 }));
+      repo.createManyAtomically.mockImplementation((values) =>
+        values.map((value, index) => view({ id: index + 1, ...value })),
+      );
 
-      service.create({
-        material_variant_id: 1,
-        purchase_price: 1,
-        quantity: 1,
+      service.createBatch({
         supplier_id: 2,
+        items: [{ material_variant_id: 1, purchase_price: 1, quantity: 1 }],
       });
 
-      expect(repo.create).toHaveBeenCalledWith(
+      expect(repo.createManyAtomically).toHaveBeenCalledWith([
         expect.objectContaining({ supplier_id: 2 }),
-      );
+      ]);
     });
 
     test("leaves a supply editable when its supplier is already deleted", () => {

@@ -8,6 +8,9 @@
 - [x] make async functions sync in be
 - [x] frontend/src/features/Supply/SupplySheet/steps/VariantStep/useVariantStep.ts - run is a code smell
 - [x] Toast for a landed write. The supply flow should close with a toast. There is no toast primitive yet.
-- [] Make supply creation work with multi variants
+- [x] Make supply creation work with multi variants
 - [] make combobox show material - variant in results and select
 - [] add photo to variant
+- [] add square meters units
+- [] make ui for square meteres that allows to enter dementions but saves resulting value
+- [] make optional ui that will allow enter price per piece on supply creation form

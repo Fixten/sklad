@@ -5,19 +5,32 @@ import useVariantsCatalog, {
 } from "@/features/Variant/useVariantsCatalog";
 import OptionPicker from "@ui/OptionPicker";
 
-import type { SupplyFormValues } from "../../supplyForm";
+import { rowField } from "../../supplyForm";
+import type { SupplyBatchFormValues } from "../../supplyForm";
 
 const writeOptions = { shouldDirty: true, shouldValidate: true } as const;
 
-export default function SearchField() {
+interface Props {
+  rowId: number;
+}
+
+export default function SearchField({ rowId }: Props) {
   const { isLoading, getCatalogWithNames } = useVariantsCatalog();
-  const { setValue } = useFormContext<SupplyFormValues>();
+  const { setValue } = useFormContext<SupplyBatchFormValues>();
 
   function applyTarget(row: CatalogItemWithName) {
-    setValue("typeId", String(row.type.id), writeOptions);
-    setValue("materialId", String(row.material.id), writeOptions);
-    setValue("variantId", String(row.variant.id), writeOptions);
-    setValue("unit", row.unit, writeOptions);
+    setValue(rowField(rowId, "typeId"), String(row.type.id), writeOptions);
+    setValue(
+      rowField(rowId, "materialId"),
+      String(row.material.id),
+      writeOptions,
+    );
+    setValue(
+      rowField(rowId, "variantId"),
+      String(row.variant.id),
+      writeOptions,
+    );
+    setValue(rowField(rowId, "unit"), row.unit, writeOptions);
   }
 
   const catalog = getCatalogWithNames();
