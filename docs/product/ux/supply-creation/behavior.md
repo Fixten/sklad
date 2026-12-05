@@ -34,7 +34,7 @@ The user records purchases of one or more Material Variants in one go so that th
 - The overall search finds existing Variants and fills the Type, Material, and Variant fields for that row. It cannot create anything.
 - Prefilled values can still be changed before saving.
 - The unit is shown from the selected Material Variant. The user does not choose a unit.
-- Quantity must be greater than zero. Pieces are whole numbers; meters allow up to three decimal places.
+- Quantity must be greater than zero. Pieces are whole numbers; meters and square meters allow up to three decimal places.
 - Purchase price is the total for the entered quantity in that row. It may be zero but not negative. The unit purchase cost is calculated from quantity and price.
 - Supplier, description, and link are optional.
 - The same Material Variant may appear in more than one row.

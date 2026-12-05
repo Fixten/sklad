@@ -54,8 +54,8 @@ The user maintains Product Templates: reusable definitions of a product. A templ
 - The user chooses from active Material Variants. Hidden Material Variants are not offered for new rows.
 - An active Material Variant remains selectable when its Material or Type is hidden. Restoring that variant does not restore its hidden parents.
 - A Material Variant that is already in another row is not offered again. A Material Variant appears at most once in a template.
-- The unit is never entered. Once a Material Variant is chosen, the quantity shows that Material Variant's unit: «шт» or «м».
-- Pieces take whole numbers. Meters take up to three decimal places.
+- The unit is never entered. Once a Material Variant is chosen, the quantity shows that Material Variant's unit: «шт», «м», or «м²».
+- Pieces take whole numbers. Meters and square meters take up to three decimal places.
 - The quantity must be greater than zero.
 - A half-filled row blocks saving and is not silently dropped.
 - If a Material Variant is hidden after being added, its existing row stays visible by name and is marked «Скрыто».
@@ -71,7 +71,7 @@ The user maintains Product Templates: reusable definitions of a product. A templ
 - Duplicate Material Variant rejected by the server: «Этот вариант уже добавлен.»
 - Missing or non-positive quantity: «Укажите количество».
 - Fractional piece quantity: «Количество в штуках должно быть целым».
-- Meter quantity or hours with more than three decimal places: «Не больше трёх знаков после запятой».
+- Meter or square-meter quantity, or hours with more than three decimal places: «Не больше трёх знаков после запятой».
 - Negative hours: «Часы не могут быть отрицательными».
 - Other save failure: «Не удалось сохранить».
 
@@ -123,7 +123,7 @@ The user maintains Product Templates: reusable definitions of a product. A templ
 - An active template already has the name: the duplicate is not saved, and the user renames it.
 - Expected production hours are absent: the card shows «не указано». If either hours field is absent, the page shows «не указано» for it; the editor field is empty.
 - A template with Product Items is edited: the edit affects only future Product Items.
-- Quantity is missing, non-positive, fractional for pieces, or over three decimal places for meters: saving is blocked and the entered value stays.
+- Quantity is missing, non-positive, fractional for pieces, or over three decimal places for meters or square meters: saving is blocked and the entered value stays.
 
 ## Out of scope
 

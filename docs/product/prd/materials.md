@@ -46,6 +46,7 @@ Supported units are:
 
 - Pieces.
 - Meters.
+- Square meters.
 
 A Material Variant uses one unit consistently. Unit conversion is not required.
 

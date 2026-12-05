@@ -28,7 +28,7 @@ The user reviews recorded material purchases, checks what remains available, and
 - A supply page shows its full details and its Material Variant, Material, and Type as context.
 - Editing happens on the supply's page, not in the list. Saving keeps the user on the page.
 - The user can change quantity, total purchase price, supplier, description, link, and Material Variant.
-- Quantity must be greater than zero. Pieces are whole numbers; meters allow up to three decimal places.
+- Quantity must be greater than zero. Pieces are whole numbers; meters and square meters allow up to three decimal places.
 - Purchase price is the total for the supplied quantity. It may be zero but not negative. The unit purchase cost is calculated from quantity and price.
 - The unit comes from the selected Material Variant and cannot be edited on the supply.
 - Quantity cannot be reduced below the amount already consumed. An invalid correction explains the problem on the page and is not saved.

@@ -92,6 +92,7 @@ Supported units:
 
 - `pieces`
 - `meters`
+- `square_meters`
 
 The Material Variant owns the unit definition.
 
@@ -171,13 +172,13 @@ Quantity precision depends on the Material Variant unit:
 
 - Whole numbers only.
 
-### Meters
+### Meters and square meters
 
 - Up to 3 decimal places.
 
 All persisted decimal quantities use scaled integer representation.
 
-Meters are therefore stored in thousandths.
+Meters and square meters are therefore stored in thousandths.
 
 The API exposes normal decimal values; conversion to/from the scaled persistence representation happens in the backend service/domain layer.
 
@@ -528,7 +529,7 @@ Scaled integer storage is used for decimal quantities.
 
 Whole numbers only.
 
-### Meters
+### Meters and square meters
 
 Maximum precision:
 
@@ -536,13 +537,14 @@ Maximum precision:
 3 decimal places
 ```
 
-Example:
+Examples:
 
 ```text
 1.250 m
+1.250 m²
 ```
 
-is valid.
+are valid.
 
 Values with more than three decimal places are rejected.
 
@@ -1165,7 +1167,7 @@ The backend is responsible for business validation including:
 - Restore performs no name-availability check.
 - Soft-deleted rows accept a name-only update; other edits are rejected.
 - Pieces must be whole numbers.
-- Meters support up to three decimal places.
+- Meters and square meters support up to three decimal places.
 - Work hours support up to three decimal places.
 - Excessive quantity precision is rejected.
 - Supply quantity must be greater than zero.
