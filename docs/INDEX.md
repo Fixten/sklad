@@ -22,7 +22,7 @@ guides or records.
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `product/prd/INDEX.md`      | Product requirements, split by concern (materials, products, inventory, sales, costing). Read its index first to pick the right file.                                                          |
 | `product/epics/INDEX.md`    | Epics, one file per epic, plus purpose, development order, and dependency spine. Each epic file holds its Goal, Scope, Enables, and User Stories. Read its index first to pick the right file. |
-| `product/ux/**/workflow.md` | UX flow guides and disposable prototypes. Read [doc authority](#doc-authority): they define flow, not exact UI.                                                                                |
+| `product/ux/**/behavior.md` | UX flow guides and disposable prototypes. Read [doc authority](#doc-authority): they define flow, not exact UI.                                                                                |
 
 ## Tech
 

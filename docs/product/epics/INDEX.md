@@ -1,6 +1,6 @@
 # Sklad — Epics Index
 
-One file per epic, each holding its Goal, Scope, and Enables. Use the tables below to pick the file for your task.
+One file per epic, each holding its Goal, Scope, and Enables, plus User Stories where the epic has been broken down. Use the tables below to pick the file for your task.
 
 These epics form the high-level product-development structure for Sklad.
 
@@ -39,7 +39,7 @@ and:
 
 ## Epics
 
-Each epic file holds **Goal**, **Scope**, and **Enables**, and links to the PRD chapter(s) it implements. `User Stories` is included where the epic has been broken down (currently Epics 1 and 3).
+Each epic file holds **Goal**, **Scope**, and **Enables**, and links to the PRD chapter(s) it implements. `User Stories` is included where the epic has been broken down (currently Epics 1, 3, and 5).
 
 | #   | File                            | Epic                     | PRD                          | User Stories |
 | --- | ------------------------------- | ------------------------ | ---------------------------- | ------------ |
@@ -47,7 +47,7 @@ Each epic file holds **Goal**, **Scope**, and **Enables**, and links to the PRD 
 | 2   | `2-manage-material-supplies.md` | Manage Material Supplies | `../prd/materials.md`        | —            |
 | 3   | `3-manage-product-templates.md` | Manage Product Templates | `../prd/products.md`         | yes          |
 | 4   | `4-configure-labor-cost.md`     | Configure Labor Cost     | `../prd/costing.md`          | —            |
-| 5   | `5-manage-product-items.md`     | Manage Product Items     | `../prd/products.md`         | —            |
+| 5   | `5-manage-product-items.md`     | Manage Product Items     | `../prd/products.md`         | yes          |
 | 6   | `6-manage-product-inventory.md` | Manage Product Inventory | `../prd/inventory.md`        | —            |
 | 7   | `7-manage-product-status.md`    | Manage Product Status    | `../prd/sales-and-status.md` | —            |
 | 8   | `8-manage-product-costs.md`     | Manage Product Costs     | `../prd/costing.md`          | —            |

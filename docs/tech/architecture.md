@@ -189,6 +189,8 @@ Each arrow is importer → imported, and each edge is a parent asking about its 
 
 The reverse edge is the one that would close a cycle, so it is forbidden: `supply` never imports a service from a feature that already imports it. `supply` imports no service at all today; when Supply Consumption gains a service, `supply → supplyConsumption` extends the same chain in the same direction. This is a convention, not a tooling rule — nothing in the linter rejects the reverse edge.
 
+Product Item orchestration follows the same rule: `productItem` may compose the Product Template, Material Variant, Supply, and Product Item status services in the importer → imported direction; those services never import `productItem`.
+
 ### Repository
 
 Responsible for persistence operations.
@@ -351,7 +353,7 @@ When consumption changes:
 - canceled consumption returns quantity to the corresponding Supply
 - increased consumption consumes additional quantity
 - insufficient total stock causes the operation to fail
-- all affected changes occur within one database transaction, opened by the repository that owns the consumption writes
+- all affected changes occur within one database transaction; for a cross-feature operation the orchestrating service opens the transaction boundary and each repository writes only its own tables (§12, §19, §21)
 
 This operation is shared by both initial Product Item creation and later Product Item editing.
 
