@@ -10,6 +10,11 @@ dist
 coverage
 .vitest
 storybook-static
-.agents
 .cline
 .stitch
+.agents/skills/*
+!.agents/skills/agent-md-sync
+!.agents/skills/epic-plan/
+!.agents/skills/feature-to-docs/
+!.agents/skills/reason/
+!.agents/skills/ux-design/
