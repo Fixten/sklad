@@ -1,7 +1,6 @@
 import { ErrorMessages } from "@/constants/Errors.js";
 
 import { MaterialVariantRepository } from "../materialVariant/materialVariant.repository.js";
-import { MaterialVariantSchema } from "../materialVariant/materialVariant.schema.js";
 import { MaterialVariantService } from "../materialVariant/materialVariant.service.js";
 
 import { MaterialRepository } from "./material.repository.js";
@@ -61,7 +60,7 @@ describe("material service", () => {
   describe("deleteMaterial", () => {
     it("soft deletes material when variants reference it", () => {
       variantService.getByMaterial.mockReturnValue([
-        {} as MaterialVariantSchema,
+        {} as ReturnType<MaterialVariantService["getByMaterial"]>[number],
       ]);
       service.delete(0);
       expect(repo.softDelete).toHaveBeenCalled();

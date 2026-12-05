@@ -30,11 +30,27 @@ const NOT_FOUND_MESSAGES = [
   ErrorMessages.ITEM_TO_DELETE_NOT_FOUND,
 ] as string[];
 
+const PHOTO_UNSUPPORTED_TYPE_MESSAGES = [
+  ErrorMessages.PHOTO_TYPE_NOT_SUPPORTED,
+] as string[];
+
+const PHOTO_TOO_LARGE_MESSAGES = [ErrorMessages.PHOTO_TOO_LARGE] as string[];
+
+const isPhotoTooLarge = (error: unknown) =>
+  (error instanceof Error &&
+    PHOTO_TOO_LARGE_MESSAGES.includes(error.message)) ||
+  (typeof error === "object" &&
+    error !== null &&
+    "type" in error &&
+    error.type === "entity.too.large");
+
 const isDomainError = (error: unknown) =>
   error instanceof Error &&
   (NOT_FOUND_MESSAGES.includes(error.message) ||
     badRequestMessages.includes(error.message) ||
-    conflictMessages.includes(error.message));
+    conflictMessages.includes(error.message) ||
+    PHOTO_UNSUPPORTED_TYPE_MESSAGES.includes(error.message) ||
+    PHOTO_TOO_LARGE_MESSAGES.includes(error.message));
 
 function toStatus(error: unknown): number {
   if (error instanceof Error && NOT_FOUND_MESSAGES.includes(error.message))
@@ -45,6 +61,14 @@ function toStatus(error: unknown): number {
 
   if (error instanceof Error && conflictMessages.includes(error.message))
     return 409;
+
+  if (
+    error instanceof Error &&
+    PHOTO_UNSUPPORTED_TYPE_MESSAGES.includes(error.message)
+  )
+    return 415;
+
+  if (isPhotoTooLarge(error)) return 413;
 
   if (
     typeof error === "object" &&
@@ -70,7 +94,10 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
     message = isDomainError(error)
       ? (error as Error).message
       : ErrorMessages.CONFLICT;
-  else if (status !== 500 && error instanceof Error) message = error.message;
+  else if (status !== 500 && error instanceof Error)
+    message = isPhotoTooLarge(error)
+      ? ErrorMessages.PHOTO_TOO_LARGE
+      : error.message;
 
   let body: { message: string };
   try {

@@ -21,8 +21,19 @@ function row(
     name: "Oak plank",
     unit: "meters",
     material_id: 1,
+    photo_file: null,
+    photo_content_type: null,
     ...overrides,
   };
+}
+
+function wire(row: MaterialVariantSchema) {
+  const {
+    photo_file: _photoFile,
+    photo_content_type: _photoContentType,
+    ...rest
+  } = row;
+  return { ...rest, has_photo: row.photo_file !== null };
 }
 
 describe("VariantService", () => {
@@ -52,14 +63,14 @@ describe("VariantService", () => {
     test("returns only active rows by default without unit_locked", () => {
       const active = [row()];
       repo.getAllActive.mockReturnValue(active);
-      expect(service.getAll()).toEqual(active);
+      expect(service.getAll()).toEqual(active.map(wire));
       expect(repo.getAll).not.toHaveBeenCalled();
     });
 
     test("returns active and soft-deleted rows with includeHidden without unit_locked", () => {
       const all = [row(), row({ id: 2, deleted_at: new Date() })];
       repo.getAll.mockReturnValue(all);
-      expect(service.getAll({ includeHidden: true })).toEqual(all);
+      expect(service.getAll({ includeHidden: true })).toEqual(all.map(wire));
       expect(repo.getAllActive).not.toHaveBeenCalled();
     });
   });
@@ -69,20 +80,20 @@ describe("VariantService", () => {
       const found = row();
       repo.getById.mockReturnValue(found);
       supplyService.getAllByVariant.mockReturnValue([{} as SupplySchema]);
-      expect(service.get(1)).toEqual({ ...found, unit_locked: true });
+      expect(service.get(1)).toEqual({ ...wire(found), unit_locked: true });
     });
 
     test("get marks locked when a usage exists even without supplies", () => {
       const found = row();
       repo.getById.mockReturnValue(found);
       repo.hasUsage.mockReturnValue(true);
-      expect(service.get(1)).toEqual({ ...found, unit_locked: true });
+      expect(service.get(1)).toEqual({ ...wire(found), unit_locked: true });
     });
 
     test("get marks unlocked when neither supplies nor usages exist", () => {
       const found = row();
       repo.getById.mockReturnValue(found);
-      expect(service.get(1)).toEqual({ ...found, unit_locked: false });
+      expect(service.get(1)).toEqual({ ...wire(found), unit_locked: false });
     });
 
     test("createVariant computes unit_locked via the same helper", () => {
@@ -91,7 +102,7 @@ describe("VariantService", () => {
       repo.create.mockReturnValue(created);
       supplyService.getAllByVariant.mockReturnValue([{} as SupplySchema]);
       expect(service.createVariant(created)).toEqual({
-        ...created,
+        ...wire(created),
         unit_locked: true,
       });
     });
@@ -102,7 +113,7 @@ describe("VariantService", () => {
       repo.getByMaterial.mockReturnValue([]);
       repo.update.mockReturnValue(updated);
       expect(service.updateVariant(1, { name: "new name" })).toEqual({
-        ...updated,
+        ...wire(updated),
         unit_locked: false,
       });
     });
@@ -112,7 +123,10 @@ describe("VariantService", () => {
       repo.getById.mockReturnValue(row());
       repo.getByMaterial.mockReturnValue([]);
       repo.restore.mockReturnValue(restored);
-      expect(service.restore(1)).toEqual({ ...restored, unit_locked: false });
+      expect(service.restore(1)).toEqual({
+        ...wire(restored),
+        unit_locked: false,
+      });
     });
   });
 

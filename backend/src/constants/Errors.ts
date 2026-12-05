@@ -2,6 +2,7 @@ export enum ErrorMessages {
   BACKEND_PORT_NOT_SET = "BACKEND_PORT is not set",
   NO_SQLITE_PATH_IN_ENV = "No sqlite path string in env",
   NO_BACKUPS_PATH_IN_ENV = "No backups path string in env",
+  NO_PHOTOS_PATH_IN_ENV = "No photos path string in env",
   NO_DB_CONNECTION = "Database connection was not established",
   ITEM_NOT_FOUND = "Item was not found",
   ITEM_TO_DELETE_NOT_FOUND = "Item to delete was not found",
@@ -25,4 +26,6 @@ export enum ErrorMessages {
   CONFLICT = "Conflict with existing data",
   INTERNAL_SERVER_ERROR = "Internal server error",
   OPENAPI_NOT_FOUND = "OpenAPI spec not found",
+  PHOTO_TYPE_NOT_SUPPORTED = "Photo type is not supported",
+  PHOTO_TOO_LARGE = "Photo is larger than 5 MB",
 }

@@ -3,6 +3,19 @@ import { z } from "zod";
 import { MATERIAL_UNITS } from "@/features/materialVariant/utils/quantity.js";
 import { dateZ, listQueryZ } from "@/openapi/common.zod.js";
 
+export const PHOTO_MEDIA_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+] as const;
+export const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
+
+export const photoPresenceZ = z
+  .object({
+    has_photo: z.boolean(),
+  })
+  .strict();
+
 export const materialVariantRowZ = z
   .object({
     id: z.int(),
@@ -12,6 +25,7 @@ export const materialVariantRowZ = z
     created_at: dateZ,
     updated_at: dateZ.nullish(),
     deleted_at: dateZ.nullish(),
+    has_photo: z.boolean(),
   })
   .strict();
 

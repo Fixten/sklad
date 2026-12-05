@@ -23,9 +23,22 @@ export class MaterialVariantService {
     private repository: MaterialVariantRepository,
   ) {}
 
+  private toRow(row: MaterialVariantSchema) {
+    return {
+      id: row.id,
+      name: row.name,
+      unit: row.unit,
+      material_id: row.material_id,
+      created_at: row.created_at,
+      updated_at: row.updated_at,
+      deleted_at: row.deleted_at,
+      has_photo: row.photo_file !== null,
+    };
+  }
+
   private decorate(row: MaterialVariantSchema) {
     return {
-      ...row,
+      ...this.toRow(row),
       unit_locked:
         this.supplyService.getAllByVariant(row.id).length > 0 ||
         this.repository.hasUsage(row.id),
@@ -74,15 +87,18 @@ export class MaterialVariantService {
   }
 
   getAll({ includeHidden = false }: { includeHidden?: boolean } = {}) {
-    return includeHidden
+    const rows = includeHidden
       ? this.repository.getAll()
       : this.repository.getAllActive();
+    return rows.map((row) => this.toRow(row));
   }
   get(id: number) {
     return this.decorate(this.repository.getById(id));
   }
   getByMaterial(materialId: number) {
-    return this.repository.getByMaterial(materialId);
+    return this.repository
+      .getByMaterial(materialId)
+      .map((row) => this.toRow(row));
   }
 
   private getMaterial(materialId: number) {

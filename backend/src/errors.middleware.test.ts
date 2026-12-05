@@ -65,6 +65,28 @@ describe("errorHandler", () => {
     });
   });
 
+  test("maps unsupported photo types to 415", () => {
+    const { status, json } = invoke(
+      new Error(ErrorMessages.PHOTO_TYPE_NOT_SUPPORTED),
+    );
+    expect(status).toHaveBeenCalledWith(415);
+    expect(json).toHaveBeenCalledWith({
+      message: ErrorMessages.PHOTO_TYPE_NOT_SUPPORTED,
+    });
+  });
+
+  test("maps oversized photos to 413 with a stable message", () => {
+    const { status, json } = invoke(
+      Object.assign(new Error("request entity too large"), {
+        type: "entity.too.large",
+      }),
+    );
+    expect(status).toHaveBeenCalledWith(413);
+    expect(json).toHaveBeenCalledWith({
+      message: ErrorMessages.PHOTO_TOO_LARGE,
+    });
+  });
+
   test("masks an unrecognised error as internal", () => {
     const { status, json } = invoke(new Error("connection lost"));
     expect(status).toHaveBeenCalledWith(500);

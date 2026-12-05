@@ -9,6 +9,14 @@ export const jsonContent = (schema: z.ZodType) => ({
   "application/json": { schema },
 });
 
+export const binaryContent = (mediaTypes: readonly string[]) =>
+  Object.fromEntries(
+    mediaTypes.map((mediaType) => [
+      mediaType,
+      { schema: z.string().openapi({ format: "binary" }) },
+    ]),
+  );
+
 export const errors = {
   400: {
     description: ErrorMessages.INVALID_REQUEST,
@@ -26,6 +34,20 @@ export const errors = {
     description: ErrorMessages.INTERNAL_SERVER_ERROR,
     content: jsonContent(ErrorResponseZ),
   },
+};
+
+export const photoErrors = {
+  400: errors[400],
+  404: errors[404],
+  413: {
+    description: ErrorMessages.PHOTO_TOO_LARGE,
+    content: jsonContent(ErrorResponseZ),
+  },
+  415: {
+    description: ErrorMessages.PHOTO_TYPE_NOT_SUPPORTED,
+    content: jsonContent(ErrorResponseZ),
+  },
+  500: errors[500],
 };
 
 export const deletedContent = jsonContent(DeletedMessageZ);

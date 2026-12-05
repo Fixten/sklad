@@ -36,6 +36,13 @@
       "when": 1796142758662,
       "tag": "0004_wandering_cassandra_nova",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796470579234,
+      "tag": "0005_loose_daimon_hellstrom",
+      "breakpoints": true
     }
   ]
 }
