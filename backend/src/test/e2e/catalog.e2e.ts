@@ -1,7 +1,10 @@
+import { readdirSync } from "node:fs";
+
 import { Express } from "express";
 import request from "supertest";
 
 import DbSingleton from "@/db/index.js";
+import { getPhotosPath } from "@/features/materialVariant/utils/photoFile.js";
 
 import { bodyOf, listOf, Row, supplyBatchBody } from "../e2eHelpers.js";
 import { bootstrap, truncate } from "../e2eSetup.js";
@@ -524,6 +527,110 @@ describe("catalog e2e", () => {
           .send({ name, unit: "pieces", material_id: material.id });
         expect(res.status).toBe(400);
       }
+    });
+  });
+
+  describe("variant photos", () => {
+    const bytes = Buffer.from("image bytes");
+
+    function upload(id: number, contentType = "image/png", body = bytes) {
+      return request(app)
+        .put(`/api/material-variant/photo/${String(id)}`)
+        .set("Content-Type", contentType)
+        .send(body);
+    }
+
+    async function seedVariant() {
+      const type = await createType(app);
+      const material = await createMaterial(app, type.id);
+      return createVariant(app, material.id);
+    }
+
+    test("uploads, serves and removes a photo", async () => {
+      const variant = await seedVariant();
+      const before = await request(app).get(
+        `/api/material-variant/${String(variant.id)}`,
+      );
+      expect(bodyOf(before).has_photo).toBe(false);
+
+      const put = await upload(variant.id);
+      expect(put.status).toBe(200);
+      expect(put.body).toEqual({ has_photo: true });
+
+      const list = listOf(await request(app).get("/api/material-variant"));
+      expect(list.find((row) => row.id === variant.id)?.has_photo).toBe(true);
+
+      const get = await request(app).get(
+        `/api/material-variant/photo/${String(variant.id)}`,
+      );
+      expect(get.status).toBe(200);
+      expect(get.type).toBe("image/png");
+      expect(get.body).toEqual(bytes);
+
+      const remove = await request(app).delete(
+        `/api/material-variant/photo/${String(variant.id)}`,
+      );
+      expect(remove.status).toBe(200);
+      expect(remove.body).toEqual({ has_photo: false });
+
+      const missing = await request(app).get(
+        `/api/material-variant/photo/${String(variant.id)}`,
+      );
+      expect(missing.status).toBe(404);
+      expect(bodyOf(missing).message).toBe("Item was not found");
+    });
+
+    test("replacing a photo leaves only the new file", async () => {
+      const variant = await seedVariant();
+      expect((await upload(variant.id, "image/jpeg")).status).toBe(200);
+      expect((await upload(variant.id, "image/webp")).status).toBe(200);
+
+      const files = readdirSync(getPhotosPath());
+      expect(files).toHaveLength(1);
+      expect(files[0]).toMatch(/\.webp$/u);
+    });
+
+    test("a hidden variant still allows photo changes", async () => {
+      const variant = await seedVariant();
+      const supply = await request(app)
+        .post("/api/supply")
+        .send({
+          items: [
+            { material_variant_id: variant.id, quantity: 1, purchase_price: 0 },
+          ],
+        });
+      expect(supply.status).toBe(200);
+
+      const deletion = await request(app).delete(
+        `/api/material-variant/${String(variant.id)}`,
+      );
+      expect(deletion.status).toBe(200);
+
+      expect((await upload(variant.id)).status).toBe(200);
+      const get = await request(app).get(
+        `/api/material-variant/photo/${String(variant.id)}`,
+      );
+      expect(get.status).toBe(200);
+      expect(get.body).toEqual(bytes);
+      expect(
+        (
+          await request(app).delete(
+            `/api/material-variant/photo/${String(variant.id)}`,
+          )
+        ).status,
+      ).toBe(200);
+    });
+
+    test("hard delete removes the photo file", async () => {
+      const variant = await seedVariant();
+      expect((await upload(variant.id)).status).toBe(200);
+      expect(readdirSync(getPhotosPath())).toHaveLength(1);
+
+      const deletion = await request(app).delete(
+        `/api/material-variant/${String(variant.id)}`,
+      );
+      expect(deletion.status).toBe(200);
+      expect(readdirSync(getPhotosPath())).toHaveLength(0);
     });
   });
 });

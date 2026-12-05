@@ -120,4 +120,39 @@ describe("MaterialVariantRepository", () => {
     expect(repository.hasUsage(variantId)).toBe(false);
     expect(repository.hasUsage(otherVariantId)).toBe(true);
   });
+
+  test("updatePhoto persists and clears the reference pair", () => {
+    repository.updatePhoto(variantId, {
+      photo_file: "a.jpg",
+      photo_content_type: "image/jpeg",
+    });
+    expect(repository.getById(variantId)).toMatchObject({
+      photo_file: "a.jpg",
+      photo_content_type: "image/jpeg",
+    });
+
+    repository.updatePhoto(variantId, {
+      photo_file: null,
+      photo_content_type: null,
+    });
+    expect(repository.getById(variantId)).toMatchObject({
+      photo_file: null,
+      photo_content_type: null,
+    });
+  });
+
+  test("database rejects a half-set photo pair", () => {
+    const materialId = repository.getById(variantId).material_id;
+    expect(() =>
+      db.client
+        .insert(materialVariantSchema)
+        .values({
+          name: "half",
+          unit: "pieces",
+          material_id: materialId,
+          photo_file: "a.jpg",
+        })
+        .run(),
+    ).toThrow(/CHECK constraint failed/u);
+  });
 });

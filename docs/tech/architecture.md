@@ -505,9 +505,9 @@ Simple CRUD resources can use conventional REST operations.
 A Material Variant photo is a binary sub-resource, not part of the variant's JSON representation:
 
 ```text
-PUT    /api/material-variant/{id}/photo
-GET    /api/material-variant/{id}/photo
-DELETE /api/material-variant/{id}/photo
+PUT    /api/material-variant/photo/{id}
+GET    /api/material-variant/photo/{id}
+DELETE /api/material-variant/photo/{id}
 ```
 
 `PUT` takes the image bytes as the raw request body, with the request `Content-Type` naming the image type. `GET` returns those bytes with the same type and answers `404 Item was not found` when there is no photo. JSON responses carry only a presence flag, keeping list and detail responses text-only. No multipart parsing or base64 encoding is introduced.

@@ -71,9 +71,9 @@ describe("docs e2e", () => {
     path("/api/material-variant/{id}", "patch");
     path("/api/material-variant/{id}", "delete");
     path("/api/material-variant/restore/{id}", "post");
-    path("/api/material-variant/{id}/photo", "put");
-    path("/api/material-variant/{id}/photo", "get");
-    path("/api/material-variant/{id}/photo", "delete");
+    path("/api/material-variant/photo/{id}", "put");
+    path("/api/material-variant/photo/{id}", "get");
+    path("/api/material-variant/photo/{id}", "delete");
     path("/api/supply", "get");
     path("/api/supply", "post");
     path("/api/supply/{id}", "get");

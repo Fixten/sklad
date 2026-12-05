@@ -9,6 +9,7 @@ import {
   MaterialVariantModel,
   MaterialVariantSchema,
 } from "./materialVariant.schema.js";
+import { PhotoFileWriter } from "./utils/photoFile.js";
 
 export class MaterialVariantService {
   static getSingleton = createSingleton(
@@ -16,11 +17,13 @@ export class MaterialVariantService {
       new MaterialVariantService(
         SupplyService.getSingleton(),
         MaterialVariantRepository.getSingleton(),
+        PhotoFileWriter.getSingleton(),
       ),
   );
   constructor(
     private supplyService: SupplyService,
     private repository: MaterialVariantRepository,
+    private photoFiles: PhotoFileWriter = PhotoFileWriter.getSingleton(),
   ) {}
 
   private toRow(row: MaterialVariantSchema) {
@@ -73,12 +76,15 @@ export class MaterialVariantService {
   }
 
   delete(id: number) {
+    const current = this.repository.getById(id);
     const referenced =
       this.supplyService.getAllByVariant(id).length > 0 ||
       this.repository.hasUsage(id) ||
       this.repository.hasTemplateReferences(id);
     if (referenced) return this.repository.softDelete(id);
-    else return this.repository.hardDelete(id);
+    const deleted = this.repository.hardDelete(id);
+    if (current.photo_file) this.photoFiles.delete(current.photo_file);
+    return deleted;
   }
 
   restore(id: number) {
@@ -99,6 +105,43 @@ export class MaterialVariantService {
     return this.repository
       .getByMaterial(materialId)
       .map((row) => this.toRow(row));
+  }
+
+  getPhoto(id: number) {
+    const row = this.repository.getById(id);
+    if (!row.photo_file || !row.photo_content_type)
+      throw new Error(ErrorMessages.ITEM_NOT_FOUND);
+    return {
+      bytes: this.photoFiles.read(row.photo_file),
+      contentType: row.photo_content_type,
+    };
+  }
+
+  setPhoto(id: number, contentType: string, bytes: Buffer) {
+    const current = this.repository.getById(id);
+    const file = this.photoFiles.write(contentType, bytes);
+    try {
+      this.repository.updatePhoto(id, {
+        photo_file: file,
+        photo_content_type: contentType,
+      });
+    } catch (error) {
+      this.photoFiles.delete(file);
+      throw error;
+    }
+    if (current.photo_file) this.photoFiles.delete(current.photo_file);
+    return { has_photo: true };
+  }
+
+  deletePhoto(id: number) {
+    const current = this.repository.getById(id);
+    if (!current.photo_file) throw new Error(ErrorMessages.ITEM_NOT_FOUND);
+    this.repository.updatePhoto(id, {
+      photo_file: null,
+      photo_content_type: null,
+    });
+    this.photoFiles.delete(current.photo_file);
+    return { has_photo: false };
   }
 
   private getMaterial(materialId: number) {

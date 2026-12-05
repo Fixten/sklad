@@ -64,3 +64,5 @@ export const itemPath = (url: string) => `${getFullPathname(url)}/{id}`;
 
 export const restorePath = (url: string) =>
   `${getFullPathname(url)}/restore/{id}`;
+
+export const photoPath = (url: string) => `${getFullPathname(url)}/photo/{id}`;

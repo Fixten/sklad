@@ -20,6 +20,7 @@ export interface Row {
   supplier_id?: number;
   work_hour_cost?: number;
   message?: string;
+  has_photo?: boolean;
 }
 
 export function bodyOf(res: Response): Row {

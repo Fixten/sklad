@@ -1,3 +1,6 @@
+import { rmSync } from "node:fs";
+import { resolve } from "node:path";
+
 import { FEATURE_NAMES, FeatureFlags } from "@/config/featureFlags.js";
 import DbSingleton from "@/db/index.js";
 import { applyMigrations } from "@/db/migrate.js";
@@ -8,11 +11,15 @@ export function allFeaturesEnabled(): FeatureFlags {
 }
 
 export function bootstrap(features: FeatureFlags = allFeaturesEnabled()) {
+  process.env.PHOTOS = resolve(import.meta.dirname, "../../../data/photos-e2e");
+  rmSync(process.env.PHOTOS, { recursive: true, force: true });
   applyMigrations(DbSingleton.client);
   return getServer(features);
 }
 
 export function truncate() {
+  if (process.env.PHOTOS)
+    rmSync(process.env.PHOTOS, { recursive: true, force: true });
   DbSingleton.base?.exec(`
     DELETE FROM supply_consumptions;
     DELETE FROM material_usages;

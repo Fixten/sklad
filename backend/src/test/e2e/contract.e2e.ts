@@ -1,9 +1,12 @@
 import { Express } from "express";
 import request from "supertest";
 
+import { ErrorMessages } from "@/constants/Errors.js";
 import DbSingleton from "@/db/index.js";
+import { PHOTO_MAX_BYTES } from "@/features/materialVariant/materialVariant.zod.js";
 import { ErrorResponseZ } from "@/openapi/common.zod.js";
 
+import { bodyOf } from "../e2eHelpers.js";
 import { bootstrap, truncate } from "../e2eSetup.js";
 
 function expectError(res: request.Response, status: number) {
@@ -142,5 +145,38 @@ describe("contract e2e", () => {
     expect(readback.status).toBe(200);
     expect("work_hour_cost" in readback.body).toBe(true);
     expect("created_at" in readback.body).toBe(true);
+  });
+
+  test("photo uploads validate type and size at the transport boundary", async () => {
+    const unsupported = await request(app)
+      .put("/api/material-variant/photo/999")
+      .set("Content-Type", "application/pdf")
+      .send(Buffer.from("x"));
+    expectError(unsupported, 415);
+    expect(bodyOf(unsupported).message).toBe(
+      ErrorMessages.PHOTO_TYPE_NOT_SUPPORTED,
+    );
+
+    const oversized = await request(app)
+      .put("/api/material-variant/photo/999")
+      .set("Content-Type", "image/png")
+      .send(Buffer.alloc(PHOTO_MAX_BYTES + 1));
+    expectError(oversized, 413);
+    expect(bodyOf(oversized).message).toBe(ErrorMessages.PHOTO_TOO_LARGE);
+  });
+
+  test("photo endpoints validate ids and missing variants", async () => {
+    expectError(await request(app).get("/api/material-variant/photo/abc"), 400);
+
+    const put = await request(app)
+      .put("/api/material-variant/photo/999")
+      .set("Content-Type", "image/png")
+      .send(Buffer.from("x"));
+    expectError(put, 404);
+    expectError(await request(app).get("/api/material-variant/photo/999"), 404);
+    expectError(
+      await request(app).delete("/api/material-variant/photo/999"),
+      404,
+    );
   });
 });

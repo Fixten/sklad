@@ -80,6 +80,12 @@ export class MaterialVariantRepository {
   update(id: number, newValue: Partial<MaterialVariantModel>) {
     return this.baseRepository.updateById(id, newValue);
   }
+  updatePhoto(
+    id: number,
+    photo: Pick<MaterialVariantModel, "photo_file" | "photo_content_type">,
+  ) {
+    return this.baseRepository.updateById(id, photo);
+  }
   softDelete(id: number) {
     return this.baseRepository.softDelete(id);
   }

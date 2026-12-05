@@ -12,6 +12,7 @@ import {
   jsonContent,
   paramsOf,
   photoErrors,
+  photoPath,
   queryOf,
   restorePath,
 } from "@/openapi/registry.js";
@@ -37,7 +38,7 @@ export function registerMaterialVariantOpenApi(registry: OpenAPIRegistry) {
     materialVariantDetailZ,
   );
   const base = getFullPathname(Urls.materialVariant);
-  const photoPath = `${itemPath(Urls.materialVariant)}/photo`;
+  const photo = photoPath(Urls.materialVariant);
   const photoContent = binaryContent(PHOTO_MEDIA_TYPES);
 
   registry.registerPath({
@@ -124,7 +125,7 @@ export function registerMaterialVariantOpenApi(registry: OpenAPIRegistry) {
   });
   registry.registerPath({
     method: "put",
-    path: photoPath,
+    path: photo,
     tags: ["Material Variant"],
     summary: "Upload a material variant photo",
     request: {
@@ -141,7 +142,7 @@ export function registerMaterialVariantOpenApi(registry: OpenAPIRegistry) {
   });
   registry.registerPath({
     method: "get",
-    path: photoPath,
+    path: photo,
     tags: ["Material Variant"],
     summary: "Get a material variant photo",
     request: paramsOf(IdParamsDocZ),
@@ -152,7 +153,7 @@ export function registerMaterialVariantOpenApi(registry: OpenAPIRegistry) {
   });
   registry.registerPath({
     method: "delete",
-    path: photoPath,
+    path: photo,
     tags: ["Material Variant"],
     summary: "Remove a material variant photo",
     request: paramsOf(IdParamsDocZ),

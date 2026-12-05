@@ -2640,7 +2640,7 @@
         }
       }
     },
-    "/api/material-variant/{id}/photo": {
+    "/api/material-variant/photo/{id}": {
       "put": {
         "tags": [
           "Material Variant"

@@ -6,6 +6,7 @@ import SupplyService from "../supply/supply.service.js";
 import { MaterialVariantRepository } from "./materialVariant.repository.js";
 import { MaterialVariantSchema } from "./materialVariant.schema.js";
 import { MaterialVariantService } from "./materialVariant.service.js";
+import { PhotoFileWriter } from "./utils/photoFile.js";
 
 jest.mock("../supply/supply.service.js");
 jest.mock("./materialVariant.repository.js");
@@ -42,6 +43,7 @@ describe("VariantService", () => {
   });
   let supplyService: jest.Mocked<SupplyService>;
   let repo: jest.Mocked<MaterialVariantRepository>;
+  let photoFiles: jest.Mocked<PhotoFileWriter>;
   let service: MaterialVariantService;
   beforeEach(() => {
     supplyService = new SupplyService(
@@ -49,6 +51,12 @@ describe("VariantService", () => {
     ) as unknown as jest.Mocked<SupplyService>;
     repo =
       new MaterialVariantRepository() as jest.Mocked<MaterialVariantRepository>;
+    photoFiles = {
+      write: jest.fn(() => "new.png"),
+      read: jest.fn(() => Buffer.from("image bytes")),
+      delete: jest.fn(),
+    } as unknown as jest.Mocked<PhotoFileWriter>;
+    repo.getById.mockReturnValue(row());
     repo.getMaterialReference.mockReturnValue({ id: 1, deleted_at: null });
     repo.hasUsage.mockReturnValue(false);
     repo.hasTemplateReferences.mockReturnValue(false);
@@ -56,7 +64,7 @@ describe("VariantService", () => {
     repo.update.mockReturnValue(row());
     repo.restore.mockReturnValue(row());
     supplyService.getAllByVariant.mockReturnValue([]);
-    service = new MaterialVariantService(supplyService, repo);
+    service = new MaterialVariantService(supplyService, repo, photoFiles);
   });
 
   describe("getAll", () => {
@@ -359,6 +367,120 @@ describe("VariantService", () => {
       repo.getById.mockReturnValue(row({ id: 2, name: "Oak plank" }));
       service.restore(2);
       expect(repo.restore).toHaveBeenCalledWith(2);
+    });
+  });
+
+  describe("photo", () => {
+    const bytes = Buffer.from("image bytes");
+
+    test("getPhoto returns the stored bytes and content type", () => {
+      repo.getById.mockReturnValue(
+        row({ photo_file: "old.jpg", photo_content_type: "image/jpeg" }),
+      );
+      expect(service.getPhoto(1)).toEqual({
+        bytes,
+        contentType: "image/jpeg",
+      });
+      expect(photoFiles.read).toHaveBeenCalledWith("old.jpg");
+    });
+
+    test("getPhoto rejects a variant without a photo", () => {
+      expect(() => service.getPhoto(1)).toThrow(ErrorMessages.ITEM_NOT_FOUND);
+    });
+
+    test("setPhoto writes the file before updating the row and removes the old file", () => {
+      repo.getById.mockReturnValue(
+        row({ photo_file: "old.jpg", photo_content_type: "image/jpeg" }),
+      );
+      expect(service.setPhoto(1, "image/png", bytes)).toEqual({
+        has_photo: true,
+      });
+      expect(photoFiles.write).toHaveBeenCalledWith("image/png", bytes);
+      expect(repo.updatePhoto).toHaveBeenCalledWith(1, {
+        photo_file: "new.png",
+        photo_content_type: "image/png",
+      });
+      expect(photoFiles.delete).toHaveBeenCalledWith("old.jpg");
+    });
+
+    test("setPhoto removes the new file when the row update fails", () => {
+      repo.updatePhoto.mockImplementation(() => {
+        throw new Error(ErrorMessages.DB_OPERATION_FAILED);
+      });
+      expect(() => service.setPhoto(1, "image/png", bytes)).toThrow(
+        ErrorMessages.DB_OPERATION_FAILED,
+      );
+      expect(photoFiles.delete).toHaveBeenCalledWith("new.png");
+    });
+
+    test("deletePhoto clears both columns before removing the file", () => {
+      repo.getById.mockReturnValue(
+        row({ photo_file: "old.jpg", photo_content_type: "image/jpeg" }),
+      );
+      expect(service.deletePhoto(1)).toEqual({ has_photo: false });
+      expect(repo.updatePhoto).toHaveBeenCalledWith(1, {
+        photo_file: null,
+        photo_content_type: null,
+      });
+      expect(photoFiles.delete).toHaveBeenCalledWith("old.jpg");
+    });
+
+    test("deletePhoto rejects a variant without a photo", () => {
+      expect(() => service.deletePhoto(1)).toThrow(
+        ErrorMessages.ITEM_NOT_FOUND,
+      );
+    });
+
+    test("photo operations remain available on a hidden variant", () => {
+      repo.getById.mockReturnValue(
+        row({
+          deleted_at: new Date(),
+          photo_file: "old.jpg",
+          photo_content_type: "image/jpeg",
+        }),
+      );
+      expect(service.getPhoto(1).bytes).toEqual(bytes);
+      service.setPhoto(1, "image/png", bytes);
+      service.deletePhoto(1);
+      expect(repo.updatePhoto).toHaveBeenCalledTimes(2);
+    });
+
+    test("hard delete removes the photo file while soft delete keeps it", () => {
+      repo.getById.mockReturnValue(
+        row({ photo_file: "old.jpg", photo_content_type: "image/jpeg" }),
+      );
+      service.delete(1);
+      expect(photoFiles.delete).toHaveBeenCalledWith("old.jpg");
+
+      jest.clearAllMocks();
+      repo.getById.mockReturnValue(
+        row({ photo_file: "old.jpg", photo_content_type: "image/jpeg" }),
+      );
+      supplyService.getAllByVariant.mockReturnValue([{} as SupplySchema]);
+      service.delete(1);
+      expect(photoFiles.delete).not.toHaveBeenCalled();
+    });
+
+    test("restore leaves the photo untouched", () => {
+      repo.getById.mockReturnValue(
+        row({
+          deleted_at: new Date(),
+          photo_file: "old.jpg",
+          photo_content_type: "image/jpeg",
+        }),
+      );
+      service.restore(1);
+      expect(repo.updatePhoto).not.toHaveBeenCalled();
+      expect(photoFiles.delete).not.toHaveBeenCalled();
+    });
+
+    test("lists and details expose has_photo", () => {
+      repo.getAll.mockReturnValue([
+        row({ photo_file: "old.jpg", photo_content_type: "image/jpeg" }),
+      ]);
+      expect(service.getAll({ includeHidden: true })[0]!.has_photo).toBe(true);
+      repo.getById.mockReturnValue(row());
+      expect(service.get(1).has_photo).toBe(false);
     });
   });
 });
