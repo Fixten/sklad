@@ -25,6 +25,7 @@ docs and dictate changes.
 - Chages to the docs should always be motivated by desision\design\new task implementation.
 - Use command from package.json files for tsc\linting\test, never emit tsc results into project's source files.
 - Run heavy test commands one at a time, standalone: no other commands in parallel. Heavy = frontend browser tests, frontend VRT, Playwright e2e, e2e backend tests. Unit/lint/typecheck may batch together, but never during a heavy run.
+- make sure there are no orphant servers left are testing is done.
 
 # Skills
 

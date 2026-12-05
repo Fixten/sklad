@@ -29,3 +29,12 @@ export function bodyOf(res: Response): Row {
 export function listOf(res: Response): Row[] {
   return res.body as Row[];
 }
+
+export function supplyBatchBody(input: Record<string, unknown>) {
+  const { supplier_id, description, ...item } = input;
+  return {
+    ...(supplier_id !== undefined ? { supplier_id } : {}),
+    ...(description !== undefined ? { description } : {}),
+    items: [item],
+  };
+}

@@ -72,7 +72,13 @@ async function seedSupply(
   request: APIRequestContext,
   data: Record<string, unknown>,
 ) {
-  return post<IdRow>(request, "supply", data);
+  const { supplier_id, description, ...item } = data;
+  const rows = await post<IdRow[]>(request, "supply", {
+    ...(supplier_id !== undefined ? { supplier_id } : {}),
+    ...(description !== undefined ? { description } : {}),
+    items: [item],
+  });
+  return rows[0]!;
 }
 
 async function pickOption(page: Page, label: string, option: string) {

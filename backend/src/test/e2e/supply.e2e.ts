@@ -7,7 +7,7 @@ import { productItemSchema } from "@/features/product/productItem.schema.js";
 import { productTemplateSchema } from "@/features/product/productTemplate.schema.js";
 import { supplyConsumptionSchema } from "@/features/supplyConsumption/supplyConsumption.schema.js";
 
-import { bodyOf, listOf, Row } from "../e2eHelpers.js";
+import { bodyOf, listOf, Row, supplyBatchBody } from "../e2eHelpers.js";
 import { bootstrap, truncate } from "../e2eSetup.js";
 
 interface CatalogVariant {
@@ -60,7 +60,10 @@ async function createSupply(
   app: Express,
   supply: Record<string, unknown>,
 ): Promise<Row> {
-  return bodyOf(await request(app).post("/api/supply").send(supply));
+  const res = await request(app)
+    .post("/api/supply")
+    .send(supplyBatchBody(supply));
+  return (res.body as Row[])[0]!;
 }
 
 async function consume(
@@ -246,6 +249,79 @@ describe("supplier and supply e2e", () => {
       expect(created.unit_purchase_cost).toBe(100.4);
     });
 
+    test("creates multiple supplies in one batch with shared fields", async () => {
+      const pieces = await createCatalog(app, "Pieces");
+      const meters = await createCatalog(app, "Meters", "meters");
+      const supplier = await createSupplier(app);
+
+      const res = await request(app)
+        .post("/api/supply")
+        .send({
+          supplier_id: supplier.id,
+          description: "shared",
+          items: [
+            {
+              material_variant_id: pieces.variant.id,
+              purchase_price: "120.129",
+              quantity: 10,
+            },
+            {
+              material_variant_id: meters.variant.id,
+              purchase_price: "125.50",
+              quantity: "1.250",
+            },
+          ],
+        });
+
+      expect(res.status).toBe(200);
+      const rows = listOf(res);
+      expect(rows).toHaveLength(2);
+      expect(rows[0]).toMatchObject({
+        material_variant_id: pieces.variant.id,
+        supplier_id: supplier.id,
+        description: "shared",
+        purchase_price: 120.12,
+        quantity: 10,
+        unit: "pieces",
+      });
+      expect(rows[1]).toMatchObject({
+        material_variant_id: meters.variant.id,
+        supplier_id: supplier.id,
+        description: "shared",
+        purchase_price: 125.5,
+        quantity: 1.25,
+        unit: "meters",
+      });
+    });
+
+    test("rejects an empty batch and an invalid later item without creating rows", async () => {
+      const { variant } = await createCatalog(app);
+
+      const empty = await request(app).post("/api/supply").send({ items: [] });
+      expect(empty.status).toBe(400);
+
+      const mixed = await request(app)
+        .post("/api/supply")
+        .send({
+          description: "batch",
+          items: [
+            {
+              material_variant_id: variant.id,
+              purchase_price: 10,
+              quantity: 1,
+            },
+            {
+              material_variant_id: 999,
+              purchase_price: 10,
+              quantity: 1,
+            },
+          ],
+        });
+      expect(mixed.status).toBe(404);
+      expect(bodyOf(mixed).message).toBe("Item was not found");
+      expect(listOf(await request(app).get("/api/supply"))).toHaveLength(0);
+    });
+
     test("lists supplies and filters them by variant and supplier", async () => {
       const { variant } = await createCatalog(app);
       const supplier = await createSupplier(app);
@@ -285,7 +361,13 @@ describe("supplier and supply e2e", () => {
     test("rejects a supply for a missing or deleted variant", async () => {
       const missing = await request(app)
         .post("/api/supply")
-        .send({ material_variant_id: 999, purchase_price: 120, quantity: 10 });
+        .send(
+          supplyBatchBody({
+            material_variant_id: 999,
+            purchase_price: 120,
+            quantity: 10,
+          }),
+        );
       expect(missing.status).toBe(404);
 
       const hardDeleted = await createCatalog(app);
@@ -304,11 +386,15 @@ describe("supplier and supply e2e", () => {
         `/api/material-variant/${String(softDeleted.variant.id)}`,
       );
 
-      const deleted = await request(app).post("/api/supply").send({
-        material_variant_id: softDeleted.variant.id,
-        purchase_price: 120,
-        quantity: 10,
-      });
+      const deleted = await request(app)
+        .post("/api/supply")
+        .send(
+          supplyBatchBody({
+            material_variant_id: softDeleted.variant.id,
+            purchase_price: 120,
+            quantity: 10,
+          }),
+        );
       expect(deleted.status).toBe(409);
       expect(bodyOf(deleted).message).toBe("Referenced record is deleted");
     });
@@ -316,48 +402,70 @@ describe("supplier and supply e2e", () => {
     test("rejects an empty required variant with 400", async () => {
       const res = await request(app)
         .post("/api/supply")
-        .send({ material_variant_id: "", purchase_price: 120, quantity: 10 });
+        .send(
+          supplyBatchBody({
+            material_variant_id: "",
+            purchase_price: 120,
+            quantity: 10,
+          }),
+        );
       expect(res.status).toBe(400);
     });
 
     test("rejects a non-positive quantity and a negative price", async () => {
       const { variant } = await createCatalog(app);
 
-      const zero = await request(app).post("/api/supply").send({
-        material_variant_id: variant.id,
-        purchase_price: 120,
-        quantity: 0,
-      });
+      const zero = await request(app)
+        .post("/api/supply")
+        .send(
+          supplyBatchBody({
+            material_variant_id: variant.id,
+            purchase_price: 120,
+            quantity: 0,
+          }),
+        );
       expect(zero.status).toBe(400);
       expect(bodyOf(zero).message).toBe("Quantity must be greater than zero");
 
-      const negative = await request(app).post("/api/supply").send({
-        material_variant_id: variant.id,
-        purchase_price: "-1",
-        quantity: 1,
-      });
+      const negative = await request(app)
+        .post("/api/supply")
+        .send(
+          supplyBatchBody({
+            material_variant_id: variant.id,
+            purchase_price: "-1",
+            quantity: 1,
+          }),
+        );
       expect(negative.status).toBe(400);
       expect(bodyOf(negative).message).toBe("Price cannot be negative");
     });
 
     test("rejects quantities exceeding the precision of the variant unit", async () => {
       const { variant } = await createCatalog(app);
-      const fractional = await request(app).post("/api/supply").send({
-        material_variant_id: variant.id,
-        purchase_price: 120,
-        quantity: 1.5,
-      });
+      const fractional = await request(app)
+        .post("/api/supply")
+        .send(
+          supplyBatchBody({
+            material_variant_id: variant.id,
+            purchase_price: 120,
+            quantity: 1.5,
+          }),
+        );
       expect(fractional.status).toBe(400);
       expect(bodyOf(fractional).message).toBe(
         "Value has more decimal places than allowed",
       );
 
       const meters = await createCatalog(app, "2", "meters");
-      const tooPrecise = await request(app).post("/api/supply").send({
-        material_variant_id: meters.variant.id,
-        purchase_price: 120,
-        quantity: "1.2500",
-      });
+      const tooPrecise = await request(app)
+        .post("/api/supply")
+        .send(
+          supplyBatchBody({
+            material_variant_id: meters.variant.id,
+            purchase_price: 120,
+            quantity: "1.2500",
+          }),
+        );
       expect(tooPrecise.status).toBe(400);
     });
 
@@ -516,26 +624,34 @@ describe("supplier and supply e2e", () => {
     test("rejects a missing supplier but accepts a soft-deleted one", async () => {
       const { variant } = await createCatalog(app);
 
-      const missing = await request(app).post("/api/supply").send({
-        material_variant_id: variant.id,
-        purchase_price: 10,
-        quantity: 1,
-        supplier_id: 999,
-      });
+      const missing = await request(app)
+        .post("/api/supply")
+        .send(
+          supplyBatchBody({
+            material_variant_id: variant.id,
+            purchase_price: 10,
+            quantity: 1,
+            supplier_id: 999,
+          }),
+        );
       expect(missing.status).toBe(404);
       expect(bodyOf(missing).message).toBe("Item was not found");
 
       const gone = await createReferencedSupplier(app, "Plywood Co", "Birch");
       await request(app).delete(`/api/supplier/${String(gone.id)}`);
 
-      const created = await request(app).post("/api/supply").send({
-        material_variant_id: variant.id,
-        purchase_price: 10,
-        quantity: 1,
-        supplier_id: gone.id,
-      });
+      const created = await request(app)
+        .post("/api/supply")
+        .send(
+          supplyBatchBody({
+            material_variant_id: variant.id,
+            purchase_price: 10,
+            quantity: 1,
+            supplier_id: gone.id,
+          }),
+        );
       expect(created.status).toBe(200);
-      expect(bodyOf(created).supplier_id).toBe(gone.id);
+      expect((created.body as Row[])[0]!.supplier_id).toBe(gone.id);
 
       const switching = await request(app)
         .patch(`/api/supply/${String(gone.supplyId)}`)

@@ -3,7 +3,7 @@ import request from "supertest";
 
 import DbSingleton from "@/db/index.js";
 
-import { bodyOf, listOf, Row } from "../e2eHelpers.js";
+import { bodyOf, listOf, Row, supplyBatchBody } from "../e2eHelpers.js";
 import { bootstrap, truncate } from "../e2eSetup.js";
 
 interface MaterialType extends Row {
@@ -362,13 +362,19 @@ describe("catalog e2e", () => {
       const type = await createType(app);
       const material = await createMaterial(app, type.id);
       const variant = await createVariant(app, material.id);
-      const supply = bodyOf(
-        await request(app).post("/api/supply").send({
-          quantity: 5,
-          purchase_price: 100,
-          material_variant_id: variant.id,
-        }),
-      );
+      const supply = (
+        (
+          await request(app)
+            .post("/api/supply")
+            .send(
+              supplyBatchBody({
+                quantity: 5,
+                purchase_price: 100,
+                material_variant_id: variant.id,
+              }),
+            )
+        ).body as Row[]
+      )[0]!;
       await request(app).delete(`/api/material-variant/${String(variant.id)}`);
 
       const res = await request(app).post(
@@ -389,11 +395,15 @@ describe("catalog e2e", () => {
       const type = await createType(app, "Wood");
       const material = await createMaterial(app, type.id, "Oak");
       const variant = await createVariant(app, material.id, "Oak plank");
-      await request(app).post("/api/supply").send({
-        quantity: 5,
-        purchase_price: 100,
-        material_variant_id: variant.id,
-      });
+      await request(app)
+        .post("/api/supply")
+        .send(
+          supplyBatchBody({
+            quantity: 5,
+            purchase_price: 100,
+            material_variant_id: variant.id,
+          }),
+        );
       await request(app).delete(`/api/material-variant/${String(variant.id)}`);
 
       const reserved = await request(app)

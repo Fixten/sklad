@@ -24,6 +24,23 @@ async function postRow(
   return response.json() as Promise<Row>;
 }
 
+async function postSupply(
+  request: APIRequestContext,
+  data: Record<string, unknown>,
+): Promise<Row> {
+  const { supplier_id, description, ...item } = data;
+  const response = await request.post(`${api}/supply`, {
+    data: {
+      ...(supplier_id !== undefined ? { supplier_id } : {}),
+      ...(description !== undefined ? { description } : {}),
+      items: [item],
+    },
+  });
+  expect(response.ok()).toBeTruthy();
+  const rows = (await response.json()) as Row[];
+  return rows[0]!;
+}
+
 const searchField = (page: Page) =>
   page.locator('input[placeholder="Найти..."]');
 
@@ -117,7 +134,7 @@ test("variant edit renames variant and keeps unit read-only", async ({
   request,
 }) => {
   const { variant } = await seedCatalog(request);
-  await postRow(request, "supply", {
+  await postSupply(request, {
     quantity: 2,
     purchase_price: 100,
     material_variant_id: variant.id,

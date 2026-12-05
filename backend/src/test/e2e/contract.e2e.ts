@@ -70,7 +70,10 @@ describe("contract e2e", () => {
       ],
       [
         "/api/supply",
-        { material_variant_id: 1, quantity: 1, purchase_price: 1, extra: true },
+        {
+          items: [{ material_variant_id: 1, quantity: 1, purchase_price: 1 }],
+          extra: true,
+        },
       ],
       ["/api/supplier", { name: "Timber Co", extra: true }],
       ["/api/settings", { work_hour_cost: 100, extra: true }],
