@@ -448,7 +448,9 @@ Examples include:
 - deleting/soft-deleting Supplies
 - operations that affect historical Product Item cost
 
-A transaction should contain the complete logical operation rather than individual database writes being committed independently. Since only repositories open transactions, "the complete logical operation" has to fit in a single repository method — a service that needs atomicity calls that one method and supplies the business decision to it, rather than sequencing the writes itself across the layer boundary.
+A transaction should contain the complete logical operation rather than individual database writes being committed independently.
+
+For a single-feature operation, the owning repository may open the transaction and execute the full operation in one repository method. For a cross-feature operation, the orchestrating service may open the transaction boundary and compose owning feature services (service-to-service). Each participating repository writes only its own tables and accepts the transaction context when provided, so all writes commit atomically in one transaction. Services do not execute SQL.
 
 The database is the source of truth for persisted application state.
 
@@ -709,10 +711,10 @@ Business rules must not depend on frontend behavior.
 
 Multi-record changes should be atomic.
 
-- **A transaction belongs to a repository.**.
-- **A service decides; it does not transact.**
-
-A transaction body must be `sync`.
+- **A service decides; a repository executes SQL.** Services contain business decisions and orchestration, not SQL or table writes.
+- **Single-feature operation:** the owning repository opens the transaction and performs the complete operation in one method.
+- **Cross-feature operation:** the orchestrating service may open the transaction boundary through a shared db transaction runner, then calls owning feature services/repositories. Each repository writes only its own tables and accepts the transaction context when participating.
+- **A transaction body must be `sync`.**
 
 ### Avoid premature abstraction
 
@@ -726,36 +728,37 @@ Future capabilities such as authentication, additional users, reporting, or inte
 
 ## 20. Architectural Decisions
 
-| Decision               | Choice                                                                                      |
-| ---------------------- | ------------------------------------------------------------------------------------------- |
-| Architecture           | Modular monolithic web application                                                          |
-| Repository             | pnpm monorepo                                                                               |
-| Language               | TypeScript                                                                                  |
-| Backend                | Node.js + Express                                                                           |
-| Frontend               | React + Vite                                                                                |
-| API                    | REST                                                                                        |
-| Database               | SQLite                                                                                      |
-| Database access        | Drizzle                                                                                     |
-| Backend organization   | Feature-based                                                                               |
-| Backend module pattern | Schema / Repository / Service / Router                                                      |
-| Frontend organization  | Feature-based                                                                               |
-| UI                     | shadcn/ui                                                                                   |
-| Deployment             | Docker Compose                                                                              |
-| Runtime environment    | Private LAN / home server                                                                   |
-| Authentication         | Not currently required                                                                      |
-| Configuration          | Environment variables + feature flags                                                       |
-| Timezone               | User-local presentation of technical timestamps                                             |
-| Currency               | RUB                                                                                         |
-| Monetary storage       | Integer kopecks                                                                             |
-| Material stock         | Derived from Supplies                                                                       |
-| Material Variant stock | Derived on read from active Supplies                                                        |
-| Product stock          | Derived from Product Items                                                                  |
-| Deletion policy        | Default hard delete; soft delete only when entity has historical references (e.g. Supplies) |
-| Table ownership        | Every table written only by its owning feature's repository (§5)                            |
-| Service dependencies   | One direction only: `materialType → material → materialVariant → supply` (§5)               |
-| Material consumption   | Explicit historical records                                                                 |
-| Status history         | Explicit historical records                                                                 |
-| API contracts          | Shared package planned                                                                      |
+| Decision               | Choice                                                                                                                             |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Architecture           | Modular monolithic web application                                                                                                 |
+| Repository             | pnpm monorepo                                                                                                                      |
+| Language               | TypeScript                                                                                                                         |
+| Backend                | Node.js + Express                                                                                                                  |
+| Frontend               | React + Vite                                                                                                                       |
+| API                    | REST                                                                                                                               |
+| Database               | SQLite                                                                                                                             |
+| Database access        | Drizzle                                                                                                                            |
+| Backend organization   | Feature-based                                                                                                                      |
+| Backend module pattern | Schema / Repository / Service / Router                                                                                             |
+| Frontend organization  | Feature-based                                                                                                                      |
+| UI                     | shadcn/ui                                                                                                                          |
+| Deployment             | Docker Compose                                                                                                                     |
+| Runtime environment    | Private LAN / home server                                                                                                          |
+| Authentication         | Not currently required                                                                                                             |
+| Configuration          | Environment variables + feature flags                                                                                              |
+| Timezone               | User-local presentation of technical timestamps                                                                                    |
+| Currency               | RUB                                                                                                                                |
+| Monetary storage       | Integer kopecks                                                                                                                    |
+| Material stock         | Derived from Supplies                                                                                                              |
+| Material Variant stock | Derived on read from active Supplies                                                                                               |
+| Product stock          | Derived from Product Items                                                                                                         |
+| Deletion policy        | Default hard delete; soft delete only when entity has historical references (e.g. Supplies)                                        |
+| Table ownership        | Every table written only by its owning feature's repository (§5)                                                                   |
+| Transactions           | Single-feature: repository-owned. Cross-feature: service opens tx boundary, repos write own tables with tx context (§12, §19, §21) |
+| Service dependencies   | One direction only: `materialType → material → materialVariant → supply` (§5)                                                      |
+| Material consumption   | Explicit historical records                                                                                                        |
+| Status history         | Explicit historical records                                                                                                        |
+| API contracts          | Shared package planned                                                                                                             |
 
 ---
 
@@ -769,6 +772,9 @@ This applies clearly to material consumption and status history and should be co
 
 ### Cross-entity business operations
 
-Operations involving multiple entities should be decided by a service and committed by a repository in a single database transaction where consistency requires it. The service supplies the decision, not the transaction: it calls one repository method that owns the whole unit of work.
+Operations involving multiple entities should be decided by a service and committed atomically in a single database transaction where consistency requires it.
+
+- **Single-feature operation:** the service calls one owning repository method that opens the transaction and owns the whole unit of work.
+- **Cross-feature operation:** the orchestrating service opens the transaction boundary, makes the business decision, and composes owning feature services (service-to-service). Participating repositories receive the transaction context and write only their own tables. The service does not execute SQL and does not interleave non-atomic writes outside the transaction.
 
 The architecture should remain pragmatic: the existing feature-based `schema / repository / service / router` pattern is preferred over introducing a more elaborate domain architecture without a concrete need.
