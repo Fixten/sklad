@@ -121,10 +121,15 @@ test("variant supply action preselects catalog fields", async ({
   await expect(page).toHaveURL(
     `/materials/supply?variant=${String(variant.id)}`,
   );
-  await expect(page.getByLabel("Тип")).toHaveValue(type.name);
-  await expect(page.getByLabel("Материал")).toHaveValue(material.name);
-  await expect(page.getByLabel("Вариант")).toHaveValue(variant.name);
-  await expect(page.getByRole("combobox", { name: /Единица/ })).toContainText(
+  const row = page.locator("section").first();
+  await expect(row.getByLabel("Тип", { exact: true })).toHaveValue(type.name);
+  await expect(row.getByLabel("Материал", { exact: true })).toHaveValue(
+    material.name,
+  );
+  await expect(row.getByLabel("Вариант", { exact: true })).toHaveValue(
+    variant.name,
+  );
+  await expect(row.getByRole("combobox", { name: /Единица/ })).toContainText(
     "штука",
   );
 });

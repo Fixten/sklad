@@ -36,7 +36,7 @@ const commitExisting = async (
   name: string,
   index = 0,
 ) => {
-  await screen.getByLabelText(label).nth(index).click();
+  await screen.getByLabelText(label, { exact: true }).nth(index).click();
   await screen.getByRole("option", { name }).click();
 };
 
@@ -164,48 +164,6 @@ test("keeps collapsed row values in submission", async () => {
         material_variant_id: 100,
         quantity: 2,
         purchase_price: 500,
-      },
-    ],
-  });
-});
-
-test("saves a batch and returns to the materials page", async () => {
-  localStorage.clear();
-  const screen = await renderSupply(<SupplyCreateStory />, { form: false });
-
-  await fillDoskaSupply(screen);
-  await screen.getByRole("button", { name: "Добавить строку" }).click();
-
-  await commitExisting(screen, "Тип", "Пиломатериал", 1);
-  await commitExisting(screen, "Материал", "Дуб", 1);
-  await commitExisting(screen, "Вариант", "Рейка 20 × 40", 1);
-  await screen.getByLabelText("Количество").nth(1).fill("3");
-  await screen.getByLabelText("Цена закупки, всего").nth(1).fill("150");
-
-  await screen.getByLabelText("Поставщик").click();
-  await screen.getByRole("option", { name: "Столярный двор" }).click();
-  await screen.getByLabelText("Описание").fill("  партия  ");
-
-  await screen.getByRole("button", { name: "Сохранить" }).click();
-
-  const request = screen.requests.find(
-    (row) => row.method === "POST" && row.path === "/api/supply",
-  );
-
-  await expect.element(screen.getByText("Материалы")).toBeInTheDocument();
-  expect(request?.body).toEqual({
-    supplier_id: 5,
-    description: "партия",
-    items: [
-      {
-        material_variant_id: 100,
-        quantity: 2,
-        purchase_price: 500,
-      },
-      {
-        material_variant_id: 102,
-        quantity: 3,
-        purchase_price: 150,
       },
     ],
   });

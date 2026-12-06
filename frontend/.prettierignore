@@ -1,5 +1,6 @@
 src/api/schema.d.ts
 dist
+dist-e2e
 node_modules
 .vitest
 storybook-static

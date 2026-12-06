@@ -54,6 +54,21 @@ test("selects an existing option", async () => {
   await expect.element(screen.getByRole("listbox")).not.toBeInTheDocument();
 });
 
+test("associates the label with the input on render", async () => {
+  const screen = await render(
+    <OptionPicker
+      label="Материал"
+      options={options}
+      value="101"
+      onSelect={vi.fn()}
+    />,
+  );
+
+  await expect
+    .element(screen.getByLabelText("Материал"))
+    .toHaveAttribute("role", "combobox");
+});
+
 test("derives display from committed value", async () => {
   const screen = await render(
     <OptionPicker

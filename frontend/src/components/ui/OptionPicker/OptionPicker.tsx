@@ -1,5 +1,5 @@
 import type { ComboboxRootChangeEventDetails } from "@base-ui/react";
-import { useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 
 import {
   Combobox,
@@ -10,11 +10,9 @@ import {
   ComboboxList,
   useComboboxFilter,
 } from "@base/combobox";
-import { Field, FieldDescription, FieldError } from "@base/field";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@base/field";
 import { InputGroupAddon } from "@base/input-group";
 import { Spinner } from "@ui/Spinner";
-
-import OptionPickerLabel from "./OptionPickerLabel";
 
 export interface OptionPickerOption {
   value: string;
@@ -58,7 +56,7 @@ function getSelectedOption(options: OptionPickerOption[], value?: string) {
 }
 
 export default function OptionPicker(props: OptionPickerProps) {
-  const inputRef = useRef<HTMLInputElement>(null);
+  const fieldId = useId();
   const hintId = useId();
   const errorId = useId();
   const [query, setQuery] = useState("");
@@ -100,7 +98,7 @@ export default function OptionPicker(props: OptionPickerProps) {
 
   return (
     <Field>
-      <OptionPickerLabel inputRef={inputRef}>{props.label}</OptionPickerLabel>
+      <FieldLabel htmlFor={fieldId}>{props.label}</FieldLabel>
       <Combobox
         value={selectedOption}
         onValueChange={onSelect}
@@ -111,7 +109,7 @@ export default function OptionPicker(props: OptionPickerProps) {
         filter={onFilter}
       >
         <ComboboxInput
-          ref={inputRef}
+          id={fieldId}
           placeholder={props.placeholder}
           aria-describedby={describedBy}
           aria-invalid={props.error ? true : undefined}

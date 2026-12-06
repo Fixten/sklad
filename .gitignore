@@ -7,6 +7,7 @@ note.md
 data
 backups
 dist
+dist-e2e
 coverage
 .vitest
 storybook-static

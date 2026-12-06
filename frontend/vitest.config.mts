@@ -44,6 +44,7 @@ export default defineConfig({
           name: "browser",
           include: ["src/**/*.browser.{test,spec}.tsx"],
           setupFiles: ["./src/test/browser.setup.ts"],
+          maxWorkers: 2,
           testTimeout: 5000,
           browser: {
             enabled: true,
