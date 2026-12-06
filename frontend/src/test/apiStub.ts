@@ -9,13 +9,16 @@ export interface RecordedRequest {
   body: unknown;
 }
 
-type Operation = "get" | "post" | "patch" | "delete";
+type Operation = "get" | "post" | "patch" | "put" | "delete";
+
+type StubBody<P extends keyof paths, M extends Operation> =
+  JsonBody<P, M> extends never ? unknown : JsonBody<P, M>;
 
 type Reply<P extends keyof paths, M extends Operation> =
   JsonResponse<P, M> | Response;
 
 type Handler<P extends keyof paths, M extends Operation> = (request: {
-  body: JsonBody<P, M>;
+  body: StubBody<P, M>;
   search: URLSearchParams;
   path: string;
 }) => Reply<P, M> | Promise<Reply<P, M>>;
@@ -83,9 +86,8 @@ export const createApiStub = (routes: Routes) => {
     const url = new URL(href);
     const pathname = decodeURIComponent(url.pathname);
     const method = (init?.method ?? "GET").toUpperCase();
-    const body: unknown = init?.body
-      ? JSON.parse(init.body as string)
-      : undefined;
+    const body: unknown =
+      typeof init?.body === "string" ? JSON.parse(init.body) : init?.body;
 
     requests.push({
       path: url.pathname,

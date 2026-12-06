@@ -7,6 +7,8 @@ const userMessages: Record<string, string> = {
   [ErrorMessages.REFERENCED_ITEM_DELETED]:
     "Скрыто, восстановите, чтобы продолжить.",
   [ErrorMessages.VARIANT_ALREADY_IN_TEMPLATE]: "Этот вариант уже добавлен.",
+  [ErrorMessages.PHOTO_TYPE_NOT_SUPPORTED]: "Неподдерживаемый тип изображения.",
+  [ErrorMessages.PHOTO_TOO_LARGE]: "Изображение больше 5 МБ.",
 };
 
 export const userMessage = (message: string) =>

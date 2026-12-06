@@ -51,6 +51,21 @@ export default class Api<P extends ApiPath> {
     );
   }
 
+  put(body: BodyInit, contentType: string, id: Id) {
+    return fetchApi<JsonResponse<ItemPath<P>, "put">>(
+      this.getUrlWithId(id),
+      "PUT",
+      body,
+      { contentType },
+    );
+  }
+
+  getRaw(id: Id) {
+    return fetchApi<Blob>(this.getUrlWithId(id), "GET", undefined, {
+      binaryResponse: true,
+    });
+  }
+
   remove(id: Id) {
     return fetchApi<JsonResponse<ItemPath<P>, "delete">>(
       this.getUrlWithId(id),

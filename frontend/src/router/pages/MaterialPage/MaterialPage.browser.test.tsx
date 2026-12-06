@@ -921,6 +921,7 @@ test("keeps a hidden material selectable but omits it from a variant PATCH", asy
         unit: "pieces",
         material_id: 12,
         created_at: "2026-01-01T00:00:00.000Z",
+        has_photo: false,
       },
     ],
   });

@@ -17,6 +17,7 @@ const variant: VariantModel & { unit_locked: boolean } = {
   unit: "meters",
   material_id: 10,
   created_at: createdAt,
+  has_photo: false,
   unit_locked: false,
 };
 
@@ -41,6 +42,14 @@ const stubApi = () =>
     },
     "/api/material-variant/restore/{id}": {
       post: () => variant,
+    },
+    "/api/material-variant/photo/{id}": {
+      get: () =>
+        new Response("image", {
+          headers: { "Content-Type": "image/png" },
+        }),
+      put: () => ({ has_photo: true }),
+      delete: () => ({ has_photo: false }),
     },
   });
 
@@ -118,6 +127,42 @@ describe("VariantApi", () => {
     expect(requests.at(-1)).toMatchObject({
       path: "/api/material-variant/restore/100",
       method: "POST",
+    });
+  });
+
+  it("getPhoto() downloads the variant photo", async () => {
+    const requests = stubApi();
+
+    const blob = await api.getPhoto(100);
+    await expect(blob.text()).resolves.toBe("image");
+
+    expect(requests.at(-1)).toMatchObject({
+      path: "/api/material-variant/photo/100",
+      method: "GET",
+    });
+  });
+
+  it("putPhoto() uploads raw bytes with the file type", async () => {
+    const requests = stubApi();
+    const file = new Blob(["image"], { type: "image/png" });
+
+    await expect(api.putPhoto(100, file)).resolves.toEqual({ has_photo: true });
+
+    expect(requests.at(-1)).toMatchObject({
+      path: "/api/material-variant/photo/100",
+      method: "PUT",
+      body: file,
+    });
+  });
+
+  it("deletePhoto() removes the variant photo", async () => {
+    const requests = stubApi();
+
+    await expect(api.deletePhoto(100)).resolves.toEqual({ has_photo: false });
+
+    expect(requests.at(-1)).toMatchObject({
+      path: "/api/material-variant/photo/100",
+      method: "DELETE",
     });
   });
 });

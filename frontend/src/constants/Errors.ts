@@ -6,4 +6,6 @@ export enum ErrorMessages {
   VARIANT_ALREADY_IN_TEMPLATE = "Variant is already in this template",
   INVALID_JSON_RESPONSE = "Invalid JSON response",
   REQUEST_TIMEOUT = "REQUEST TIMED OUT",
+  PHOTO_TYPE_NOT_SUPPORTED = "Photo type is not supported",
+  PHOTO_TOO_LARGE = "Photo is larger than 5 MB",
 }

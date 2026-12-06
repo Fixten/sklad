@@ -118,6 +118,7 @@ export const catalogFixtures = {
       unit: "meters",
       material_id: 10,
       created_at: "2026-01-01T00:00:00.000Z",
+      has_photo: false,
     },
     {
       id: 101,
@@ -125,6 +126,7 @@ export const catalogFixtures = {
       unit: "pieces",
       material_id: 11,
       created_at: "2026-01-01T00:00:00.000Z",
+      has_photo: false,
     },
     {
       id: 102,
@@ -132,6 +134,7 @@ export const catalogFixtures = {
       unit: "pieces",
       material_id: 10,
       created_at: "2026-01-01T00:00:00.000Z",
+      has_photo: false,
       deleted_at: "2026-01-02T00:00:00.000Z",
     },
     {
@@ -140,6 +143,7 @@ export const catalogFixtures = {
       unit: "pieces",
       material_id: 13,
       created_at: "2026-01-01T00:00:00.000Z",
+      has_photo: false,
     },
     {
       id: 104,
@@ -147,6 +151,7 @@ export const catalogFixtures = {
       unit: "meters",
       material_id: 10,
       created_at: "2026-01-01T00:00:00.000Z",
+      has_photo: false,
     },
     {
       id: 105,
@@ -154,6 +159,7 @@ export const catalogFixtures = {
       unit: "meters",
       material_id: 10,
       created_at: "2026-01-01T00:00:00.000Z",
+      has_photo: false,
     },
     {
       id: 106,
@@ -161,6 +167,7 @@ export const catalogFixtures = {
       unit: "pieces",
       material_id: 10,
       created_at: "2026-01-01T00:00:00.000Z",
+      has_photo: false,
     },
   ],
   supplies: catalogSupplies,
@@ -238,6 +245,7 @@ export const pageRoutes = (fixtures: PageFixtures = {}) => {
           material_id: Number(body.material_id),
           created_at: "2026-04-01T10:00:00.000Z",
           updated_at: "2026-04-01T10:00:00.000Z",
+          has_photo: false,
           deleted_at: null,
         };
         variants.push(row);

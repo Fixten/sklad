@@ -21,6 +21,7 @@ const variants: Schemas["MaterialVariant"][] = [
     unit: "meters",
     material_id: 10,
     created_at: createdAt,
+    has_photo: false,
   },
   {
     id: 101,
@@ -28,6 +29,7 @@ const variants: Schemas["MaterialVariant"][] = [
     unit: "meters",
     material_id: 10,
     created_at: createdAt,
+    has_photo: false,
   },
   {
     id: 102,
@@ -35,6 +37,7 @@ const variants: Schemas["MaterialVariant"][] = [
     unit: "pieces",
     material_id: 10,
     created_at: createdAt,
+    has_photo: false,
   },
 ];
 

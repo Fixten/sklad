@@ -54,6 +54,17 @@ describe("getServerError", () => {
     expect(error.message).toBe("Скрыто, восстановите, чтобы продолжить.");
   });
 
+  it("maps photo upload failures to user copy", () => {
+    expect(
+      getServerError(415, {
+        message: ErrorMessages.PHOTO_TYPE_NOT_SUPPORTED,
+      }).message,
+    ).toBe("Неподдерживаемый тип изображения.");
+    expect(
+      getServerError(413, { message: ErrorMessages.PHOTO_TOO_LARGE }).message,
+    ).toBe("Изображение больше 5 МБ.");
+  });
+
   it.each([
     ["null body", null],
     ["non-object body", "nope"],

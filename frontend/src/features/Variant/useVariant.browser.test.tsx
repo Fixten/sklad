@@ -16,6 +16,7 @@ const routes = {
         unit: "meters",
         material_id: 10,
         created_at: "2026-01-01T00:00:00Z",
+        has_photo: false,
       },
       {
         id: 101,
@@ -23,6 +24,7 @@ const routes = {
         unit: "meters",
         material_id: 10,
         created_at: "2026-01-01T00:00:00Z",
+        has_photo: false,
         deleted_at: "2026-01-01T00:00:00Z",
       },
     ],

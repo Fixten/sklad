@@ -8,6 +8,7 @@ import type {
 
 export default class VariantApi {
   private api = new Api("/api/material-variant");
+  private photos = new Api("/api/material-variant/photo/{id}");
 
   get = (id: number) => {
     return this.api.get(id);
@@ -31,5 +32,17 @@ export default class VariantApi {
 
   restore = (variantId: number) => {
     return this.api.restore(variantId);
+  };
+
+  getPhoto = (variantId: number) => {
+    return this.photos.getRaw(variantId);
+  };
+
+  putPhoto = (variantId: number, file: Blob) => {
+    return this.photos.put(file, file.type, variantId);
+  };
+
+  deletePhoto = (variantId: number) => {
+    return this.photos.remove(variantId);
   };
 }

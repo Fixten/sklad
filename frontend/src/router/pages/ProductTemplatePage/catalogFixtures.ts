@@ -46,6 +46,7 @@ export const catalogFixtures = {
       unit: "meters",
       material_id: 10,
       created_at: "2026-01-01T00:00:00.000Z",
+      has_photo: false,
     },
     {
       id: 101,
@@ -53,6 +54,7 @@ export const catalogFixtures = {
       unit: "pieces",
       material_id: 11,
       created_at: "2026-01-01T00:00:00.000Z",
+      has_photo: false,
     },
     {
       id: 102,
@@ -60,6 +62,7 @@ export const catalogFixtures = {
       unit: "pieces",
       material_id: 10,
       created_at: "2026-01-01T00:00:00.000Z",
+      has_photo: false,
       deleted_at: "2026-01-02T00:00:00.000Z",
     },
   ],

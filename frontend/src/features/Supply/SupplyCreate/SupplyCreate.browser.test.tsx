@@ -595,6 +595,7 @@ test("ignores deleted prefill params", async () => {
             unit: "meters",
             material_id: 10,
             created_at: "2026-01-01T00:00:00Z",
+            has_photo: false,
             deleted_at: "2026-01-02T00:00:00Z",
           },
         ],

@@ -48,6 +48,7 @@ const variants = [
     material_id: 10,
     unit: "meters" as const,
     created_at: createdAt,
+    has_photo: false,
   },
   {
     id: 102,
@@ -55,6 +56,7 @@ const variants = [
     material_id: 10,
     unit: "pieces" as const,
     created_at: createdAt,
+    has_photo: false,
   },
   {
     id: 103,
@@ -62,6 +64,7 @@ const variants = [
     material_id: 12,
     unit: "meters" as const,
     created_at: createdAt,
+    has_photo: false,
   },
   {
     id: 104,
@@ -69,6 +72,7 @@ const variants = [
     material_id: 10,
     unit: "pieces" as const,
     created_at: createdAt,
+    has_photo: false,
     deleted_at: createdAt,
   },
 ];

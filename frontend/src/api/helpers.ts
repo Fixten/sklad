@@ -2,7 +2,12 @@ import { ErrorMessages } from "@/constants/Errors";
 
 import { ApiError, getServerError } from "./api-error";
 
-type Method = "GET" | "POST" | "PATCH" | "DELETE";
+type Method = "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
+
+interface FetchOptions {
+  contentType?: string;
+  binaryResponse?: boolean;
+}
 
 const headers: HeadersInit = { "Content-Type": "application/json" };
 
@@ -30,7 +35,8 @@ export const REQUEST_TIMEOUT_MS = 10_000;
 export const fetchApi = async <R>(
   url: URL,
   method: Method,
-  body?: string,
+  body?: BodyInit,
+  options: FetchOptions = {},
 ): Promise<R> => {
   const controller = new AbortController();
   const timer = setTimeout(() => {
@@ -53,9 +59,15 @@ export const fetchApi = async <R>(
     const response = await fetch(url, {
       method,
       body,
-      headers,
+      headers: options.contentType
+        ? { "Content-Type": options.contentType }
+        : headers,
       signal: controller.signal,
     });
+
+    if (options.binaryResponse && response.ok) {
+      return (await response.blob()) as R;
+    }
 
     let data: unknown;
     try {
@@ -66,7 +78,8 @@ export const fetchApi = async <R>(
     }
 
     if (data === null) throwInvalidJson(response.status);
-    if (!response.ok) throw getServerError(response.status, data);
+    if (options.binaryResponse || !response.ok)
+      throw getServerError(response.status, data);
 
     return data as R;
   } catch (error) {

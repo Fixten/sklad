@@ -38,6 +38,16 @@ const mockFetch = () => {
   return response;
 };
 
+const mockFetchBlob = (blob: Blob) => {
+  const response = {
+    ok: true,
+    status: 200,
+    blob: vi.fn().mockResolvedValue(blob),
+  };
+  fetchMock.mockResolvedValue(response);
+  return response;
+};
+
 beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
 });
@@ -260,6 +270,60 @@ describe("fetchApi", () => {
     await expect(fetchApi(url, "GET")).rejects.toMatchObject({
       message: ErrorMessages.FAILED_REQUEST,
       status: 500,
+    });
+  });
+
+  it("sends a raw body with a custom content type for PUT", async () => {
+    mockFetchJson({ has_photo: true });
+    const body = new Blob(["image"], { type: "image/png" });
+
+    await expect(
+      fetchApi(url, "PUT", body, { contentType: "image/png" }),
+    ).resolves.toEqual({ has_photo: true });
+
+    expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({
+      method: "PUT",
+      body,
+      headers: { "Content-Type": "image/png" },
+    });
+  });
+
+  it("returns a blob on a successful binary response", async () => {
+    const blob = new Blob(["image"], { type: "image/png" });
+    mockFetchBlob(blob);
+
+    await expect(
+      fetchApi<Blob>(url, "GET", undefined, { binaryResponse: true }),
+    ).resolves.toBe(blob);
+  });
+
+  it("parses JSON errors from a failed binary response", async () => {
+    mockFetchJson(
+      { message: "Item was not found" },
+      { ok: false, status: 404 },
+    );
+
+    await expect(
+      fetchApi<Blob>(url, "GET", undefined, { binaryResponse: true }),
+    ).rejects.toMatchObject({
+      name: "ApiError",
+      message: "Item was not found",
+      status: 404,
+    });
+  });
+
+  it("rejects a non-JSON error on a binary response", async () => {
+    fetchMock.mockResolvedValue({
+      ok: false,
+      status: 400,
+      json: vi.fn().mockRejectedValue(new Error("bad json")),
+    });
+
+    await expect(
+      fetchApi<Blob>(url, "GET", undefined, { binaryResponse: true }),
+    ).rejects.toMatchObject({
+      message: ErrorMessages.INVALID_JSON_RESPONSE,
+      status: 400,
     });
   });
 });

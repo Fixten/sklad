@@ -68,6 +68,7 @@ const variants: VariantModel[] = [
     unit: "meters",
     material_id: 10,
     created_at: createdAt,
+    has_photo: false,
   },
   {
     id: 101,
@@ -75,6 +76,7 @@ const variants: VariantModel[] = [
     unit: "pieces",
     material_id: 11,
     created_at: createdAt,
+    has_photo: false,
   },
 ];
 

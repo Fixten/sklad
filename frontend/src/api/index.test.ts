@@ -19,6 +19,14 @@ const mockFetchJson = (
 
 const fetchMock = vi.fn();
 
+const mockFetchBlob = (blob: Blob) => {
+  fetchMock.mockResolvedValue({
+    ok: true,
+    status: 200,
+    blob: vi.fn().mockResolvedValue(blob),
+  });
+};
+
 const lastCall = () => {
   const [url, init] = fetchMock.mock.calls.at(-1) as [URL, RequestInit];
   return { url, init };
@@ -130,5 +138,31 @@ describe("Api methods", () => {
     const { url, init } = lastCall();
     expect(url.toString()).toBe(`${TEST_ORIGIN}/api/material/restore/9`);
     expect(init.method).toBe("POST");
+  });
+
+  it("put() sends a raw body to the id path", async () => {
+    mockFetchJson({ ok: true });
+    const api = new Api("/api/material-variant/photo/{id}");
+    const body = new Blob(["image"], { type: "image/png" });
+
+    await expect(api.put(body, "image/png", 4)).resolves.toEqual({ ok: true });
+
+    const { url, init } = lastCall();
+    expect(url.toString()).toBe(`${TEST_ORIGIN}/api/material-variant/photo/4`);
+    expect(init.method).toBe("PUT");
+    expect(init.body).toBe(body);
+    expect(init.headers).toEqual({ "Content-Type": "image/png" });
+  });
+
+  it("getRaw() returns the response blob", async () => {
+    const blob = new Blob(["image"]);
+    mockFetchBlob(blob);
+    const api = new Api("/api/material-variant/photo/{id}");
+
+    await expect(api.getRaw(4)).resolves.toBe(blob);
+
+    const { url, init } = lastCall();
+    expect(url.toString()).toBe(`${TEST_ORIGIN}/api/material-variant/photo/4`);
+    expect(init.method).toBe("GET");
   });
 });
