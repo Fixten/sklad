@@ -48,11 +48,12 @@ const variants: Schemas["MaterialVariant"][] = [
     has_photo: true,
   },
   {
-    id: 103,
+    id: 104,
     name: "Лист фанеры",
     unit: "square_meters",
     material_id: 10,
     created_at: createdAt,
+    has_photo: false,
   },
 ];
 

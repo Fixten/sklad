@@ -696,7 +696,7 @@ test("enters dimensions for a square-meter variant and submits the calculated qu
   expect(request?.body).toMatchObject({
     items: [
       {
-        material_variant_id: 103,
+        material_variant_id: 104,
         quantity: 5,
         purchase_price: 100,
       },
@@ -737,7 +737,7 @@ test("restores dimension entries from a draft", async () => {
           {
             typeId: "1",
             materialId: "10",
-            variantId: "103",
+            variantId: "104",
             unit: "square_meters",
             quantity: "",
             length: "2",

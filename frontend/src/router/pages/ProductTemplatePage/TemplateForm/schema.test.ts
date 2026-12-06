@@ -8,7 +8,7 @@ const parse = (quantity: string, length: string, width: string) =>
   schema.safeParse({
     ...templateFormDefaults,
     name: "Лист",
-    materials: [{ variantId: "103", quantity, length, width }],
+    materials: [{ variantId: "104", quantity, length, width }],
   });
 
 function dataOf(result: ReturnType<typeof parse>) {
