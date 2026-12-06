@@ -19,6 +19,7 @@ import {
   createSupplyBatchFormSchema,
   supplyBatchFormDefaults,
   supplyRowDefaults,
+  withDimensionFields,
 } from "./supplyForm";
 import type { SupplyBatchDraft, SupplyBatchFormValues } from "./supplyForm";
 import useSupplyCreateSubmit from "./useSupplyCreateSubmit";
@@ -37,16 +38,6 @@ function isSettled(query: {
 
 function isRowEmpty(row: SupplyBatchFormValues["rows"][number]) {
   return JSON.stringify(row) === JSON.stringify(supplyRowDefaults);
-}
-
-function withDimensionFields(row: SupplyBatchFormValues["rows"][number]) {
-  const legacy = row as Partial<SupplyBatchFormValues["rows"][number]>;
-
-  return {
-    ...row,
-    length: legacy.length ?? "",
-    width: legacy.width ?? "",
-  };
 }
 
 function isDefaultDraft(values: SupplyBatchFormValues) {

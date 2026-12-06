@@ -59,6 +59,14 @@ export function validateQuantity(
           message: "Укажите длину и ширину до трёх знаков",
         });
       }
+      const area = squareMetersFrom(length, width);
+      if (area !== undefined && area <= 0) {
+        context.addIssue({
+          code: "custom",
+          path: [...path, "length"],
+          message: "Площадь должна быть больше нуля",
+        });
+      }
       return;
     }
 
@@ -102,10 +110,17 @@ export function validateQuantity(
   }
 }
 
-export const quantityFromInput = (values: QuantityValues) =>
-  squareMetersFrom(values.length ?? "", values.width ?? "") ??
-  parseAmount(values.quantity) ??
-  0;
+export const quantityFromInput = (values: QuantityValues) => {
+  if (values.unit === "square_meters") {
+    return (
+      squareMetersFrom(values.length ?? "", values.width ?? "") ??
+      parseAmount(values.quantity) ??
+      0
+    );
+  }
+
+  return parseAmount(values.quantity) ?? 0;
+};
 
 /**
  * Derives the price per unit and its formula from a lot's total price and

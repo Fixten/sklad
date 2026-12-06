@@ -24,9 +24,9 @@ export default function SquareMeterQuantity(props: Props) {
           Площадь
         </Typography>
         <div className="flex flex-col items-end gap-1 text-right">
-          {currentQuantity ? (
+          {currentQuantity === undefined || currentQuantity === "" ? null : (
             <Typography variant="data">{currentQuantity} м²</Typography>
-          ) : null}
+          )}
           {props.area !== undefined && props.savedQuantity ? (
             <Typography variant="caption" className="text-muted-foreground">
               Сохранено: {props.savedQuantity} м²

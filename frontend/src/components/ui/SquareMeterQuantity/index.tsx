@@ -63,4 +63,3 @@ function FormSquareMeterQuantity<
 
 export default SquareMeterQuantity;
 export { FormSquareMeterQuantity };
-export type { Props };

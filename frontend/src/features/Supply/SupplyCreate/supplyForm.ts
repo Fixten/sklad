@@ -126,3 +126,13 @@ export const supplyBatchFormDefaults: SupplyBatchFormValues = {
   description: "",
   rows: [{ ...supplyRowDefaults }],
 };
+
+export const withDimensionFields = (row: SupplyBatchRowValues) => {
+  const legacy = row as Partial<SupplyBatchRowValues>;
+
+  return {
+    ...row,
+    length: legacy.length ?? "",
+    width: legacy.width ?? "",
+  };
+};

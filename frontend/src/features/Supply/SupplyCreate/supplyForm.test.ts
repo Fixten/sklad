@@ -7,8 +7,13 @@ import {
   supplyBatchFormDefaults,
   supplyFormDefaults,
   supplyRowDefaults,
+  withDimensionFields,
 } from "./supplyForm";
-import type { SupplyBatchFormValues, SupplyFormValues } from "./supplyForm";
+import type {
+  SupplyBatchFormValues,
+  SupplyBatchRowValues,
+  SupplyFormValues,
+} from "./supplyForm";
 
 const base: SupplyFormValues = {
   ...supplyFormDefaults,
@@ -137,6 +142,30 @@ describe("createSupplyFormSchema", () => {
 
     expect(errorsOf(result).width).toEqual([
       "Укажите длину и ширину до трёх знаков",
+    ]);
+  });
+
+  it("ignores leftover dimensions when the unit is not square meters", () => {
+    const result = parse({
+      unit: "meters",
+      quantity: "8",
+      length: "2",
+      width: "2.5",
+    });
+
+    expect(result.data?.quantity).toBe(8);
+  });
+
+  it("rejects an area that rounds to zero", () => {
+    const result = parse({
+      unit: "square_meters",
+      quantity: "",
+      length: "0.001",
+      width: "0.001",
+    });
+
+    expect(errorsOf(result).length).toEqual([
+      "Площадь должна быть больше нуля",
     ]);
   });
 
@@ -322,5 +351,21 @@ describe("createSupplyBatchFormSchema", () => {
     const result = parseBatch({ rows: [] });
 
     expect(result.success).toBe(false);
+  });
+});
+
+describe("withDimensionFields", () => {
+  it("fills missing dimensions of a legacy square-meter row", () => {
+    const legacy = {
+      ...supplyRowDefaults,
+      unit: "square_meters",
+      quantity: "2.5",
+    } as SupplyBatchRowValues;
+
+    expect(withDimensionFields(legacy)).toMatchObject({
+      quantity: "2.5",
+      length: "",
+      width: "",
+    });
   });
 });
