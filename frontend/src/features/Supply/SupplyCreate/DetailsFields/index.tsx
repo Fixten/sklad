@@ -44,16 +44,15 @@ export default function DetailsFields() {
 
   return (
     <FieldGroup className="gap-6">
-      {unit === "square_meters" ? (
-        <FormSquareMeterQuantity
-          control={control}
-          lengthName="length"
-          widthName="width"
-          savedQuantity={quantity}
-        />
-      ) : null}
       <div className="grid gap-5 sm:grid-cols-2">
-        {unit === "square_meters" ? null : (
+        {unit === "square_meters" ? (
+          <FormSquareMeterQuantity
+            control={control}
+            lengthName="length"
+            widthName="width"
+            savedQuantity={quantity}
+          />
+        ) : (
           <FormInputField
             control={control}
             name="quantity"

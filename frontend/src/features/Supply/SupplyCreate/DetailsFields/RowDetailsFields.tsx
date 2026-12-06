@@ -49,13 +49,6 @@ export default function RowDetailsFields({ rowId }: Props) {
 
   return (
     <FieldGroup className="gap-6">
-      {unit === "square_meters" ? (
-        <FormSquareMeterQuantity
-          control={control}
-          lengthName={rowField(rowId, "length")}
-          widthName={rowField(rowId, "width")}
-        />
-      ) : null}
       <div className="flex items-start gap-4">
         {variant?.has_photo ? (
           <VariantPhoto
@@ -65,7 +58,13 @@ export default function RowDetailsFields({ rowId }: Props) {
           />
         ) : null}
         <div className="grid flex-1 gap-5 sm:grid-cols-2">
-          {unit === "square_meters" ? null : (
+          {unit === "square_meters" ? (
+            <FormSquareMeterQuantity
+              control={control}
+              lengthName={rowField(rowId, "length")}
+              widthName={rowField(rowId, "width")}
+            />
+          ) : (
             <FormInputField
               control={control}
               name={rowField(rowId, "quantity")}

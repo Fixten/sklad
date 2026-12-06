@@ -11,6 +11,8 @@ export interface Props {
 }
 
 export default function SquareMeterQuantity(props: Props) {
+  const currentQuantity = props.area ?? props.savedQuantity;
+
   return (
     <FieldGroup className="gap-3">
       <div className="grid gap-5 sm:grid-cols-2">
@@ -22,10 +24,10 @@ export default function SquareMeterQuantity(props: Props) {
           Площадь
         </Typography>
         <div className="flex flex-col items-end gap-1 text-right">
-          {props.area === undefined ? null : (
-            <Typography variant="data">{props.area} м²</Typography>
-          )}
-          {props.savedQuantity ? (
+          {currentQuantity ? (
+            <Typography variant="data">{currentQuantity} м²</Typography>
+          ) : null}
+          {props.area !== undefined && props.savedQuantity ? (
             <Typography variant="caption" className="text-muted-foreground">
               Сохранено: {props.savedQuantity} м²
             </Typography>
