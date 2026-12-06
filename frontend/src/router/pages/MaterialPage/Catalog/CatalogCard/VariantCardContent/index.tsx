@@ -8,6 +8,7 @@ import type { VariantModel } from "@/features/Variant/Variant.model";
 import { formatLocalDate } from "@/lib/date";
 import { AddSupplyActionButton, SuppliesActionButton } from "@ui/ActionButtons";
 import Typography from "@ui/Typography";
+import VariantPhoto from "@ui/VariantPhoto";
 
 interface Props {
   variant: VariantModel;
@@ -29,6 +30,11 @@ export default function VariantCardContent(props: Props) {
 
   return (
     <>
+      <VariantPhoto
+        variantId={props.variant.id}
+        hasPhoto={props.variant.has_photo}
+        className="h-16 w-16 rounded-md object-cover"
+      />
       {context ? <Typography variant="caption">{context}</Typography> : null}
       <Typography variant="caption">
         Остаток: {stock} {UnitShortLabels[props.variant.unit]}

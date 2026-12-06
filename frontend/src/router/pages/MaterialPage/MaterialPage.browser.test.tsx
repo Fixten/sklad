@@ -1062,6 +1062,46 @@ test("edits a variant: prefilled form, PATCH body and updated view", async () =>
   });
 });
 
+test("shows a variant photo when the variant has one", async () => {
+  const variant = catalogFixtures.variants[0];
+  if (!variant) throw new Error("Missing variant fixture");
+  stubPageApi({
+    ...catalogFixtures,
+    variants: [{ ...variant, has_photo: true }],
+  });
+
+  const screen = await renderPage("/materials/variant/100");
+
+  await expect
+    .element(screen.getByAltText("Фото варианта"))
+    .toBeInTheDocument();
+});
+
+test("applies a selected photo only when the variant is saved", async () => {
+  const requests = stubPageApi(catalogFixtures);
+  const screen = await renderPage("/materials/variant/100");
+
+  await screen.getByRole("button", { name: "Редактировать" }).click();
+  await userEvent.upload(
+    screen.getByLabelText("Фото"),
+    new File(["image"], "photo.png", { type: "image/png" }),
+  );
+
+  expect(requests.some((request) => request.path.includes("/photo"))).toBe(
+    false,
+  );
+
+  await screen.getByRole("button", { name: "Сохранить" }).click();
+
+  expect(
+    requests.some(
+      (request) =>
+        request.method === "PUT" &&
+        request.path === "/api/material-variant/photo/100",
+    ),
+  ).toBe(true);
+});
+
 test("rejects an empty variant name without saving", async () => {
   const requests = stubPageApi(catalogFixtures);
   const screen = await renderPage("/materials/variant/100");
@@ -1211,6 +1251,7 @@ test("renames a hidden variant without changing other fields", async () => {
   await expect
     .element(screen.getByRole("combobox", { name: "Материал" }))
     .not.toBeInTheDocument();
+  await expect.element(screen.getByLabelText("Фото")).toBeInTheDocument();
 
   await screen.getByLabelText("Название").fill("Скрытый вариант 2");
   await screen.getByRole("button", { name: "Сохранить" }).click();

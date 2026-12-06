@@ -9,3 +9,8 @@ export type VariantPhotoPresence = JsonResponse<
   "/api/material-variant/photo/{id}",
   "put"
 >;
+
+export interface VariantPhotoRetry {
+  file: File;
+  message: string;
+}

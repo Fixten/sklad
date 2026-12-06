@@ -252,6 +252,20 @@ export const pageRoutes = (fixtures: PageFixtures = {}) => {
         return { ...row, unit_locked: false };
       },
     },
+    "/api/material-variant/photo/{id}": {
+      get: () =>
+        new Response("photo", { headers: { "Content-Type": "image/png" } }),
+      put: ({ path }: { path: string }) => {
+        const row = variants.find((variant) => variant.id === idFrom(path));
+        if (row) row.has_photo = true;
+        return { has_photo: true };
+      },
+      delete: ({ path }: { path: string }) => {
+        const row = variants.find((variant) => variant.id === idFrom(path));
+        if (row) row.has_photo = false;
+        return { has_photo: false };
+      },
+    },
     "/api/material-type/{id}": {
       patch: ({
         body,

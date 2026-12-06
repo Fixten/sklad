@@ -1,5 +1,10 @@
 import { Fragment, useState } from "react";
-import { generatePath, useNavigate, useParams } from "react-router";
+import {
+  generatePath,
+  useLocation,
+  useNavigate,
+  useParams,
+} from "react-router";
 
 import { isFeatureEnabled } from "@/config/features";
 import useMaterialData from "@/features/Material/useMaterial";
@@ -8,7 +13,9 @@ import useSupplyData from "@/features/Supply/useSupply";
 import { UnitLabels } from "@/features/units";
 import useVariantData, {
   useVariantMutations,
+  useVariantPhotoMutations,
 } from "@/features/Variant/useVariant";
+import type { VariantPhotoRetry } from "@/features/Variant/Variant.model";
 import PageLayout from "@/layout/PageLayout";
 import pathsRouter from "@/router/paths.router";
 import {
@@ -16,10 +23,13 @@ import {
   EditActionButton,
   SuppliesActionButton,
 } from "@ui/ActionButtons";
+import { Button } from "@ui/Button";
 import EntityActions from "@ui/EntityActions";
+import InlineError from "@ui/InlineError";
 import Link from "@ui/Link";
 import { toastSuccess } from "@ui/Toast";
 import Typography from "@ui/Typography";
+import VariantPhoto from "@ui/VariantPhoto";
 
 import EditForm from "./EditForm";
 import SupplyRows from "./SupplyRows";
@@ -36,11 +46,15 @@ function VariantSupplies(props: VariantSuppliesProps) {
 export default function VariantPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const variants = useVariantData();
   const materials = useMaterialData();
   const types = useMaterialTypeData();
   const mutations = useVariantMutations();
+  const photoMutations = useVariantPhotoMutations();
   const [editingId, setEditingId] = useState<number>();
+  const retry = (location.state as { photoRetry?: VariantPhotoRetry } | null)
+    ?.photoRetry;
   const variant = variants.getMap().get(Number(id));
 
   if (
@@ -145,6 +159,32 @@ export default function VariantPage() {
         </div>
       }
     >
+      {retry ? (
+        <>
+          <InlineError message={retry.message} />
+          <Button
+            type="button"
+            pending={photoMutations.setPhoto.isPending}
+            pendingLabel="Загружаем"
+            onClick={() => {
+              photoMutations.setPhoto.mutate(
+                { id: variantId, file: retry.file },
+                {
+                  onSuccess: () => {
+                    void navigate(location.pathname, {
+                      replace: true,
+                      state: null,
+                    });
+                  },
+                },
+              );
+            }}
+          >
+            Повторить загрузку фото
+          </Button>
+        </>
+      ) : null}
+      <VariantPhoto variantId={variantId} hasPhoto={variant.has_photo} />
       <Typography variant="caption">
         Единица: {UnitLabels[variant.unit]}
       </Typography>
