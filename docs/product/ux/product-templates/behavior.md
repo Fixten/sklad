@@ -57,6 +57,9 @@ The user maintains Product Templates: reusable definitions of a product. A templ
 - The unit is never entered. Once a Material Variant is chosen, the quantity shows that Material Variant's unit: «шт», «м», or «м²».
 - Pieces take whole numbers. Meters and square meters take up to three decimal places.
 - The quantity must be greater than zero.
+- For a square-meter variant, the quantity field is replaced by two dimension fields, «Длина» and «Ширина», in meters. Each must be positive with up to three decimal places.
+- When both dimensions are filled, the application shows the resulting quantity in m² as read-only context, rounded to three decimal places; that is the row's quantity. Filling only one dimension blocks saving and points at the missing one.
+- On an existing row, the saved quantity is shown read-only beside empty dimension fields. Empty dimensions keep it unchanged; filling both replaces it. Dimensions are input context only and are not stored on the template.
 - A half-filled row blocks saving and is not silently dropped.
 - If a Material Variant is hidden after being added, its existing row stays visible by name and is marked «Скрыто».
 - Create and full-edit saves send the full «Материалы» array and are rejected while a hidden Material Variant row remains, even when the user changes only another field. The row must be removed or the Material Variant restored before saving. A hidden template's name-only rename does not send materials and remains allowed.
@@ -92,7 +95,7 @@ The user maintains Product Templates: reusable definitions of a product. A templ
 ### Duplicating
 
 - «Дублировать» is available from a visible template's card and from its page. Hidden templates cannot be duplicated.
-- It opens the create form prefilled with all of the source template's values, including its Material Variant rows. The name is the source name followed by « (копия)».
+- It opens the create form prefilled with all of the source template's values, including its Material Variant rows. A square-meter row carries the source quantity as the current value with empty dimension fields. The name is the source name followed by « (копия)».
 - Nothing is created until the user saves.
 - Saving creates a new template, shows «Шаблон создан», and opens its page. The copy and its source are independent afterwards.
 
@@ -124,6 +127,7 @@ The user maintains Product Templates: reusable definitions of a product. A templ
 - Expected production hours are absent: the card shows «не указано». If either hours field is absent, the page shows «не указано» for it; the editor field is empty.
 - A template with Product Items is edited: the edit affects only future Product Items.
 - Quantity is missing, non-positive, fractional for pieces, or over three decimal places for meters or square meters: saving is blocked and the entered value stays.
+- A square-meter row has only one dimension filled: saving is blocked and the missing dimension is pointed out.
 
 ## Out of scope
 

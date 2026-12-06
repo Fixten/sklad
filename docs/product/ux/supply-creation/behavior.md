@@ -17,7 +17,7 @@ The user records purchases of one or more Material Variants in one go so that th
 4. For each row, the user sets the purchase details:
    - The user selects the Material Variant being purchased. They can search across the whole catalog, or choose the Type, Material, and Variant fields in order.
    - Only existing catalog entries can be chosen. The form does not create any.
-   - The user enters the quantity and the total purchase price for that quantity.
+   - The user enters the quantity and the total purchase price for that quantity. For a square-meter variant, the user enters two dimensions — «Длина» and «Ширина» — in meters instead; the application shows the resulting quantity in m².
    - Optionally, the user adds a link.
 5. The user adds or removes rows as needed. At least one row must remain.
 6. The user saves the supply batch.
@@ -35,7 +35,11 @@ The user records purchases of one or more Material Variants in one go so that th
 - Prefilled values can still be changed before saving.
 - The unit is shown from the selected Material Variant. The user does not choose a unit.
 - Quantity must be greater than zero. Pieces are whole numbers; meters and square meters allow up to three decimal places.
-- Purchase price is the total for the entered quantity in that row. It may be zero but not negative. The unit purchase cost is calculated from quantity and price.
+- For a square-meter variant, the quantity field is replaced by two dimension fields, «Длина» and «Ширина», in meters. The unit shown with the result stays m².
+- Each dimension must be positive with up to three decimal places. When both are filled, the application shows the resulting m² quantity as read-only context, rounded to three decimal places; that is the quantity used for the row.
+- If only one dimension is filled, saving is blocked and the error points at the missing dimension.
+- Dimensions are input context only: saving keeps the resulting quantity, not the dimensions. The in-progress draft keeps dimension entries like other fields.
+- Purchase price is the total for the entered quantity in that row. It may be zero but not negative. The unit purchase cost is calculated from quantity and price, using the resulting quantity for square-meter rows.
 - Supplier, description, and link are optional.
 - The same Material Variant may appear in more than one row.
 - Saving with missing or invalid values shows the problem on the affected row(s) and does not create any Supplies.
@@ -56,6 +60,8 @@ The user records purchases of one or more Material Variants in one go so that th
 - The Material or Type does not exist: the user creates it in the catalog, then its Variant, then returns to the preserved batch or starts a new supply.
 - The supplier does not exist: the user creates it in supplier management and returns to the preserved batch, or saves the batch without a supplier. The supply form does not offer to create one.
 - The search finds nothing: the form shows no options; the user tries another search or leaves. It does not suggest creating anything.
+- A row's variant uses square meters: the user fills the two dimensions, checks the calculated quantity, and saves; the stored quantity is the calculated value, while the dimensions are not kept.
+- Only one dimension is filled in a square-meter row: saving is blocked, the row stays as entered, and the missing dimension is pointed out.
 - One or more rows are invalid: the user sees the problems on the affected rows, fixes them, and saves again. No Supplies are created until all rows are valid.
 - The user closes the form with unsaved rows: the form offers to save the draft and leave, leave and reset the form, or stay.
 - A draft exists from a previous visit: the user can restore it into an empty supply form. If the form already has prefill or edits, the user must open an empty form to restore.

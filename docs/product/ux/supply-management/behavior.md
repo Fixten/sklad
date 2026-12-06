@@ -27,8 +27,11 @@ The user reviews recorded material purchases, checks what remains available, and
 
 - A supply page shows its full details and its Material Variant, Material, and Type as context.
 - Editing happens on the supply's page, not in the list. Saving keeps the user on the page.
-- The user can change quantity, total purchase price, supplier, description, link, and Material Variant.
+- The user can change quantity (through dimensions for square-meter variants), total purchase price, supplier, description, link, and Material Variant.
 - Quantity must be greater than zero. Pieces are whole numbers; meters and square meters allow up to three decimal places.
+- When the supply's variant uses square meters, the saved quantity is shown read-only as the current value beside two empty dimension fields, «Длина» and «Ширина», in meters.
+- Filling both dimensions shows the resulting m² quantity as read-only context, rounded to three decimal places, and replaces the saved quantity on save. Leaving both empty keeps the saved quantity unchanged, so other details can be corrected on their own. Each dimension must be positive with up to three decimal places; filling only one blocks the save.
+- Dimensions are input context only and are never stored on the supply.
 - Purchase price is the total for the supplied quantity. It may be zero but not negative. The unit purchase cost is calculated from quantity and price.
 - The unit comes from the selected Material Variant and cannot be edited on the supply.
 - Quantity cannot be reduced below the amount already consumed. An invalid correction explains the problem on the page and is not saved.
@@ -60,6 +63,7 @@ The user reviews recorded material purchases, checks what remains available, and
 - The user needs the purchase history of one variant: they follow the supplies link from its Variant page.
 - The user needs a purchase but does not remember its variant: they search all supplies.
 - A quantity or price was recorded incorrectly: the user corrects it on the supply's page.
+- A square-meter quantity needs correcting: the user enters two dimensions and sees the calculated value before saving; the dimensions are not kept, and leaving them empty keeps the saved quantity.
 - A supply was recorded against the wrong variant: the user changes its variant and sees where it was moved.
 - A correction would invalidate recorded consumption: it is rejected with an explanation.
 - A supply is no longer needed and unreferenced: it is deleted permanently after confirmation.

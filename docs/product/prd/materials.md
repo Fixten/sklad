@@ -56,6 +56,16 @@ The user can create, view, edit, correct, and delete Supplies, including Supplie
 
 Correcting or deleting a Supply does not change the historical quantity consumed by Product Items. Product Items that used a deleted Supply remain unaffected.
 
+## Square meter quantities
+
+For a Material Variant whose unit is square meters, the user can describe a quantity with two dimensions: length and width in meters. The application calculates the quantity in square meters from these dimensions and uses that result wherever a quantity for the variant is entered — when recording or correcting a Supply and when setting a Product Template's required quantity.
+
+The dimensions are an input aid only. The application does not keep them; only the resulting square-meter quantity is recorded.
+
+The calculated quantity is rounded to three decimal places and follows the same quantity rules as any other square-meter quantity: it must be positive and cannot have more than three decimal places.
+
+When the user edits a value that already has a saved square-meter quantity, that saved quantity is shown alongside empty dimension fields. The saved quantity is not editable directly. If the user leaves the dimensions empty, the saved quantity stays unchanged; entering both dimensions replaces it. A partially filled pair does not replace the saved quantity.
+
 ## Stock
 
 Available stock for a Material Variant is the sum of the remaining quantities of its Supplies.
