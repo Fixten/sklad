@@ -160,7 +160,7 @@ export default function VariantPage() {
       }
     >
       {retry ? (
-        <>
+        <div className="flex flex-col items-start gap-3">
           <InlineError message={retry.message} />
           <Button
             type="button"
@@ -182,12 +182,18 @@ export default function VariantPage() {
           >
             Повторить загрузку фото
           </Button>
-        </>
+        </div>
       ) : null}
-      <VariantPhoto variantId={variantId} hasPhoto={variant.has_photo} />
-      <Typography variant="caption">
-        Единица: {UnitLabels[variant.unit]}
-      </Typography>
+      <div className="flex flex-col gap-2">
+        <VariantPhoto
+          variantId={variantId}
+          hasPhoto={variant.has_photo}
+          className="size-40 object-cover"
+        />
+        <Typography variant="caption">
+          Единица: {UnitLabels[variant.unit]}
+        </Typography>
+      </div>
       <VariantSupplies variantId={variantId} />
     </PageLayout>
   );

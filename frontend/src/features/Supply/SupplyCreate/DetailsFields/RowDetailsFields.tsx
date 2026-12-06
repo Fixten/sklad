@@ -38,34 +38,36 @@ export default function RowDetailsFields({ rowId }: Props) {
 
   return (
     <FieldGroup className="gap-6">
-      {variant?.has_photo ? (
-        <VariantPhoto
-          variantId={variant.id}
-          hasPhoto
-          className="h-16 w-16 rounded-md object-cover"
-        />
-      ) : null}
-      <div className="grid gap-5 sm:grid-cols-2">
-        <FormInputField
-          control={control}
-          name={rowField(rowId, "quantity")}
-          label="Количество"
-          type="number"
-          inputMode="decimal"
-          min={quantityLimits.min}
-          step={quantityLimits.step}
-          unit={unit ? UnitShortLabels[unit] : undefined}
-        />
-        <FormInputField
-          control={control}
-          name={rowField(rowId, "price")}
-          label="Цена закупки, всего"
-          type="number"
-          inputMode="decimal"
-          min="0"
-          step="any"
-          unit="₽"
-        />
+      <div className="flex items-start gap-4">
+        {variant?.has_photo ? (
+          <VariantPhoto
+            variantId={variant.id}
+            hasPhoto
+            className="size-16 object-cover"
+          />
+        ) : null}
+        <div className="grid flex-1 gap-5 sm:grid-cols-2">
+          <FormInputField
+            control={control}
+            name={rowField(rowId, "quantity")}
+            label="Количество"
+            type="number"
+            inputMode="decimal"
+            min={quantityLimits.min}
+            step={quantityLimits.step}
+            unit={unit ? UnitShortLabels[unit] : undefined}
+          />
+          <FormInputField
+            control={control}
+            name={rowField(rowId, "price")}
+            label="Цена закупки, всего"
+            type="number"
+            inputMode="decimal"
+            min="0"
+            step="any"
+            unit="₽"
+          />
+        </div>
       </div>
 
       {unit !== "" && unitCost ? (

@@ -30,20 +30,26 @@ export default function VariantCardContent(props: Props) {
 
   return (
     <>
-      <VariantPhoto
-        variantId={props.variant.id}
-        hasPhoto={props.variant.has_photo}
-        className="h-16 w-16 rounded-md object-cover"
-      />
-      {context ? <Typography variant="caption">{context}</Typography> : null}
-      <Typography variant="caption">
-        Остаток: {stock} {UnitShortLabels[props.variant.unit]}
-      </Typography>
-      {props.lastSupply ? (
-        <Typography variant="caption">
-          {`Последняя поставка: ${formatLocalDate(props.lastSupply)}`}
-        </Typography>
-      ) : null}
+      <div className="flex items-start gap-3">
+        <VariantPhoto
+          variantId={props.variant.id}
+          hasPhoto={props.variant.has_photo}
+          className="size-16 object-cover"
+        />
+        <div className="flex flex-col gap-2">
+          {context ? (
+            <Typography variant="caption">{context}</Typography>
+          ) : null}
+          <Typography variant="caption">
+            Остаток: {stock} {UnitShortLabels[props.variant.unit]}
+          </Typography>
+          {props.lastSupply ? (
+            <Typography variant="caption">
+              {`Последняя поставка: ${formatLocalDate(props.lastSupply)}`}
+            </Typography>
+          ) : null}
+        </div>
+      </div>
       {isFeatureEnabled("supply") ? (
         <div className="flex items-center gap-2 self-start">
           <AddSupplyActionButton

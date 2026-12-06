@@ -173,15 +173,17 @@ export default function VariantEditForm(props: Props) {
             />
           </>
         )}
-        {entity?.has_photo ? (
-          <VariantPhoto variantId={entity.id} hasPhoto />
-        ) : null}
-        <FormPhotoField
-          control={form.control}
-          name="photo"
-          label="Фото"
-          hint="JPEG, PNG или WebP, до 5 МБ"
-        />
+        <FieldGroup className="gap-3">
+          {entity?.has_photo ? (
+            <VariantPhoto variantId={entity.id} hasPhoto />
+          ) : null}
+          <FormPhotoField
+            control={form.control}
+            name="photo"
+            label="Фото"
+            hint="JPEG, PNG или WebP, до 5 МБ"
+          />
+        </FieldGroup>
       </FieldGroup>
       <InlineError message={form.rootError.message} />
       <div className="flex gap-4">

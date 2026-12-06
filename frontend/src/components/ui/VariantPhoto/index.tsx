@@ -25,7 +25,7 @@ export default function VariantPhoto(props: Props) {
     <img
       ref={image}
       alt="Фото варианта"
-      className={props.className ?? "h-24 w-24 rounded-md object-cover"}
+      className={props.className ?? "size-24 object-cover"}
     />
   );
 }

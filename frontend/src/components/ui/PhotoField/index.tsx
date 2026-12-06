@@ -3,7 +3,14 @@ import type { Ref } from "react";
 import { Controller } from "react-hook-form";
 import type { Control, FieldPath, FieldValues } from "react-hook-form";
 
-import { Field, FieldDescription, FieldError, FieldLabel } from "@base/field";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@base/field";
+import { Input } from "@base/input";
 import { Button } from "@ui/Button";
 import Typography from "@ui/Typography";
 
@@ -25,6 +32,8 @@ export default function PhotoField(props: Props) {
   const errorId = `${id}-error`;
   const inputRef = useRef<HTMLInputElement | null>(null);
   const invalid = Boolean(props.error);
+  const selected = props.value instanceof File;
+  const hasMessage = selected || Boolean(props.hint) || invalid;
   let describedBy: string | undefined;
   if (invalid) {
     describedBy = errorId;
@@ -41,27 +50,34 @@ export default function PhotoField(props: Props) {
   return (
     <Field data-invalid={invalid ? true : undefined}>
       <FieldLabel htmlFor={id}>{props.label}</FieldLabel>
-      <input
+      <Input
         ref={assignRef}
         id={id}
         name={props.name}
         type="file"
         accept="image/jpeg,image/png,image/webp"
+        className="file:mr-4 file:cursor-pointer"
         aria-invalid={invalid ? true : undefined}
         aria-describedby={describedBy}
         onBlur={props.onBlur}
         onChange={(event) => props.onChange(event.target.files?.[0])}
       />
-      {props.value instanceof File ? (
-        <Typography variant="caption">{props.value.name}</Typography>
+      {hasMessage ? (
+        <FieldContent className="gap-1">
+          {selected ? (
+            <Typography variant="caption">{props.value?.name}</Typography>
+          ) : null}
+          {props.hint ? (
+            <FieldDescription id={hintId}>{props.hint}</FieldDescription>
+          ) : null}
+          {invalid ? <FieldError id={errorId}>{props.error}</FieldError> : null}
+        </FieldContent>
       ) : null}
-      {props.hint ? (
-        <FieldDescription id={hintId}>{props.hint}</FieldDescription>
-      ) : null}
-      {invalid ? <FieldError id={errorId}>{props.error}</FieldError> : null}
       {props.value ? (
         <Button
           type="button"
+          variant="outline"
+          className="w-fit self-start"
           onClick={() => {
             if (inputRef.current) inputRef.current.value = "";
             props.onChange(null);
