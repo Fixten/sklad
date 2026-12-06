@@ -14,6 +14,26 @@ test("shows the unit cost for a row", async () => {
   await expect.element(screen.getByText("625 ₽ / м")).toBeInTheDocument();
 });
 
+test("shows a read-only photo for the selected variant", async () => {
+  const screen = await renderSupply(<RowDetailsFields rowId={0} />, {
+    rowDefaults: { variantId: "103" },
+  });
+
+  await expect
+    .element(screen.getByAltText("Фото варианта"))
+    .toBeInTheDocument();
+});
+
+test("shows no photo area when the selected variant has no photo", async () => {
+  const screen = await renderSupply(<RowDetailsFields rowId={0} />, {
+    rowDefaults: { variantId: "100" },
+  });
+
+  await expect
+    .element(screen.getByAltText("Фото варианта"))
+    .not.toBeInTheDocument();
+});
+
 test("uses whole-piece quantity limits for pieces", async () => {
   const screen = await renderSupply(<RowDetailsFields rowId={0} />, {
     rowDefaults: { unit: "pieces" },

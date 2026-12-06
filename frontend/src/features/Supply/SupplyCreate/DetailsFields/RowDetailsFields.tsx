@@ -2,8 +2,10 @@ import { useFormContext, useWatch } from "react-hook-form";
 
 import { unitCostPreview } from "@/features/Supply/supplyFormRules";
 import { UnitShortLabels } from "@/features/units";
+import useVariantData from "@/features/Variant/useVariant";
 import { FormInputField } from "@ui/InputField";
 import { FieldGroup } from "@ui/InputFieldGroup";
+import VariantPhoto from "@ui/VariantPhoto";
 
 import { rowField } from "../supplyForm";
 import type { SupplyBatchDraft, SupplyBatchFormValues } from "../supplyForm";
@@ -23,6 +25,9 @@ export default function RowDetailsFields({ rowId }: Props) {
   const quantity = useWatch({ control, name: rowField(rowId, "quantity") });
   const price = useWatch({ control, name: rowField(rowId, "price") });
   const unit = useWatch({ control, name: rowField(rowId, "unit") });
+  const variantId = useWatch({ control, name: rowField(rowId, "variantId") });
+  const variants = useVariantData();
+  const variant = variants.getMap().get(Number(variantId));
 
   const unitCost =
     unit !== "" ? unitCostPreview({ quantity, price }, unit) : undefined;
@@ -33,6 +38,13 @@ export default function RowDetailsFields({ rowId }: Props) {
 
   return (
     <FieldGroup className="gap-6">
+      {variant?.has_photo ? (
+        <VariantPhoto
+          variantId={variant.id}
+          hasPhoto
+          className="h-16 w-16 rounded-md object-cover"
+        />
+      ) : null}
       <div className="grid gap-5 sm:grid-cols-2">
         <FormInputField
           control={control}

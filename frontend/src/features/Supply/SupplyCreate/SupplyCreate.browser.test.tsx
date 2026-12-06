@@ -444,6 +444,39 @@ test("restores draft on empty form and clears storage", async () => {
   expect(readFormDraft(SUPPLY_CREATE_DRAFT_KEY)).toBeUndefined();
 });
 
+test("restoring a draft shows the photo of its variant", async () => {
+  localStorage.clear();
+  localStorage.setItem(
+    SUPPLY_CREATE_DRAFT_KEY,
+    JSON.stringify({
+      version: 1,
+      savedAt: "2026-01-01T00:00:00Z",
+      values: {
+        supplierId: "",
+        description: "",
+        rows: [
+          {
+            typeId: "1",
+            materialId: "10",
+            variantId: "103",
+            unit: "pieces",
+            quantity: "7",
+            price: "900",
+            url: "",
+          },
+        ],
+      },
+    }),
+  );
+
+  const screen = await renderPage({ clearStorage: false });
+  await screen.getByRole("button", { name: "Восстановить черновик" }).click();
+
+  await expect
+    .element(screen.getByAltText("Фото варианта"))
+    .toBeInTheDocument();
+});
+
 test("restore on prefilled form shows info toast and does not overwrite", async () => {
   localStorage.clear();
   localStorage.setItem(

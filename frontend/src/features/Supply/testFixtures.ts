@@ -39,6 +39,14 @@ const variants: Schemas["MaterialVariant"][] = [
     created_at: createdAt,
     has_photo: false,
   },
+  {
+    id: 103,
+    name: "Фанерный лист",
+    unit: "pieces",
+    material_id: 10,
+    created_at: createdAt,
+    has_photo: true,
+  },
 ];
 
 const suppliers: Schemas["Supplier"][] = [
@@ -55,6 +63,10 @@ export const supplyPageRoutes = {
   },
   "/api/material-variant": {
     get: () => variants,
+  },
+  "/api/material-variant/photo/{id}": {
+    get: () =>
+      new Response("photo", { headers: { "Content-Type": "image/png" } }),
   },
   "/api/supplier": {
     get: () => suppliers,
