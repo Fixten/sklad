@@ -8,6 +8,7 @@ mirroring the backend's feature split.
 ## Conventions
 
 - Read (docs/code_style.md) when doing any code work. 100% required. Following is mandatory.
+- Read (docs/test_style.md) when writing or changing tests. 100% required.
 - Feature dir: `<f>.api.ts` (thin wrapper over the `Api` class in `src/api`), `<f>.model.ts`
   (types derived from `src/api/schema.d.ts`), `use<F>.ts` (react-query hook), plus the
   feature's components. Pages live in `src/router/pages/<Page>/`.
