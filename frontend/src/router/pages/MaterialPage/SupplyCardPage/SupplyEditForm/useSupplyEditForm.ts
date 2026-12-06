@@ -30,6 +30,8 @@ export default function useSupplyEditForm(
       variantId: String(supply.material_variant_id),
       unit: context.unit,
       quantity: String(supply.quantity),
+      length: "",
+      width: "",
       price: String(supply.purchase_price),
       supplierId,
       description: supply.description ?? "",

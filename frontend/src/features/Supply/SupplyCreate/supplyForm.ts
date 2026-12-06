@@ -1,40 +1,19 @@
 import zod from "zod";
 
-import { decimalPlaces } from "@/features/Supply/supplyFormRules";
-import { UnitSchema, type Unit } from "@/features/units";
+import {
+  quantityFromInput,
+  validateQuantity,
+} from "@/features/Supply/supplyFormRules";
+import { UnitSchema } from "@/features/units";
 import { parseAmount } from "@/lib/amount";
 
-const amount = (raw: string) => parseAmount(raw) ?? 0;
-
-const quantitySchema = zod
-  .string()
-  .refine((value) => amount(value) > 0, "Укажите количество");
+const quantitySchema = zod.string();
 
 const priceSchema = zod.string().refine((value) => {
   const parsed = parseAmount(value);
 
   return parsed !== null && parsed >= 0;
 }, "Укажите цену закупки");
-
-const validateRowQuantity = (
-  values: { unit: "" | Unit; quantity: string },
-  context: zod.RefinementCtx,
-  path: (string | number)[] = [],
-) => {
-  if (values.unit === "pieces" && !Number.isInteger(amount(values.quantity))) {
-    context.addIssue({
-      code: "custom",
-      path: [...path, "quantity"],
-      message: "Количество в штуках должно быть целым",
-    });
-  } else if (values.unit !== "" && decimalPlaces(amount(values.quantity)) > 3) {
-    context.addIssue({
-      code: "custom",
-      path: [...path, "quantity"],
-      message: "Не больше трёх знаков после запятой",
-    });
-  }
-};
 
 export const createSupplyFormSchema = () =>
   zod
@@ -44,17 +23,19 @@ export const createSupplyFormSchema = () =>
       variantId: zod.string().min(1, "Выберите"),
       unit: zod.union([zod.literal(""), UnitSchema]),
       quantity: quantitySchema,
+      length: zod.string(),
+      width: zod.string(),
       price: priceSchema,
       supplierId: zod.string(),
       description: zod.string().trim(),
       url: zod.string().trim(),
     })
     .superRefine((values, context) => {
-      validateRowQuantity(values, context);
+      validateQuantity(values, context);
     })
     .transform((values) => ({
       variantId: Number(values.variantId),
-      quantity: amount(values.quantity),
+      quantity: quantityFromInput(values),
       purchasePrice: parseAmount(values.price) ?? 0,
       supplierId:
         values.supplierId === "" ? undefined : Number(values.supplierId),
@@ -73,6 +54,8 @@ export const supplyFormDefaults: SupplyFormValues = {
   variantId: "",
   unit: "",
   quantity: "",
+  length: "",
+  width: "",
   price: "",
   supplierId: "",
   description: "",
@@ -85,6 +68,8 @@ const supplyRowObjectSchema = zod.object({
   variantId: zod.string().min(1, "Выберите"),
   unit: zod.union([zod.literal(""), UnitSchema]),
   quantity: quantitySchema,
+  length: zod.string(),
+  width: zod.string(),
   price: priceSchema,
   url: zod.string().trim(),
 });
@@ -98,7 +83,7 @@ export const createSupplyBatchFormSchema = () =>
     })
     .superRefine((values, context) => {
       values.rows.forEach((row, index) => {
-        validateRowQuantity(row, context, ["rows", index]);
+        validateQuantity(row, context, ["rows", index]);
       });
     })
     .transform((values) => ({
@@ -107,7 +92,7 @@ export const createSupplyBatchFormSchema = () =>
       description: values.description || undefined,
       rows: values.rows.map((row) => ({
         variantId: Number(row.variantId),
-        quantity: amount(row.quantity),
+        quantity: quantityFromInput(row),
         purchasePrice: parseAmount(row.price) ?? 0,
         url: row.url || undefined,
       })),
@@ -130,6 +115,8 @@ export const supplyRowDefaults: SupplyBatchRowValues = {
   variantId: "",
   unit: "",
   quantity: "",
+  length: "",
+  width: "",
   price: "",
   url: "",
 };

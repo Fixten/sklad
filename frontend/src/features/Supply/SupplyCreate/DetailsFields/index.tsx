@@ -3,10 +3,12 @@ import { useFormContext, useWatch } from "react-hook-form";
 import useSupplierData from "@/features/Supplier/useSupplier";
 import { unitCostPreview } from "@/features/Supply/supplyFormRules";
 import { UnitShortLabels } from "@/features/units";
+import { squareMetersFrom } from "@/lib/squareMeters";
 import { FormInputField } from "@ui/InputField";
 import { FieldGroup } from "@ui/InputFieldGroup";
 import { FormOptionPicker } from "@ui/OptionPicker";
 import type { OptionPickerOption } from "@ui/OptionPicker/OptionPicker";
+import { FormSquareMeterQuantity } from "@ui/SquareMeterQuantity";
 
 import type { SupplyDraft, SupplyFormValues } from "../supplyForm";
 
@@ -17,6 +19,8 @@ export default function DetailsFields() {
   const { getActiveData: getSuppliers, query } = useSupplierData();
   const suppliers = getSuppliers();
   const quantity = useWatch({ control, name: "quantity" });
+  const length = useWatch({ control, name: "length" });
+  const width = useWatch({ control, name: "width" });
   const price = useWatch({ control, name: "price" });
   const unit = useWatch({ control, name: "unit" });
 
@@ -25,8 +29,13 @@ export default function DetailsFields() {
     label: item.name,
   }));
 
+  const area =
+    unit === "square_meters" ? squareMetersFrom(length, width) : undefined;
   const unitCost = unit
-    ? unitCostPreview({ quantity, price }, unit)
+    ? unitCostPreview(
+        { quantity: area === undefined ? quantity : String(area), price },
+        unit,
+      )
     : undefined;
   const quantityLimits =
     unit === "pieces"
@@ -35,17 +44,27 @@ export default function DetailsFields() {
 
   return (
     <FieldGroup className="gap-6">
-      <div className="grid gap-5 sm:grid-cols-2">
-        <FormInputField
+      {unit === "square_meters" ? (
+        <FormSquareMeterQuantity
           control={control}
-          name="quantity"
-          label="Количество"
-          type="number"
-          inputMode="decimal"
-          min={quantityLimits.min}
-          step={quantityLimits.step}
-          unit={unit ? UnitShortLabels[unit] : undefined}
+          lengthName="length"
+          widthName="width"
+          savedQuantity={quantity}
         />
+      ) : null}
+      <div className="grid gap-5 sm:grid-cols-2">
+        {unit === "square_meters" ? null : (
+          <FormInputField
+            control={control}
+            name="quantity"
+            label="Количество"
+            type="number"
+            inputMode="decimal"
+            min={quantityLimits.min}
+            step={quantityLimits.step}
+            unit={unit ? UnitShortLabels[unit] : undefined}
+          />
+        )}
         <FormInputField
           control={control}
           name="price"

@@ -1,6 +1,10 @@
 import zod from "zod";
 
-import { decimalPlaces } from "@/features/Supply/supplyFormRules";
+import {
+  decimalPlaces,
+  quantityFromInput,
+  validateQuantity,
+} from "@/features/Supply/supplyFormRules";
 import type { Unit } from "@/features/units";
 import { parseAmount } from "@/lib/amount";
 
@@ -10,8 +14,6 @@ const hoursValue = (value: string) => {
 
   return parseAmount(trimmed);
 };
-
-const quantityValue = (value: string) => parseAmount(value);
 
 export const createTemplateFormSchema = (
   getUnit: (variantId: number) => Unit | undefined,
@@ -28,6 +30,8 @@ export const createTemplateFormSchema = (
         zod.object({
           variantId: zod.string(),
           quantity: zod.string(),
+          length: zod.string(),
+          width: zod.string(),
         }),
       ),
     })
@@ -81,31 +85,16 @@ export const createTemplateFormSchema = (
           seen.add(variantId);
         }
 
-        const quantity = quantityValue(row.quantity);
-        if (quantity === null || quantity <= 0) {
-          context.addIssue({
-            code: "custom",
-            path: ["materials", index, "quantity"],
-            message: "Укажите количество",
-          });
-          return;
-        }
-
-        if (!hasVariant) return;
-        const unit = getUnit(variantId);
-        if (unit === "pieces" && !Number.isInteger(quantity)) {
-          context.addIssue({
-            code: "custom",
-            path: ["materials", index, "quantity"],
-            message: "Количество в штуках должно быть целым",
-          });
-        } else if (unit !== undefined && decimalPlaces(quantity) > 3) {
-          context.addIssue({
-            code: "custom",
-            path: ["materials", index, "quantity"],
-            message: "Не больше трёх знаков после запятой",
-          });
-        }
+        validateQuantity(
+          {
+            unit: getUnit(variantId) ?? "",
+            quantity: row.quantity,
+            length: row.length,
+            width: row.width,
+          },
+          context,
+          ["materials", index],
+        );
       });
     })
     .transform((values) => ({
@@ -119,7 +108,12 @@ export const createTemplateFormSchema = (
       development_work_hours: hoursValue(values.developmentHours),
       materials: values.materials.map((row) => ({
         material_variant_id: Number(row.variantId),
-        quantity: quantityValue(row.quantity) ?? 0,
+        quantity: quantityFromInput({
+          unit: getUnit(Number(row.variantId)) ?? "",
+          quantity: row.quantity,
+          length: row.length,
+          width: row.width,
+        }),
       })),
     }));
 

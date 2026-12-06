@@ -10,6 +10,7 @@ import { FormInputField } from "@ui/InputField";
 import InputFieldGroup from "@ui/InputFieldGroup";
 import { FormOptionPicker } from "@ui/OptionPicker";
 import type { OptionPickerOption } from "@ui/OptionPicker/OptionPicker";
+import { FormSquareMeterQuantity } from "@ui/SquareMeterQuantity";
 import Typography from "@ui/Typography";
 
 import type { TemplateFormValues } from "../schema";
@@ -54,7 +55,9 @@ export default function MaterialsSection() {
           </Typography>
           <Button
             variant="outline"
-            onClick={() => append({ variantId: "", quantity: "" })}
+            onClick={() =>
+              append({ variantId: "", quantity: "", length: "", width: "" })
+            }
           >
             Добавить материал
           </Button>
@@ -69,6 +72,7 @@ export default function MaterialsSection() {
                 ? variantMap.get(selectedNum)
                 : undefined;
             const unit = variant ? UnitShortLabels[variant.unit] : undefined;
+            const isSquareMeters = variant?.unit === "square_meters";
             const options = baseOptions.filter(
               (option) =>
                 option.value === selected || !selectedIds.has(option.value),
@@ -87,7 +91,11 @@ export default function MaterialsSection() {
             return (
               <div
                 key={field.id}
-                className="grid gap-4 sm:grid-cols-[1fr_12rem_auto] sm:items-start"
+                className={
+                  isSquareMeters
+                    ? "grid gap-4 sm:grid-cols-[1fr_24rem_auto] sm:items-start"
+                    : "grid gap-4 sm:grid-cols-[1fr_12rem_auto] sm:items-start"
+                }
               >
                 <FormOptionPicker
                   control={control}
@@ -98,18 +106,31 @@ export default function MaterialsSection() {
                   options={options}
                   loading={variants.query.isLoading}
                 />
-                <FormInputField
-                  control={control}
-                  name={
-                    `materials.${String(index)}.quantity` as `materials.${number}.quantity`
-                  }
-                  label="Количество"
-                  type="number"
-                  inputMode="decimal"
-                  min={variant?.unit === "pieces" ? "1" : "0.001"}
-                  step={variant?.unit === "pieces" ? "1" : "0.001"}
-                  unit={unit}
-                />
+                {isSquareMeters ? (
+                  <FormSquareMeterQuantity
+                    control={control}
+                    lengthName={
+                      `materials.${String(index)}.length` as `materials.${number}.length`
+                    }
+                    widthName={
+                      `materials.${String(index)}.width` as `materials.${number}.width`
+                    }
+                    savedQuantity={rows[index]?.quantity}
+                  />
+                ) : (
+                  <FormInputField
+                    control={control}
+                    name={
+                      `materials.${String(index)}.quantity` as `materials.${number}.quantity`
+                    }
+                    label="Количество"
+                    type="number"
+                    inputMode="decimal"
+                    min={variant?.unit === "pieces" ? "1" : "0.001"}
+                    step={variant?.unit === "pieces" ? "1" : "0.001"}
+                    unit={unit}
+                  />
+                )}
                 <div className="sm:pt-6">
                   <IconButton
                     variant="ghost"
@@ -127,7 +148,9 @@ export default function MaterialsSection() {
           <div className="flex justify-end">
             <Button
               variant="outline"
-              onClick={() => append({ variantId: "", quantity: "" })}
+              onClick={() =>
+                append({ variantId: "", quantity: "", length: "", width: "" })
+              }
             >
               Добавить материал
             </Button>

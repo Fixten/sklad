@@ -46,6 +46,8 @@ function toFormValues(
     materials: template.materials.map((row) => ({
       variantId: String(row.material_variant_id),
       quantity: String(row.quantity),
+      length: "",
+      width: "",
     })),
   };
 }

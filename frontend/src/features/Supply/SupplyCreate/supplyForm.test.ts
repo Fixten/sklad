@@ -110,6 +110,49 @@ describe("createSupplyFormSchema", () => {
     ).toEqual(["Не больше трёх знаков после запятой"]);
   });
 
+  it("submits the calculated area when dimensions are entered", () => {
+    const result = parse({
+      unit: "square_meters",
+      quantity: "",
+      length: "1.111",
+      width: "1.111",
+    });
+
+    expect(result.data?.quantity).toBe(1.234);
+  });
+
+  it("keeps the saved square-meter quantity when dimensions are empty", () => {
+    const result = parse({ unit: "square_meters", quantity: "2.5" });
+
+    expect(result.data?.quantity).toBe(2.5);
+  });
+
+  it("blocks a partially filled dimension pair", () => {
+    const result = parse({
+      unit: "square_meters",
+      quantity: "2.5",
+      length: "2",
+      width: "",
+    });
+
+    expect(errorsOf(result).width).toEqual([
+      "Укажите длину и ширину до трёх знаков",
+    ]);
+  });
+
+  it("rejects an over-precise dimension", () => {
+    const result = parse({
+      unit: "square_meters",
+      quantity: "2.5",
+      length: "1.0001",
+      width: "2",
+    });
+
+    expect(errorsOf(result).length).toEqual([
+      "Укажите длину и ширину до трёх знаков",
+    ]);
+  });
+
   it("accepts a free lot and comma decimals", () => {
     expect(parse({ price: "0" }).data?.purchasePrice).toBe(0);
     expect(parse({ quantity: "2,5" }).data?.quantity).toBe(2.5);
@@ -246,6 +289,22 @@ describe("createSupplyBatchFormSchema", () => {
     expect(messagesAt(result, ["rows", 0, "quantity"])).toEqual([
       "Не больше трёх знаков после запятой",
     ]);
+  });
+
+  it("submits the calculated area for a square-meter row", () => {
+    const result = parseBatch({
+      rows: [
+        {
+          ...(batchBase.rows[0] ?? supplyRowDefaults),
+          unit: "square_meters",
+          quantity: "",
+          length: "2",
+          width: "2.5",
+        },
+      ],
+    });
+
+    expect(result.data?.rows[0]?.quantity).toBe(5);
   });
 
   it("trims shared description and accepts empty optional link", () => {

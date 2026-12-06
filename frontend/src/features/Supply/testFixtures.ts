@@ -47,6 +47,13 @@ const variants: Schemas["MaterialVariant"][] = [
     created_at: createdAt,
     has_photo: true,
   },
+  {
+    id: 103,
+    name: "Лист фанеры",
+    unit: "square_meters",
+    material_id: 10,
+    created_at: createdAt,
+  },
 ];
 
 const suppliers: Schemas["Supplier"][] = [

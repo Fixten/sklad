@@ -39,6 +39,16 @@ function isRowEmpty(row: SupplyBatchFormValues["rows"][number]) {
   return JSON.stringify(row) === JSON.stringify(supplyRowDefaults);
 }
 
+function withDimensionFields(row: SupplyBatchFormValues["rows"][number]) {
+  const legacy = row as Partial<SupplyBatchFormValues["rows"][number]>;
+
+  return {
+    ...row,
+    length: legacy.length ?? "",
+    width: legacy.width ?? "",
+  };
+}
+
 function isDefaultDraft(values: SupplyBatchFormValues) {
   return (
     values.supplierId === "" &&
@@ -200,7 +210,10 @@ export default function useSupplyCreateForm() {
     }
 
     isRestoring.current = true;
-    form.reset(values, { keepDefaultValues: true });
+    form.reset(
+      { ...values, rows: values.rows.map(withDimensionFields) },
+      { keepDefaultValues: true },
+    );
     clearFormDraft(SUPPLY_CREATE_DRAFT_KEY);
     setDraftAvailable(false);
     isRestoring.current = false;

@@ -40,6 +40,14 @@ const commitExisting = async (
   await screen.getByRole("option", { name }).click();
 };
 
+async function selectPlywood(
+  screen: Pick<Screen, "getByLabelText" | "getByRole">,
+) {
+  await commitExisting(screen, "Тип", "Пиломатериал");
+  await commitExisting(screen, "Материал", "Дуб");
+  await commitExisting(screen, "Вариант", "Лист фанеры");
+}
+
 async function fillDoskaSupply(
   screen: Pick<Screen, "getByLabelText" | "getByRole">,
 ) {
@@ -669,4 +677,83 @@ test("does not block navigation while the form is submitting", async () => {
 
   await expect.element(screen.getByText("Материалы")).toBeInTheDocument();
   await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
+});
+
+test("enters dimensions for a square-meter variant and submits the calculated quantity", async () => {
+  localStorage.clear();
+  const screen = await renderSupply(<SupplyCreateStory />, { form: false });
+
+  await selectPlywood(screen);
+  await screen.getByLabelText("Длина").fill("2");
+  await screen.getByLabelText("Ширина").fill("2.5");
+  await expect.element(screen.getByText("5 м²")).toBeInTheDocument();
+  await screen.getByLabelText("Цена закупки, всего").fill("100");
+  await screen.getByRole("button", { name: "Сохранить" }).click();
+
+  const request = screen.requests.find(
+    (row) => row.method === "POST" && row.path === "/api/supply",
+  );
+  expect(request?.body).toMatchObject({
+    items: [
+      {
+        material_variant_id: 103,
+        quantity: 5,
+        purchase_price: 100,
+      },
+    ],
+  });
+});
+
+test("blocks saving when only one dimension is filled", async () => {
+  localStorage.clear();
+  const screen = await renderSupply(<SupplyCreateStory />, { form: false });
+
+  await selectPlywood(screen);
+  await screen.getByLabelText("Длина").fill("2");
+  await screen.getByLabelText("Цена закупки, всего").fill("100");
+  await screen.getByRole("button", { name: "Сохранить" }).click();
+
+  await expect
+    .element(screen.getByText("Укажите длину и ширину до трёх знаков"))
+    .toBeInTheDocument();
+  expect(
+    screen.requests.find(
+      (row) => row.method === "POST" && row.path === "/api/supply",
+    ),
+  ).toBeUndefined();
+});
+
+test("restores dimension entries from a draft", async () => {
+  localStorage.clear();
+  localStorage.setItem(
+    SUPPLY_CREATE_DRAFT_KEY,
+    JSON.stringify({
+      version: 1,
+      savedAt: "2026-01-01T00:00:00Z",
+      values: {
+        supplierId: "",
+        description: "",
+        rows: [
+          {
+            typeId: "1",
+            materialId: "10",
+            variantId: "103",
+            unit: "square_meters",
+            quantity: "",
+            length: "2",
+            width: "2.5",
+            price: "100",
+            url: "",
+          },
+        ],
+      },
+    }),
+  );
+
+  const screen = await renderPage({ clearStorage: false });
+  await screen.getByRole("button", { name: "Восстановить черновик" }).click();
+
+  await expect.element(screen.getByLabelText("Длина")).toHaveValue(2);
+  await expect.element(screen.getByLabelText("Ширина")).toHaveValue(2.5);
+  await expect.element(screen.getByText("5 м²")).toBeInTheDocument();
 });
