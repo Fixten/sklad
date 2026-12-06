@@ -24,6 +24,17 @@ async function postRow(
   return response.json() as Promise<Row>;
 }
 
+async function putPhoto(request: APIRequestContext, variantId: number) {
+  const response = await request.put(
+    `${api}/material-variant/photo/${String(variantId)}`,
+    {
+      headers: { "Content-Type": "image/png" },
+      data: Buffer.from("photo bytes"),
+    },
+  );
+  expect(response.ok()).toBeTruthy();
+}
+
 async function postSupply(
   request: APIRequestContext,
   data: Record<string, unknown>,
@@ -105,6 +116,15 @@ test("material detail shows linked variants", async ({ page, request }) => {
     page.getByRole("heading", { name: `Материал ${material.name}`, level: 1 }),
   ).toBeVisible();
   await expect(page.getByRole("link", { name: variant.name })).toBeVisible();
+});
+
+test("shows a variant photo on its page", async ({ page, request }) => {
+  const { variant } = await seedCatalog(request);
+  await putPhoto(request, variant.id);
+
+  await page.goto(`/materials/variant/${String(variant.id)}`);
+
+  await expect(page.getByAltText("Фото варианта")).toBeVisible();
 });
 
 test("variant supply action preselects catalog fields", async ({

@@ -19,28 +19,51 @@ interface CatalogVariant {
   unit: string;
 }
 
+interface SeedNames {
+  typeName: string;
+  materialName: string;
+  variantName: string;
+  secondVariantName: string;
+}
+
+const defaultNames: SeedNames = {
+  typeName,
+  materialName,
+  variantName,
+  secondVariantName,
+};
+
 async function seedVariants(
   request: APIRequestContext,
+  names: SeedNames = defaultNames,
 ): Promise<CatalogVariant[]> {
   const type = await request.post(`${api}/material-type`, {
-    data: { name: typeName },
+    data: { name: names.typeName },
   });
   expect(type.ok()).toBeTruthy();
   const typeId = (await type.json()).id as number;
 
   const material = await request.post(`${api}/material`, {
-    data: { name: materialName, material_type_id: typeId },
+    data: { name: names.materialName, material_type_id: typeId },
   });
   expect(material.ok()).toBeTruthy();
   const materialId = (await material.json()).id as number;
 
   const variant = await request.post(`${api}/material-variant`, {
-    data: { name: variantName, unit: "pieces", material_id: materialId },
+    data: {
+      name: names.variantName,
+      unit: "pieces",
+      material_id: materialId,
+    },
   });
   expect(variant.ok()).toBeTruthy();
 
   const secondVariant = await request.post(`${api}/material-variant`, {
-    data: { name: secondVariantName, unit: "pieces", material_id: materialId },
+    data: {
+      name: names.secondVariantName,
+      unit: "pieces",
+      material_id: materialId,
+    },
   });
   expect(secondVariant.ok()).toBeTruthy();
 
@@ -48,6 +71,17 @@ async function seedVariants(
     (await variant.json()) as CatalogVariant,
     (await secondVariant.json()) as CatalogVariant,
   ];
+}
+
+async function putPhoto(request: APIRequestContext, variantId: number) {
+  const response = await request.put(
+    `${api}/material-variant/photo/${String(variantId)}`,
+    {
+      headers: { "Content-Type": "image/png" },
+      data: Buffer.from("photo bytes"),
+    },
+  );
+  expect(response.ok()).toBeTruthy();
 }
 
 async function commit(page: Page, label: string, name: string, index = 0) {
@@ -107,6 +141,25 @@ test("creates supplies in one batch through the UI and stocks reflect them", asy
     quantity: 3,
     unit: "pieces",
   });
+});
+
+test("shows the preselected variant photo in the supply row", async ({
+  page,
+  request,
+}) => {
+  const marker = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+  const [variant] = await seedVariants(request, {
+    typeName: `Wood ${marker}`,
+    materialName: `Oak ${marker}`,
+    variantName: `Oak plank ${marker}`,
+    secondVariantName: `Oak beam ${marker}`,
+  });
+  if (!variant) throw new Error("Expected a seeded variant");
+  await putPhoto(request, variant.id);
+
+  await page.goto(`/materials/supply?variant=${String(variant.id)}`);
+
+  await expect(page.getByAltText("Фото варианта")).toBeVisible();
 });
 
 test("blocks saving when required fields are missing", async ({
