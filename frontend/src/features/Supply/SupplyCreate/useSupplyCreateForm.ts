@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router";
 import { ApiError } from "@/api/api-error";
 import useMaterialData from "@/features/Material/useMaterial";
 import useSupplierData from "@/features/Supplier/useSupplier";
+import { UnitSchema } from "@/features/units";
 import useVariantData from "@/features/Variant/useVariant";
 import {
   clearFormDraft,
@@ -60,7 +61,7 @@ function isDraftShape(values: unknown): values is SupplyBatchFormValues {
       typeof r.typeId === "string" &&
       typeof r.materialId === "string" &&
       typeof r.variantId === "string" &&
-      (r.unit === "" || r.unit === "pieces" || r.unit === "meters") &&
+      (r.unit === "" || UnitSchema.safeParse(r.unit).success) &&
       typeof r.quantity === "string" &&
       typeof r.price === "string" &&
       typeof r.url === "string"

@@ -19,6 +19,17 @@ describe("quantity", () => {
       );
     });
 
+    test("stores square meters in thousandths", () => {
+      expect(toScaledQuantity("1.250", "square_meters")).toBe(1250);
+      expect(toScaledQuantity(2, "square_meters")).toBe(2000);
+    });
+
+    test("rejects square meters with more than three decimal places", () => {
+      expect(() => toScaledQuantity("1.2500", "square_meters")).toThrow(
+        ErrorMessages.INVALID_DECIMAL_PRECISION,
+      );
+    });
+
     test("stores pieces as whole numbers", () => {
       expect(toScaledQuantity(10, "pieces")).toBe(10);
     });
@@ -34,6 +45,10 @@ describe("quantity", () => {
     test("restores the decimal value per unit", () => {
       expect(fromScaledQuantity(1250, "meters")).toBe(1.25);
       expect(fromScaledQuantity(10, "pieces")).toBe(10);
+    });
+
+    test("restores a square-meter decimal from its scaled integer", () => {
+      expect(fromScaledQuantity(1250, "square_meters")).toBe(1.25);
     });
   });
 

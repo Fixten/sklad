@@ -1,7 +1,7 @@
 import zod from "zod";
 
 import { decimalPlaces } from "@/features/Supply/supplyFormRules";
-import { UnitSchema } from "@/features/units";
+import { UnitSchema, type Unit } from "@/features/units";
 import { parseAmount } from "@/lib/amount";
 
 const amount = (raw: string) => parseAmount(raw) ?? 0;
@@ -17,7 +17,7 @@ const priceSchema = zod.string().refine((value) => {
 }, "Укажите цену закупки");
 
 const validateRowQuantity = (
-  values: { unit: "" | "pieces" | "meters"; quantity: string },
+  values: { unit: "" | Unit; quantity: string },
   context: zod.RefinementCtx,
   path: (string | number)[] = [],
 ) => {
@@ -27,10 +27,7 @@ const validateRowQuantity = (
       path: [...path, "quantity"],
       message: "Количество в штуках должно быть целым",
     });
-  } else if (
-    values.unit === "meters" &&
-    decimalPlaces(amount(values.quantity)) > 3
-  ) {
+  } else if (values.unit !== "" && decimalPlaces(amount(values.quantity)) > 3) {
     context.addIssue({
       code: "custom",
       path: [...path, "quantity"],

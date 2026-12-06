@@ -42,11 +42,7 @@ export default function RowDetailsFields({ rowId }: Props) {
           inputMode="decimal"
           min={quantityLimits.min}
           step={quantityLimits.step}
-          unit={
-            unit === "pieces" || unit === "meters"
-              ? UnitShortLabels[unit]
-              : undefined
-          }
+          unit={unit ? UnitShortLabels[unit] : undefined}
         />
         <FormInputField
           control={control}

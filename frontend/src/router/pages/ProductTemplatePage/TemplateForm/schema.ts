@@ -99,7 +99,7 @@ export const createTemplateFormSchema = (
             path: ["materials", index, "quantity"],
             message: "Количество в штуках должно быть целым",
           });
-        } else if (unit === "meters" && decimalPlaces(quantity) > 3) {
+        } else if (unit !== undefined && decimalPlaces(quantity) > 3) {
           context.addIssue({
             code: "custom",
             path: ["materials", index, "quantity"],

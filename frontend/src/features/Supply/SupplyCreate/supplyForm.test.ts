@@ -98,6 +98,18 @@ describe("createSupplyFormSchema", () => {
     ]);
   });
 
+  it("accepts a square-meter quantity with three decimals", () => {
+    expect(
+      parse({ unit: "square_meters", quantity: "2.123" }).data?.quantity,
+    ).toBe(2.123);
+  });
+
+  it("rejects a square-meter quantity with four decimals", () => {
+    expect(
+      errorsOf(parse({ unit: "square_meters", quantity: "2.1234" })).quantity,
+    ).toEqual(["Не больше трёх знаков после запятой"]);
+  });
+
   it("accepts a free lot and comma decimals", () => {
     expect(parse({ price: "0" }).data?.purchasePrice).toBe(0);
     expect(parse({ quantity: "2,5" }).data?.quantity).toBe(2.5);
@@ -217,6 +229,21 @@ describe("createSupplyBatchFormSchema", () => {
       ],
     });
     expect(messagesAt(meters, ["rows", 0, "quantity"])).toEqual([
+      "Не больше трёх знаков после запятой",
+    ]);
+  });
+
+  it("validates the square-meter row rule inside a batch", () => {
+    const result = parseBatch({
+      rows: [
+        {
+          ...(batchBase.rows[0] ?? supplyRowDefaults),
+          unit: "square_meters",
+          quantity: "2.1234",
+        },
+      ],
+    });
+    expect(messagesAt(result, ["rows", 0, "quantity"])).toEqual([
       "Не больше трёх знаков после запятой",
     ]);
   });

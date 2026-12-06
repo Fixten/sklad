@@ -8,17 +8,18 @@ import {
 
 const QUANTITY_MAX_DECIMALS = 3;
 
-export const MATERIAL_UNITS = ["pieces", "meters"] as const;
+export const MATERIAL_UNITS = ["pieces", "meters", "square_meters"] as const;
 export type MaterialUnit = (typeof MATERIAL_UNITS)[number];
 
 const QUANTITY_UNIT_DECIMALS = {
   pieces: 0,
   meters: QUANTITY_MAX_DECIMALS,
+  square_meters: QUANTITY_MAX_DECIMALS,
 } as const satisfies Record<MaterialUnit, number>;
 
 /**
  * Converts a user-entered quantity to its stored integer, rejecting more
- * decimals than the unit allows (a piece is a whole number, a meter 3).
+ * decimals than the unit allows (a piece is a whole number, the rest 3).
  */
 export function toScaledQuantity(
   value: DecimalInput,
@@ -42,7 +43,7 @@ export function assertPositiveQuantity(scaled: number) {
 }
 
 /**
- * How many stored integers one unit is worth: 1 piece, 1000 millimeters.
+ * How many stored integers one unit is worth: 1 piece, 1000 for a decimal unit.
  */
 export function quantityScale(unit: MaterialUnit): number {
   return 10 ** QUANTITY_UNIT_DECIMALS[unit];

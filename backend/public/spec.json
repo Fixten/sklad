@@ -132,7 +132,8 @@
             "type": "string",
             "enum": [
               "pieces",
-              "meters"
+              "meters",
+              "square_meters"
             ]
           },
           "material_id": {
@@ -175,7 +176,8 @@
             "type": "string",
             "enum": [
               "pieces",
-              "meters"
+              "meters",
+              "square_meters"
             ]
           },
           "material_id": {
@@ -371,7 +373,8 @@
             "type": "string",
             "enum": [
               "pieces",
-              "meters"
+              "meters",
+              "square_meters"
             ]
           },
           "remaining_quantity": {
@@ -428,7 +431,8 @@
             "type": "string",
             "enum": [
               "pieces",
-              "meters"
+              "meters",
+              "square_meters"
             ]
           },
           "quantity": {
@@ -2059,7 +2063,8 @@
                     "type": "string",
                     "enum": [
                       "pieces",
-                      "meters"
+                      "meters",
+                      "square_meters"
                     ]
                   },
                   "material_id": {
@@ -2303,7 +2308,8 @@
                     "type": "string",
                     "enum": [
                       "pieces",
-                      "meters"
+                      "meters",
+                      "square_meters"
                     ]
                   },
                   "material_id": {

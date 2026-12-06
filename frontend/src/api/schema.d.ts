@@ -1010,7 +1010,7 @@ export interface paths {
                     "application/json": {
                         name: string;
                         /** @enum {string} */
-                        unit: "pieces" | "meters";
+                        unit: "pieces" | "meters" | "square_meters";
                         material_id: number;
                     };
                 };
@@ -1239,7 +1239,7 @@ export interface paths {
                     "application/json": {
                         name?: string;
                         /** @enum {string} */
-                        unit?: "pieces" | "meters";
+                        unit?: "pieces" | "meters" | "square_meters";
                         material_id?: number;
                     };
                 };
@@ -3110,7 +3110,7 @@ export interface components {
             id: number;
             name: string;
             /** @enum {string} */
-            unit: "pieces" | "meters";
+            unit: "pieces" | "meters" | "square_meters";
             material_id: number;
             /** Format: date-time */
             created_at: string;
@@ -3123,7 +3123,7 @@ export interface components {
             id: number;
             name: string;
             /** @enum {string} */
-            unit: "pieces" | "meters";
+            unit: "pieces" | "meters" | "square_meters";
             material_id: number;
             /** Format: date-time */
             created_at: string;
@@ -3177,7 +3177,7 @@ export interface components {
             purchase_price: number;
             quantity: number;
             /** @enum {string} */
-            unit: "pieces" | "meters";
+            unit: "pieces" | "meters" | "square_meters";
             remaining_quantity: number;
             unit_purchase_cost: number;
             url?: string | null;
@@ -3193,7 +3193,7 @@ export interface components {
         SupplyStock: {
             material_variant_id: number;
             /** @enum {string} */
-            unit: "pieces" | "meters";
+            unit: "pieces" | "meters" | "square_meters";
             quantity: number;
         };
         Supplier: {

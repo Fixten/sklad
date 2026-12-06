@@ -11,7 +11,7 @@
 - [x] Make supply creation work with multi variants
 - [x] make combobox show material - variant in results and select
 - [] add photo to variant
-- [] add square meters units
+- [x] add square meters units
 - [] make ui for square meteres that allows to enter dementions but saves resulting value
 - [] make optional ui that will allow enter price per piece on supply creation form
 - [] show supply cards on variant page
