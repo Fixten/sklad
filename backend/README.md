@@ -72,10 +72,11 @@ src/
 
 The application reads configuration from environment variables:
 
-| Variable       | Purpose                          |
-| -------------- | -------------------------------- |
-| `SQLITE`       | Path to the SQLite database file |
-| `BACKEND_PORT` | HTTP port the API listens on     |
+| Variable       | Purpose                               |
+| -------------- | ------------------------------------- |
+| `SQLITE`       | Path to the SQLite database file      |
+| `PHOTOS`       | Directory holding Variant photo files |
+| `BACKEND_PORT` | HTTP port the API listens on          |
 
 The app refuses to start when `BACKEND_PORT` is not set. Dev scripts marked `:dev` load a repository-level development env file automatically. In prod the env vars must be provided by the environment.
 
@@ -92,7 +93,7 @@ The first run applies no migrations automatically — apply them explicitly (dev
 pnpm migration:apply:dev
 ```
 
-In production, migrations run in a dedicated Compose service instead of at server startup. It backs up the database before applying anything, then exits; the backend waits for it to succeed.
+In production, migrations run in a dedicated Compose service instead of at server startup. It backs up the database and the Variant photo files into the same timestamped backup set before applying anything, then exits; the backend waits for it to succeed. Restoring such a backup means restoring both the database copy and its matching photo copy; they share the same retention.
 
 ## Run in dev
 

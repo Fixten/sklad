@@ -6,6 +6,7 @@ import {
   getBackupsPath,
   hasPendingMigrations,
 } from "@/db/migrate.js";
+import { getPhotosPath } from "@/features/materialVariant/utils/photoFile.js";
 import { Logger } from "@/utils/logger.js";
 
 const DEFAULT_KEEP = 5;
@@ -20,7 +21,12 @@ async function migrateProd(): Promise<void> {
     return;
   }
 
-  const file = await backupDatabase(db, getBackupsPath(), DEFAULT_KEEP);
+  const file = await backupDatabase(
+    db,
+    getBackupsPath(),
+    DEFAULT_KEEP,
+    getPhotosPath(),
+  );
 
   applyMigrations(DbSingleton.client);
   Logger.log(`Migrations applied; backup written to ${file}`);

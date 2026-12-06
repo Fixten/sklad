@@ -1,4 +1,4 @@
-import { mkdir, readdir, rm } from "node:fs/promises";
+import { cp, mkdir, readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -16,6 +16,7 @@ const migrationsFolder = fileURLToPath(
 const MIGRATIONS_TABLE = "__drizzle_migrations";
 
 const BACKUP_PATTERN = /^db-.*\.sql$/u;
+const PHOTO_BACKUP_PATTERN = /^photos-.*$/u;
 
 export function applyMigrations(db: DbClient) {
   migrate(db, { migrationsFolder });
@@ -45,8 +46,16 @@ export function hasPendingMigrations(db: Sqlite.Database): boolean {
   );
 }
 
-function backupName(now: Date): string {
-  return `db-${now.toISOString().replace(/[:.]/gu, "-")}.sql`;
+function backupStamp(now: Date): string {
+  return now.toISOString().replace(/[:.]/gu, "-");
+}
+
+function backupName(stamp: string): string {
+  return `db-${stamp}.sql`;
+}
+
+function photoBackupName(stamp: string): string {
+  return `photos-${stamp}`;
 }
 
 export function getBackupsPath(): string {
@@ -64,16 +73,42 @@ async function pruneBackups(dir: string, keep: number): Promise<void> {
   await Promise.all(names.slice(keep).map((name) => rm(join(dir, name))));
 }
 
+async function prunePhotoBackups(dir: string, keep: number): Promise<void> {
+  const names = (await readdir(dir, { withFileTypes: true }))
+    .filter(
+      (entry) => entry.isDirectory() && PHOTO_BACKUP_PATTERN.test(entry.name),
+    )
+    .map((entry) => entry.name)
+    .sort()
+    .reverse();
+
+  await Promise.all(
+    names
+      .slice(keep)
+      .map((name) => rm(join(dir, name), { recursive: true, force: true })),
+  );
+}
+
 export async function backupDatabase(
   db: Sqlite.Database,
   dir: string,
   keep = 5,
+  photosDir?: string,
 ): Promise<string> {
   await mkdir(dir, { recursive: true });
-  const file = join(dir, backupName(new Date()));
+  const stamp = backupStamp(new Date());
+  const file = join(dir, backupName(stamp));
 
   await db.backup(file);
+  if (photosDir) {
+    await mkdir(photosDir, { recursive: true });
+    await cp(photosDir, join(dir, photoBackupName(stamp)), {
+      recursive: true,
+      force: true,
+    });
+  }
   await pruneBackups(dir, keep);
+  await prunePhotoBackups(dir, keep);
 
   return file;
 }

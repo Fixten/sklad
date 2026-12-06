@@ -1,6 +1,12 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 
 import Sqlite from "better-sqlite3";
 
@@ -167,6 +173,55 @@ describe("migrate utilities", () => {
       expect(files).toContain("notes.txt");
       expect(files).toContain("db-old.sql-wal");
       expect(files.filter((f) => f.endsWith(".sql")).length).toBe(1);
+      db.close();
+    });
+
+    it("copies photo files into a backup paired with the database copy", async () => {
+      const db = new Sqlite(":memory:");
+      const backupsDir = join(tempDir, "backups");
+      const photosDir = join(tempDir, "photos");
+      mkdirSync(photosDir, { recursive: true });
+      writeFileSync(join(photosDir, "photo.png"), "image");
+
+      const file = await backupDatabase(db, backupsDir, 5, photosDir);
+      const stamp = basename(file, ".sql").replace(/^db-/u, "");
+      const photoBackup = join(backupsDir, `photos-${stamp}`);
+
+      expect(readdirSync(photoBackup)).toEqual(["photo.png"]);
+      db.close();
+    });
+
+    it("prunes photo backups with the same retention as database backups", async () => {
+      const db = new Sqlite(":memory:");
+      const backupsDir = join(tempDir, "backups");
+      const photosDir = join(tempDir, "photos");
+      mkdirSync(photosDir, { recursive: true });
+
+      for (let i = 0; i < 4; i += 1) {
+        await backupDatabase(db, backupsDir, 2, photosDir);
+        await new Promise((resolve) => setTimeout(resolve, 5));
+      }
+
+      const names = readdirSync(backupsDir);
+      expect(names.filter((name) => name.endsWith(".sql"))).toHaveLength(2);
+      const photoDirs = names
+        .filter((name) => name.startsWith("photos-"))
+        .sort();
+      expect(photoDirs).toHaveLength(2);
+      expect(readdirSync(join(backupsDir, photoDirs[1]!))).toEqual([]);
+      db.close();
+    });
+
+    it("does not prune unrelated directories from the backups directory", async () => {
+      const db = new Sqlite(":memory:");
+      const backupsDir = join(tempDir, "backups");
+      const photosDir = join(tempDir, "photos");
+      mkdirSync(join(backupsDir, "notes"), { recursive: true });
+      writeFileSync(join(backupsDir, "notes", "keep.txt"), "keep");
+
+      await backupDatabase(db, backupsDir, 1, photosDir);
+
+      expect(readdirSync(join(backupsDir, "notes"))).toEqual(["keep.txt"]);
       db.close();
     });
   });

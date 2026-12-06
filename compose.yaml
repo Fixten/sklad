@@ -11,6 +11,7 @@ services:
     restart: "no"
     volumes:
       - data:/prod/data
+      - photos:/prod/photos
       - ./backups:/prod/backups
     networks:
       - main
@@ -27,6 +28,7 @@ services:
       - "${BACKEND_PORT}:${BACKEND_PORT}"
     volumes:
       - data:/prod/data
+      - photos:/prod/photos
     networks:
       - main
 
@@ -51,6 +53,8 @@ services:
 volumes:
   data:
     name: sklad-data
+  photos:
+    name: sklad-photos
 
 networks:
   main:
