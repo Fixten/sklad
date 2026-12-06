@@ -5,6 +5,7 @@ import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 
 import type { FeatureName } from "@/config/features";
+import { ErrorMessages } from "@/constants/Errors";
 import type { VariantModel } from "@/features/Variant/Variant.model";
 import AppLayout from "@/layout/App.layout";
 import pathsRouter from "@/router/paths.router";
@@ -1077,6 +1078,64 @@ test("shows a variant photo when the variant has one", async () => {
     .toBeInTheDocument();
 });
 
+test("removes an existing photo only when the variant is saved", async () => {
+  const variant = catalogFixtures.variants[0];
+  if (!variant) throw new Error("Missing variant fixture");
+  const requests = stubPageApi({
+    ...catalogFixtures,
+    variants: [{ ...variant, has_photo: true }],
+  });
+  const screen = await renderPage("/materials/variant/100");
+
+  await screen.getByRole("button", { name: "Редактировать" }).click();
+  await screen.getByRole("button", { name: "Удалить фото" }).click();
+
+  expect(
+    requests.some(
+      (request) =>
+        request.method === "DELETE" &&
+        request.path.startsWith("/api/material-variant/photo/"),
+    ),
+  ).toBe(false);
+
+  await screen.getByRole("button", { name: "Сохранить" }).click();
+
+  expect(
+    requests.some(
+      (request) =>
+        request.method === "DELETE" &&
+        request.path === "/api/material-variant/photo/100",
+    ),
+  ).toBe(true);
+  await expect
+    .element(screen.getByAltText("Фото варианта"))
+    .not.toBeInTheDocument();
+});
+
+test("does not delete a photo that never existed", async () => {
+  const requests = stubPageApi(catalogFixtures);
+  const screen = await renderPage("/materials/variant/100");
+
+  await screen.getByRole("button", { name: "Редактировать" }).click();
+  await userEvent.upload(
+    screen.getByLabelText("Фото"),
+    new File(["image"], "photo.png", { type: "image/png" }),
+  );
+  await screen.getByRole("button", { name: "Удалить фото" }).click();
+  await screen.getByRole("button", { name: "Сохранить" }).click();
+
+  expect(
+    requests.some(
+      (request) =>
+        request.method === "DELETE" &&
+        request.path.startsWith("/api/material-variant/photo/"),
+    ),
+  ).toBe(false);
+  await expect
+    .element(screen.getByText("Item was not found"))
+    .not.toBeInTheDocument();
+});
+
 test("applies a selected photo only when the variant is saved", async () => {
   const requests = stubPageApi(catalogFixtures);
   const screen = await renderPage("/materials/variant/100");
@@ -1380,6 +1439,52 @@ test("creates a variant from the command palette and opens its page", async () =
     unit: "pieces",
     material_id: 11,
   });
+});
+
+test("retries a photo upload that failed after variant creation", async () => {
+  const baseRoutes = pageRoutes(catalogFixtures);
+  let failPhoto = true;
+  const requests = stubRoutes({
+    ...baseRoutes,
+    "/api/material-variant/photo/{id}": {
+      ...baseRoutes["/api/material-variant/photo/{id}"],
+      put: () =>
+        failPhoto
+          ? errorResponse(413, ErrorMessages.PHOTO_TOO_LARGE)
+          : { has_photo: true },
+    },
+  });
+  const screen = await renderPage();
+
+  await selectCommandAction(screen, "Добавить вариант");
+  await screen.getByLabelText("Название").fill("Гайка с фото");
+  await screen.getByRole("combobox", { name: "Единица" }).click();
+  await screen.getByRole("option", { name: "штука" }).click();
+  await screen.getByRole("combobox", { name: "Материал" }).click();
+  await screen.getByRole("option", { name: "Болт" }).click();
+  await userEvent.upload(
+    screen.getByLabelText("Фото"),
+    new File(["image"], "photo.png", { type: "image/png" }),
+  );
+  await screen.getByRole("button", { name: "Сохранить" }).click();
+
+  await expect
+    .element(screen.getByText("Изображение больше 5 МБ."))
+    .toBeInTheDocument();
+
+  failPhoto = false;
+  await screen.getByRole("button", { name: "Повторить загрузку фото" }).click();
+
+  await expect
+    .element(screen.getByText("Изображение больше 5 МБ."))
+    .not.toBeInTheDocument();
+  expect(
+    requests.some(
+      (request) =>
+        request.method === "PUT" &&
+        request.path.startsWith("/api/material-variant/photo/"),
+    ),
+  ).toBe(true);
 });
 
 test("creates a material from a type page with the type prefilled", async () => {

@@ -15,12 +15,12 @@ const EXTENSIONS: Record<(typeof PHOTO_MEDIA_TYPES)[number], string> = {
 
 const SAFE_FILE_NAME = /^[0-9a-f-]+\.(?:jpg|png|webp)$/u;
 
-export function getPhotosPath(
-  baseDir: string = resolve(import.meta.dirname, "../../../.."),
-) {
+const moduleRoot = resolve(import.meta.dirname, "../../../..");
+
+export function getPhotosPath() {
   const { PHOTOS } = process.env;
   if (!PHOTOS) throw new Error(ErrorMessages.NO_PHOTOS_PATH_IN_ENV);
-  return resolve(baseDir, PHOTOS);
+  return resolve(moduleRoot, PHOTOS);
 }
 
 function isPhotoMediaType(

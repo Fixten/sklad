@@ -105,7 +105,7 @@ export default function VariantEditForm(props: Props) {
             id: entity.id,
             file: draft.photo,
           });
-        } else if (draft.photo === null) {
+        } else if (draft.photo === null && entity.has_photo) {
           await photoMutations.removePhoto.mutateAsync(entity.id);
         }
         props.onDone();
@@ -182,6 +182,7 @@ export default function VariantEditForm(props: Props) {
             name="photo"
             label="Фото"
             hint="JPEG, PNG или WebP, до 5 МБ"
+            hasExisting={Boolean(entity?.has_photo)}
           />
         </FieldGroup>
       </FieldGroup>

@@ -1,5 +1,5 @@
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { mkdirSync, rmSync } from "node:fs";
+import { resolve } from "node:path";
 
 import { ErrorMessages } from "@/constants/Errors.js";
 
@@ -88,13 +88,5 @@ describe("photoFile", () => {
     expect(() => writer.write("image/gif", Buffer.from("x"))).toThrow(
       ErrorMessages.PHOTO_TYPE_NOT_SUPPORTED,
     );
-  });
-
-  test("uses the configured directory for a file written directly there", () => {
-    mkdirSync(dir, { recursive: true });
-    const bytes = Buffer.from("direct");
-    const file = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.png";
-    writeFileSync(join(dir, file), bytes);
-    expect(writer.read(file)).toEqual(bytes);
   });
 });

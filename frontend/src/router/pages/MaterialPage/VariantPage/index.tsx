@@ -1,4 +1,4 @@
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import {
   generatePath,
   useLocation,
@@ -6,6 +6,7 @@ import {
   useParams,
 } from "react-router";
 
+import { ApiError } from "@/api/api-error";
 import { isFeatureEnabled } from "@/config/features";
 import useMaterialData from "@/features/Material/useMaterial";
 import useMaterialTypeData from "@/features/MaterialType/useMaterialType";
@@ -53,9 +54,20 @@ export default function VariantPage() {
   const mutations = useVariantMutations();
   const photoMutations = useVariantPhotoMutations();
   const [editingId, setEditingId] = useState<number>();
+  const [retryFailure, setRetryFailure] = useState<VariantPhotoRetry>();
   const retry = (location.state as { photoRetry?: VariantPhotoRetry } | null)
     ?.photoRetry;
   const variant = variants.getMap().get(Number(id));
+  const retryMessage =
+    retryFailure && retry?.file === retryFailure.file
+      ? retryFailure.message
+      : retry?.message;
+
+  useEffect(() => {
+    if (retry && variant?.has_photo) {
+      void navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [retry, variant?.has_photo, location.pathname, navigate]);
 
   if (
     variants.query.isLoading ||
@@ -161,7 +173,7 @@ export default function VariantPage() {
     >
       {retry ? (
         <div className="flex flex-col items-start gap-3">
-          <InlineError message={retry.message} />
+          <InlineError message={retryMessage} />
           <Button
             type="button"
             pending={photoMutations.setPhoto.isPending}
@@ -171,9 +183,19 @@ export default function VariantPage() {
                 { id: variantId, file: retry.file },
                 {
                   onSuccess: () => {
+                    setRetryFailure(undefined);
                     void navigate(location.pathname, {
                       replace: true,
                       state: null,
+                    });
+                  },
+                  onError: (error) => {
+                    setRetryFailure({
+                      file: retry.file,
+                      message:
+                        error instanceof ApiError
+                          ? error.message
+                          : "Не удалось загрузить фото",
                     });
                   },
                 },

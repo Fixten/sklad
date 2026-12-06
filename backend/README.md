@@ -93,7 +93,11 @@ The first run applies no migrations automatically — apply them explicitly (dev
 pnpm migration:apply:dev
 ```
 
-In production, migrations run in a dedicated Compose service instead of at server startup. It backs up the database and the Variant photo files into the same timestamped backup set before applying anything, then exits; the backend waits for it to succeed. Restoring such a backup means restoring both the database copy and its matching photo copy; they share the same retention.
+In production, migrations run in a dedicated Compose service instead of at server startup. It backs up the database and the Variant photo files into the same timestamped backup set before applying anything, then exits; the backend waits for it to succeed.
+
+### Restoring a backup
+
+Each backup has a database copy and a photo copy with the same timestamp. Stop the backend, choose one pair, restore the database copy into the active database location and the photo copy into the active photo location, then start the backend and check that variants with photos display them. Always restore a pair together — mixing timestamps can leave the database pointing at missing files. Only the newest backups are kept.
 
 ## Run in dev
 

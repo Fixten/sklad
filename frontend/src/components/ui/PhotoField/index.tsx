@@ -17,6 +17,7 @@ import Typography from "@ui/Typography";
 interface Props {
   label: string;
   value?: File | null;
+  hasExisting?: boolean;
   onChange: (file: File | null | undefined) => void;
   onBlur?: () => void;
   error?: string;
@@ -73,7 +74,7 @@ export default function PhotoField(props: Props) {
           {invalid ? <FieldError id={errorId}>{props.error}</FieldError> : null}
         </FieldContent>
       ) : null}
-      {props.value ? (
+      {props.value || props.hasExisting ? (
         <Button
           type="button"
           variant="outline"
