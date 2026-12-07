@@ -25,7 +25,7 @@
     "test:all": "pnpm test && pnpm test:browser && pnpm vrt",
     "fullcheck": "pnpm format && pnpm lint:fix && pnpm typecheck && pnpm test:all",
     "build": "vite build",
-    "build:e2e": "vite build --mode e2e --outDir dist-e2e",
+    "build:e2e": "NODE_ENV=production vite build --mode e2e --outDir dist-e2e",
     "prod": "pm2-runtime server.js"
   },
   "dependencies": {
