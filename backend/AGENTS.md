@@ -7,6 +7,8 @@ drive both runtime validation and the generated OpenAPI document.
 
 ## Conventions
 
+- **Required reading:** before changing schema, generating or applying migrations, or touching
+  seeds, read `MIGRATIONS.md`. It is binding for that work.
 - Feature dir: `<f>.schema.ts` (Drizzle), `.repository.ts`, `.service.ts`, `.router.ts` (thin HTTP
   mapping), `.zod.ts` (validation source of truth), `.openapi.ts` (path registration).
 - Modules are mostly classes; prefer composition over inheritance. Reuse the shared helpers

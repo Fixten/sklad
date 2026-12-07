@@ -87,7 +87,13 @@ pnpm install
 pnpm start:dev
 ```
 
-The first run applies no migrations automatically — apply them explicitly (dev environment):
+The first run applies no migrations automatically. To set up a fresh dev database with migrations and representative data, run from the repo root:
+
+```bash
+pnpm seed:dev
+```
+
+To only apply migrations (dev environment):
 
 ```bash
 pnpm migration:apply:dev
@@ -145,10 +151,15 @@ checks for both packages across the whole repo.
 
 ```bash
 pnpm migration:generate    # generate a migration from schema changes (dev)
+pnpm migration:check       # validate migration history and snapshots
+pnpm migration:validate    # apply the newest migration to a seeded database
 pnpm migration:apply       # apply migrations (env must provide SQLITE)
 pnpm migration:apply:dev   # apply migrations loading dev environment
+pnpm seed:dev              # apply migrations and seed a fresh dev database
 pnpm studio                # Drizzle Studio for inspecting the database (dev)
 ```
+
+Migrations disable foreign-key enforcement on the connection before applying anything, then restore it and check for dangling references. Seeds live in `drizzle/seeds/<tag>.sql` and are append-only: `seed:dev` uses the newest available seed, while `migration:validate` upgrades the newest seed before the migration under test. The validation test also requires child rows for every foreign key, so trimming seed data cannot hide a failing rebuild. See `MIGRATIONS.md` for the full rules.
 
 ## OpenAPI / Swagger
 

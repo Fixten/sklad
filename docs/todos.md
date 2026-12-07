@@ -18,3 +18,6 @@
 - [] update cards layouts, make it more readable, add visual hierchy. Make it visually navigatable using fonts\colors\spacing.
 - [] on create supply page when its auto filled and material variant is filled make search field filled with the same variant too.
 - [] supply create page gave false positive error on price field, client side.
+- [] add url upload for variant image
+- [] extract project rules\guide from architechture doc
+- [] swtich to libsql

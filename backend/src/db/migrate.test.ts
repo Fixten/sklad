@@ -1,22 +1,30 @@
 import {
+  copyFileSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   readdirSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import Sqlite from "better-sqlite3";
+import { drizzle } from "drizzle-orm/better-sqlite3";
+import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 
 import { ErrorMessages } from "@/constants/Errors.js";
 
 import {
+  applyMigrations,
   backupDatabase,
   getBackupsPath,
   hasPendingMigrations,
 } from "./migrate.js";
+import { getPreviousSeedSql } from "./migrationSeeds.js";
+import schemas from "./schema/index.js";
 
 const MIGRATIONS_TABLE = "__drizzle_migrations";
 
@@ -38,6 +46,88 @@ function insertMigration(
   db.prepare(
     `INSERT INTO ${MIGRATIONS_TABLE} (hash, created_at) VALUES (?, ?)`,
   ).run(hash, createdAt);
+}
+
+const migrationsFolder = fileURLToPath(
+  new URL("../../drizzle", import.meta.url),
+);
+const seededTables = [
+  "material_types",
+  "materials",
+  "material_variants",
+  "suppliers",
+  "supplies",
+  "product_templates",
+  "product_items",
+  "template_materials",
+  "material_usages",
+  "supply_consumptions",
+  "settings",
+] as const;
+
+interface MigrationJournal {
+  entries: { tag: string }[];
+  [key: string]: unknown;
+}
+
+function readJournal(folder: string): MigrationJournal {
+  return JSON.parse(
+    readFileSync(join(folder, "meta/_journal.json"), "utf8"),
+  ) as MigrationJournal;
+}
+
+function createMigrationsFolderBeforeLast(): string {
+  const dir = mkdtempSync(join(tmpdir(), "migrate-validation-"));
+  mkdirSync(join(dir, "meta"));
+
+  const journal = readJournal(migrationsFolder);
+  const entries = journal.entries.slice(0, -1);
+
+  writeFileSync(
+    join(dir, "meta/_journal.json"),
+    JSON.stringify({ ...journal, entries }),
+  );
+
+  for (const entry of entries) {
+    copyFileSync(
+      join(migrationsFolder, `${entry.tag}.sql`),
+      join(dir, `${entry.tag}.sql`),
+    );
+  }
+
+  return dir;
+}
+
+function rowCounts(db: Sqlite.Database) {
+  return Object.fromEntries(
+    seededTables.map((table) => [
+      table,
+      (
+        db.prepare(`SELECT COUNT(*) AS count FROM ${table}`).get() as {
+          count: number;
+        }
+      ).count,
+    ]),
+  );
+}
+
+interface ForeignKey {
+  child: string;
+  from: string;
+}
+
+function foreignKeys(db: Sqlite.Database): ForeignKey[] {
+  const tables = db
+    .prepare(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name != ?",
+    )
+    .all(MIGRATIONS_TABLE) as { name: string }[];
+
+  return tables.flatMap(({ name }) =>
+    (db.pragma(`foreign_key_list(${name})`) as { from: string }[])
+      .filter((key) => key.from)
+      .map((key) => ({ child: name, from: key.from })),
+  );
 }
 
 describe("migrate utilities", () => {
@@ -224,5 +314,43 @@ describe("migrate utilities", () => {
       expect(readdirSync(join(backupsDir, "notes"))).toEqual(["keep.txt"]);
       db.close();
     });
+  });
+});
+
+describe("generated migrations", () => {
+  it("applies the newest migration to a database with existing rows", () => {
+    const dir = createMigrationsFolderBeforeLast();
+    const db = new Sqlite(":memory:");
+
+    try {
+      const orm = drizzle(db, { schema: schemas });
+      migrate(orm, { migrationsFolder: dir });
+      db.exec(getPreviousSeedSql());
+
+      const before = rowCounts(db);
+      for (const table of seededTables) {
+        expect(before[table]).toBeGreaterThan(0);
+      }
+
+      for (const key of foreignKeys(db)) {
+        const { count } = db
+          .prepare(
+            `SELECT COUNT(*) AS count FROM \`${key.child}\` WHERE \`${key.from}\` IS NOT NULL`,
+          )
+          .get() as { count: number };
+        expect(count).toBeGreaterThan(0);
+      }
+
+      expect(() => {
+        applyMigrations(orm);
+      }).not.toThrow();
+
+      expect(rowCounts(db)).toEqual(before);
+      expect(db.pragma("foreign_key_check")).toEqual([]);
+      expect(db.pragma("foreign_keys", { simple: true })).toBe(1);
+    } finally {
+      db.close();
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

@@ -19,7 +19,22 @@ const BACKUP_PATTERN = /^db-.*\.sql$/u;
 const PHOTO_BACKUP_PATTERN = /^photos-.*$/u;
 
 export function applyMigrations(db: DbClient) {
-  migrate(db, { migrationsFolder });
+  const client = (db as DbClient & { $client: Sqlite.Database }).$client;
+  const enforced = client.pragma("foreign_keys", { simple: true }) === 1;
+
+  client.pragma("foreign_keys = OFF");
+  try {
+    migrate(db, { migrationsFolder });
+
+    const violations = client.pragma("foreign_key_check") as unknown[];
+    if (violations.length > 0) {
+      throw new Error(
+        `Migrations left ${String(violations.length)} foreign key violation(s)`,
+      );
+    }
+  } finally {
+    client.pragma(`foreign_keys = ${enforced ? "ON" : "OFF"}`);
+  }
 }
 
 /**

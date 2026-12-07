@@ -10,6 +10,7 @@
     "openapi:generate": "pnpm --filter backend generate:openapi",
     "migrate": "pnpm --filter backend migration:apply",
     "migrate:dev": "pnpm --filter backend migration:apply:dev",
+    "seed:dev": "pnpm --filter backend seed:dev",
     "front:dev": "pnpm --filter frontend dev",
     "storybook": "pnpm --filter frontend storybook",
     "front:test": "pnpm --filter frontend test",
