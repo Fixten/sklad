@@ -18,8 +18,9 @@ const MIGRATIONS_TABLE = "__drizzle_migrations";
 const BACKUP_PATTERN = /^db-.*\.sql$/u;
 const PHOTO_BACKUP_PATTERN = /^photos-.*$/u;
 
-export function applyMigrations(db: DbClient) {
+export function applyMigrations(db: DbClient): boolean {
   const client = (db as DbClient & { $client: Sqlite.Database }).$client;
+  const pending = hasPendingMigrations(client);
   const enforced = client.pragma("foreign_keys", { simple: true }) === 1;
 
   client.pragma("foreign_keys = OFF");
@@ -35,6 +36,8 @@ export function applyMigrations(db: DbClient) {
   } finally {
     client.pragma(`foreign_keys = ${enforced ? "ON" : "OFF"}`);
   }
+
+  return pending;
 }
 
 /**
