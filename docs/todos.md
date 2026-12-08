@@ -12,7 +12,7 @@
 - [x] make combobox show material - variant in results and select
 - [x] add photo to variant
 - [x] add square meters units
-- [] make ui for square meteres that allows to enter dementions but saves resulting value
+- [x] make ui for square meteres that allows to enter dementions but saves resulting value
 - [] make optional ui that will allow enter price per piece on supply creation form
 - [] show supply cards on variant page
 - [] update cards layouts, make it more readable, add visual hierchy. Make it visually navigatable using fonts\colors\spacing.
@@ -21,3 +21,6 @@
 - [] add url upload for variant image
 - [] extract project rules\guide from architechture doc
 - [] swtich to libsql
+- [] photo upload preview
+- [] on variant page revere the direction of type/material breacrumbs
+- [] refactor all fe tests to fit test guide.

@@ -22,7 +22,7 @@ Read in parallel:
 - Relevant sections of `docs/tech/data modeling.md` and `docs/tech/architecture.md`.
 - Relevant UX behavior docs under `docs/product/ux/`.
 - Root and package AGENTS: `AGENTS.md`, `backend/AGENTS.md`, `frontend/AGENTS.md`, `e2e/AGENTS.md` as applicable.
-- For UI scope: `frontend/docs/code_style.md`, `frontend/docs/form_conventions.md`, `frontend/DESIGN.md`.
+- For UI scope: `frontend/docs/code_style.md`, `frontend/docs/test_style.md`, `frontend/docs/form_conventions.md` (required when working with forms), `frontend/DESIGN.md`.
 - Reference plans: `/home/fixten/.opencode/plan/epic2-supplies-frontend.md` and `/home/fixten/.opencode/plan/epic3-product-templates.md` (or closest existing epic plans).
 
 Inspect the codebase baseline:
@@ -51,7 +51,7 @@ Cover as needed:
 - **Scope boundary**: included now vs deferred; extensibility expectations.
 - **Contract/data**: API shape, defaults, naming, migration/backcompat, precision/money conversion.
 - **Release**: feature flag enabled in this epic or later.
-- **Design**: UX behavior doc first; separate `impeccable` pass in `frontend`; no separate design spec unless requested.
+- **Design**: UX behavior doc first; separate `impeccable` pass in `frontend` with `ponytail` off; no separate design spec unless requested.
 - **Verification**: unit/browser/VRT/e2e depth and any environment constraints.
 
 ## 4. Draft the plan
@@ -76,36 +76,39 @@ Write the plan with these sections:
 Include this block, adapted only when necessary:
 
 1. Execute every coding task in a subagent; main session only plans, reviews, and updates the plan file.
-2. Load and follow the `ponytail` skill (level full) for the whole task.
-3. Read before writing: root `AGENTS.md`, touched package AGENTS; frontend work also reads `frontend/docs/code_style.md` and `frontend/docs/form_conventions.md`.
-4. Inventory-first: search `src/components/ui/*`, `src/layout/*`, and sibling pages before new components; new components only for genuinely new structures near their consumer. Follow the reuse ladder in `code_style.md`.
-5. Pages use `PageLayout`; all text via `Typography`; UI imports only through `@ui/*`, never `@base/*` from feature/page code.
-6. `impeccable` runs inside the `frontend` package only.
-7. Jest strips types without checking them; run `pnpm typecheck` after every backend change.
-8. Docs/PRD/data model/code style override existing code. Do not preserve an existing implementation detail merely because it exists.
+2. Load and follow the `ponytail` skill (level full) for the whole task — except during the design/`impeccable` phase, where `ponytail` is off.
+3. Read before writing: root `AGENTS.md`, touched package AGENTS; frontend work also reads `frontend/docs/code_style.md` and `frontend/docs/test_style.md`.
+4. When working with frontend forms, reading `frontend/docs/form_conventions.md` is required.
+5. Implementation follows TDD: write a failing test first, then implement until it passes.
+6. Inventory-first: search `src/components/ui/*`, `src/layout/*`, and sibling pages before new components; new components only for genuinely new structures near their consumer. Follow the reuse ladder in `code_style.md`.
+7. Pages use `PageLayout`; all text via `Typography`; UI imports only through `@ui/*`, never `@base/*` from feature/page code.
+8. `impeccable` runs inside the `frontend` package only, with `ponytail` off.
+9. Jest strips types without checking them; run `pnpm typecheck` after every backend change.
+10. Docs/PRD/data model/code style override existing code. Do not preserve an existing implementation detail merely because it exists.
 
 ### Workflow — one phase at a time
 
 Include this flow:
 
 1. Main agent describes phase scope/blockers, asks important questions, waits for resolution.
-2. Main agent dispatches one coding subagent with same model, full context, and standing rules.
-3. Main agent dispatches a separate review subagent with `ponytail-review`, same model, context, and changed files.
-4. Review checks plan, exit criteria, relevant behavior docs, and frontend docs where applicable.
+2. Main agent dispatches one coding subagent with the epic plan (resolved decisions, phase scope, exit criteria), all applicable docs and AGENTS/frontend guides, and the standing rules.
+3. Main agent dispatches a separate review subagent with `ponytail-review`, the plan and exit criteria, all applicable docs and AGENTS/frontend guides, the standing rules, and the changed files. This automated review does not replace user review.
+4. Review checks the plan and exit criteria, and verifies the work against every guide that applies to the phase: root `AGENTS.md`, touched package AGENTS, binding PRD/tech/data-model docs and relevant UX behavior docs, and for frontend work `frontend/docs/code_style.md`, `frontend/docs/test_style.md`, `frontend/DESIGN.md`, plus `frontend/docs/form_conventions.md` when forms are involved. It also checks TDD order (failing test before implementation) and that the phase's `ponytail`/`impeccable` rules were followed.
 5. Main agent verifies every finding against actual code; all valid findings, however small, are presented/fixed before verification is complete.
-6. After exit criteria pass and no must-fix findings remain, main agent stops and reports scope delivered, files changed, test counts, review outcome, and risks. No next phase starts.
-7. Next phase starts only after explicit user signoff and a commit of the current phase. Main agent commits; subagents never commit. Record commit hash/status in the plan before dispatching next phase.
+6. After exit criteria pass and no must-fix findings remain, main agent stops and reports scope delivered, files changed, test counts, review outcome, and risks. Main agent presents the changes to the user for code review. No next phase starts and no commit is made at this point.
+7. The user always performs code review of the changes. The agent never commits on its own. Only if, after that review, the user explicitly tells the agent to commit does the agent commit the current phase. Subagents never commit, under any circumstances.
+8. Next phase starts only after explicit user signoff and a commit of the current phase — and that commit happens only on the user's explicit instruction from step 7. Record commit hash/status in the plan before dispatching next phase.
 
 ### Plan body
 
 - **0. Where the repo stands today**: backend/frontend/docs/config baseline, gaps, mismatches.
 - **1. Scope**: in scope / out of scope.
-- **2. Constraints / implementation notes**: contracts, data rules, money/precision, flags, conventions, migration/spec generation.
+- **2. Constraints / implementation notes**: contracts, data rules, money/precision, flags, conventions (frontend form work requires `frontend/docs/form_conventions.md`), TDD (failing test first, then implement), migration/spec generation.
 - **Phases/steps** covering all bases:
   - Docs/UX baseline: behavior doc, epic user stories, doc alignment.
   - Backend: audit/fix, contract, validation, migrations, tests, OpenAPI/spec/schema generation.
   - Frontend: plumbing, UI/forms/states, browser tests.
-  - Design: separate `impeccable` pass, stories/VRT as needed.
+  - Design: separate `impeccable` pass with `ponytail` off, stories/VRT as needed.
   - E2E/feature enablement/final checks.
 - **Verification**: commands and per-phase minimum checks.
 - **Risks / watchouts**.
@@ -122,7 +125,6 @@ Before presenting:
 - No speculative architecture; follow existing repo patterns.
 - Covers docs, backend, frontend, and design.
 - Includes test strategy and feature-flag/release handling.
-- Subagents use the same model as the main chat per repo AGENTS.
 
 ## 6. Deliver
 
