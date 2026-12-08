@@ -1297,22 +1297,25 @@ The next modeling/implementation step is to define the exact SQLite column types
 
 Every table has exactly one owning feature. Only that feature's repository writes it — inserts, updates, soft deletes, hard deletes, restores, and any transaction that wraps them. A feature never writes a table owned by another feature, even when it already reads it.
 
-| Table                 | Owner              |
-| --------------------- | ------------------ |
-| `material_types`      | Material Type      |
-| `materials`           | Material           |
-| `material_variants`   | Material Variant   |
-| `suppliers`           | Supplier           |
-| `supplies`            | Supply             |
-| `product_templates`   | Product (Template) |
-| `template_materials`  | Product (Template) |
-| `product_items`       | Product (Item)     |
-| `material_usages`     | Material Usage     |
-| `supply_consumptions` | Supply Consumption |
-| `settings`            | Settings           |
-
-Product Item status history (`product_item_status_history` and its `sold_details`, `repair_details`, `reserved_details` rows) belongs to the Product Item status feature.
+| Table                         | Business feature | Feature / sub-feature owner |
+| ----------------------------- | ---------------- | --------------------------- |
+| `material_types`              | Material Type    | Material Type               |
+| `materials`                   | Material         | Material                    |
+| `material_variants`           | Material Variant | Material Variant            |
+| `suppliers`                   | Supplier         | Supplier                    |
+| `supplies`                    | Supply           | Supply                      |
+| `supply_consumptions`         | Supply           | Supply / consumption        |
+| `product_templates`           | Product          | Product / templates         |
+| `template_materials`          | Product          | Product / templateMaterials |
+| `product_items`               | Product          | Product / items             |
+| `material_usages`             | Product          | Product / materialUsages    |
+| `product_item_status_history` | Product          | Product / status            |
+| `sold_details`                | Product          | Product / soldDetails       |
+| `repair_details`              | Product          | Product / repairDetails     |
+| `reserved_details`            | Product          | Product / reservedDetails   |
+| `settings`                    | Settings         | Settings                    |
+| `labor_cost_setting`          | Settings         | Settings                    |
 
 Tables not yet implemented follow the same rule: the feature named above owns them from the moment its schema exists.
 
-Reading is not restricted the same way. A feature reads another feature's table in two places, and both are read-only:
+Reading is not restricted the same way. A feature reads another feature's table in two places, and both are read-only: through the owning feature's service, or through a read-only projection method on the caller's own repository (see `docs/tech/architecture.md` §5).

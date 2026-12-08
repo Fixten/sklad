@@ -141,6 +141,22 @@ Feature
 
 This pattern should remain the default architecture.
 
+A business feature is the public seam: one router for the HTTP boundary and one service for other features, both named after the feature. A feature may own several tables — a table is not a feature. Sub-features may have internal services, but they are injected into the main feature service; other features import only the main service, and no external orchestrator service is introduced.
+
+### Feature internal structure
+
+A feature has two external seams: one router for HTTP and one service for other features. Every table is owned by exactly one feature or direct sub-feature; sub-features are not nested. The owner provides the table's repository and service. A router exists only when that owner has an HTTP surface; most sub-features have none.
+
+The flow is one-directional:
+
+- a repository is used only by its own service and writes only its own tables;
+- a service is used by its own router (if any) and by the parent feature service; services may call other services — features or sibling sub-features — but never another owner's repository;
+- a sub-feature router is composed into the parent router and imports its own service directly, never the parent service;
+- the parent service exposes sub-feature services to other features, which import only the parent service;
+- a child never imports its parent.
+
+For Product, `productRouter` composes `templateRouter` and `itemRouter`, each calling its own service. `ProductService` exposes all Product sub-feature services to other features; services may call sibling services directly.
+
 ### Router
 
 Responsible for the HTTP/API boundary:
@@ -167,7 +183,7 @@ Examples:
 - record a sale
 - calculate Product Item cost
 
-Services coordinate repositories and other domain/application services when an operation spans multiple entities.
+Services coordinate their own feature's repositories and compose other feature services when an operation spans features; a service never imports another feature's repository. The business-owning feature service opens the transaction for a cross-feature operation and composes the other feature services inside its own method.
 
 ### Cross-feature service dependencies
 
@@ -189,9 +205,9 @@ Each arrow is importer → imported, and each edge is a parent asking about its 
 | `materialVariant` → `supply`   | `supplies.material_variant_id`  |
 | `supplier` → `supply`          | `supplies.supplier_id`          |
 
-The reverse edge is the one that would close a cycle, so it is forbidden: `supply` never imports a service from a feature that already imports it. `supply` imports no service at all today; when Supply Consumption gains a service, `supply → supplyConsumption` extends the same chain in the same direction. This is a convention, not a tooling rule — nothing in the linter rejects the reverse edge.
+The reverse edge is the one that would close a cycle, so it is forbidden: `supply` never imports a service from a feature that already imports it. Supply Consumption belongs to Supply, so it does not add a separate feature edge. This is a convention, not a tooling rule — nothing in the linter rejects the reverse edge.
 
-Product Item orchestration follows the same rule: `productItem` may compose the Product Template, Material Variant, Supply, and Product Item status services in the importer → imported direction; those services never import `productItem`.
+The Product feature composes Material Variant, Supply, Settings, and its own internal Template, Item, and Status services in the same direction; those other features never import Product.
 
 ### Repository
 
@@ -199,7 +215,7 @@ Responsible for persistence operations.
 
 Repositories encapsulate database access through Drizzle and should prevent database queries from spreading throughout services and routers.
 
-Every table has exactly one owning feature, and only that feature's repository writes it. Other features read it through the owner's service (the chain above) or through a projection method on their own repository (see `docs/tech/data modeling.md` §36).
+Every table has exactly one owning feature, and only that feature's repository writes it. Other features read it through the owner's service (the chain above) or through a projection method on their own repository (see `docs/tech/data modeling.md` §37).
 
 ### File storage
 
@@ -361,7 +377,7 @@ When consumption changes:
 - canceled consumption returns quantity to the corresponding Supply
 - increased consumption consumes additional quantity
 - insufficient total stock causes the operation to fail
-- all affected changes occur within one database transaction; for a cross-feature operation the orchestrating service opens the transaction boundary and each repository writes only its own tables (§12, §19, §21)
+- all affected changes occur within one database transaction; for a cross-feature operation the business-owning feature service opens the transaction boundary and composes other feature services, while each repository writes only its own tables (§12, §19, §21)
 
 This operation is shared by both initial Product Item creation and later Product Item editing.
 
@@ -460,7 +476,7 @@ Examples include:
 
 A transaction should contain the complete logical operation rather than individual database writes being committed independently.
 
-For a single-feature operation, the owning repository may open the transaction and execute the full operation in one repository method. For a cross-feature operation, the orchestrating service may open the transaction boundary and compose owning feature services (service-to-service). Each participating repository writes only its own tables and accepts the transaction context when provided, so all writes commit atomically in one transaction. Services do not execute SQL.
+For a single-feature operation, the owning repository may open the transaction and execute the full operation in one repository method. For a cross-feature operation, the business-owning feature service opens the transaction boundary and composes other feature services. Each participating repository writes only its own tables and accepts the transaction context when provided, so all writes commit atomically in one transaction. Services do not execute SQL.
 
 The database is the source of truth for persisted application state.
 
@@ -741,7 +757,7 @@ Multi-record changes should be atomic.
 
 - **A service decides; a repository executes SQL.** Services contain business decisions and orchestration, not SQL or table writes.
 - **Single-feature operation:** the owning repository opens the transaction and performs the complete operation in one method.
-- **Cross-feature operation:** the orchestrating service may open the transaction boundary through a shared db transaction runner, then calls owning feature services/repositories. Each repository writes only its own tables and accepts the transaction context when participating.
+- **Cross-feature operation:** the business-owning feature service opens the transaction boundary through a shared db transaction runner, then calls the other features' services. Each repository writes only its own tables and accepts the transaction context when participating.
 - **A transaction body must be `sync`.**
 
 ### Writes that span file and database
@@ -783,9 +799,9 @@ Future capabilities such as authentication, additional users, reporting, or inte
 | Monetary storage       | Integer kopecks                                                                                                                    |
 | Material stock         | Derived from Supplies                                                                                                              |
 | Material Variant stock | Derived on read from active Supplies                                                                                               |
-| Photo storage          | Files on a dedicated Docker volume; the DB stores only the reference                                                                |
-| Photo API              | Raw binary sub-resource endpoints under the Material Variant router                                                                 |
-| Photo feature flag     | No separate flag; gated with `materialVariant`                                                                                      |
+| Photo storage          | Files on a dedicated Docker volume; the DB stores only the reference                                                               |
+| Photo API              | Raw binary sub-resource endpoints under the Material Variant router                                                                |
+| Photo feature flag     | No separate flag; gated with `materialVariant`                                                                                     |
 | Product stock          | Derived from Product Items                                                                                                         |
 | Deletion policy        | Default hard delete; soft delete only when entity has historical references (e.g. Supplies)                                        |
 | Table ownership        | Every table written only by its owning feature's repository (§5)                                                                   |
@@ -810,6 +826,6 @@ This applies clearly to material consumption and status history and should be co
 Operations involving multiple entities should be decided by a service and committed atomically in a single database transaction where consistency requires it.
 
 - **Single-feature operation:** the service calls one owning repository method that opens the transaction and owns the whole unit of work.
-- **Cross-feature operation:** the orchestrating service opens the transaction boundary, makes the business decision, and composes owning feature services (service-to-service). Participating repositories receive the transaction context and write only their own tables. The service does not execute SQL and does not interleave non-atomic writes outside the transaction.
+- **Cross-feature operation:** the business-owning feature service opens the transaction boundary, makes the business decision, and composes other feature services inside its own method; there is no separate orchestrator service. Participating repositories receive the transaction context and write only their own tables. The service does not execute SQL and does not interleave non-atomic writes outside the transaction.
 
 The architecture should remain pragmatic: the existing feature-based `schema / repository / service / router` pattern is preferred over introducing a more elaborate domain architecture without a concrete need.

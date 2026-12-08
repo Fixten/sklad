@@ -12,6 +12,7 @@ import {
   unitPurchaseCostRub,
 } from "@/utils/money.js";
 
+import SupplyConsumptionService from "./consumption/supplyConsumption.service.js";
 import {
   SupplyFilter,
   SupplyRepository,
@@ -65,6 +66,18 @@ export interface SupplyStock {
   quantity: number;
 }
 
+export interface SupplyCostSource {
+  id: number;
+  unit: MaterialUnit;
+  purchase_price: number;
+  quantity: number;
+}
+
+export interface SupplyAllocationSource extends SupplyCostSource {
+  material_variant_id: number;
+  consumed_quantity: number;
+}
+
 function toRow(view: SupplyView): SupplyRow {
   return {
     id: view.id,
@@ -92,10 +105,17 @@ function toRow(view: SupplyView): SupplyRow {
 
 export default class SupplyService {
   static getSingleton = createSingleton(
-    () => new SupplyService(SupplyRepository.getSingleton()),
+    () =>
+      new SupplyService(
+        SupplyRepository.getSingleton(),
+        SupplyConsumptionService.getSingleton(),
+      ),
   );
 
-  constructor(private repository: SupplyRepository) {}
+  constructor(
+    private repository: SupplyRepository,
+    readonly consumptions: SupplyConsumptionService = SupplyConsumptionService.getSingleton(),
+  ) {}
 
   getAll(filter: SupplyFilter = {}): SupplyRow[] {
     const views = this.repository.getFilteredViews(filter);
@@ -117,6 +137,29 @@ export default class SupplyService {
     if (variant.deleted_at)
       throw new Error(ErrorMessages.REFERENCED_ITEM_DELETED);
     return variant;
+  }
+
+  getAllocationSource(id: number): SupplyAllocationSource {
+    const view = this.repository.requireViewById(id);
+    if (view.deleted_at) throw new Error(ErrorMessages.SUPPLY_NOT_SELECTABLE);
+    return {
+      id: view.id,
+      material_variant_id: view.material_variant_id,
+      unit: view.unit,
+      quantity: view.quantity,
+      consumed_quantity: view.consumed_quantity,
+      purchase_price: view.purchase_price,
+    };
+  }
+
+  getCostSource(id: number): SupplyCostSource {
+    const view = this.repository.requireViewById(id);
+    return {
+      id: view.id,
+      unit: view.unit,
+      purchase_price: view.purchase_price,
+      quantity: view.quantity,
+    };
   }
 
   getStock(materialVariantId: number): SupplyStock {

@@ -5,7 +5,7 @@
     "material": true,
     "supply": true,
     "supplier": true,
-    "productTemplate": true,
+    "product": true,
     "settings": true
   }
 }

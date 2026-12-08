@@ -1,7 +1,6 @@
 import { OpenAPIRegistry } from "@asteasolutions/zod-to-openapi";
 import { z } from "zod";
 
-import { Urls } from "@/constants/Urls.js";
 import { IdParamsDocZ } from "@/openapi/common.zod.js";
 import {
   bodyOf,
@@ -14,6 +13,8 @@ import {
   restorePath,
 } from "@/openapi/registry.js";
 import { getFullPathname } from "@/utils/getFullPathname.js";
+
+import { productPath } from "../productUrls.js";
 
 import {
   productTemplateCreateZ,
@@ -32,7 +33,7 @@ export function registerProductTemplateOpenApi(registry: OpenAPIRegistry) {
     "ProductTemplateDetail",
     productTemplateDetailZ,
   );
-  const base = getFullPathname(Urls.productTemplate);
+  const base = getFullPathname(productPath("templates"));
 
   registry.registerPath({
     method: "get",
@@ -51,7 +52,7 @@ export function registerProductTemplateOpenApi(registry: OpenAPIRegistry) {
   });
   registry.registerPath({
     method: "get",
-    path: itemPath(Urls.productTemplate),
+    path: itemPath(productPath("templates")),
     tags: ["Product Template"],
     summary: "Get a product template by id",
     request: paramsOf(IdParamsDocZ),
@@ -79,7 +80,7 @@ export function registerProductTemplateOpenApi(registry: OpenAPIRegistry) {
   });
   registry.registerPath({
     method: "patch",
-    path: itemPath(Urls.productTemplate),
+    path: itemPath(productPath("templates")),
     tags: ["Product Template"],
     summary: "Update a product template",
     description:
@@ -95,7 +96,7 @@ export function registerProductTemplateOpenApi(registry: OpenAPIRegistry) {
   });
   registry.registerPath({
     method: "delete",
-    path: itemPath(Urls.productTemplate),
+    path: itemPath(productPath("templates")),
     tags: ["Product Template"],
     summary: "Delete a product template",
     request: paramsOf(IdParamsDocZ),
@@ -106,7 +107,7 @@ export function registerProductTemplateOpenApi(registry: OpenAPIRegistry) {
   });
   registry.registerPath({
     method: "post",
-    path: restorePath(Urls.productTemplate),
+    path: restorePath(productPath("templates")),
     tags: ["Product Template"],
     summary: "Restore a soft-deleted product template",
     request: paramsOf(IdParamsDocZ),

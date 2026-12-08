@@ -7,8 +7,8 @@ import {
 } from "@/db/schema/createSchema.js";
 import { defaultDbFields } from "@/db/schema/defaultFields.js";
 
-import { materialVariantSchema } from "../materialVariant/materialVariant.schema.js";
-import { productItemSchema } from "../product/productItem.schema.js";
+import { materialVariantSchema } from "../../materialVariant/materialVariant.schema.js";
+import { productItemSchema } from "../items/productItem.schema.js";
 
 export const materialUsageTable = "material_usages";
 

@@ -2,10 +2,10 @@ import { getTestDbWithMigrations } from "@/db/dbTestHelpers.js";
 
 import { materialSchema } from "../material/material.schema.js";
 import { materialTypeSchema } from "../materialType/materialType.schema.js";
-import { materialUsageSchema } from "../materialUsage/materialUsage.schema.js";
-import { productItemSchema } from "../product/productItem.schema.js";
-import { productTemplateSchema } from "../product/productTemplate.schema.js";
-import { templateMaterialSchema } from "../product/templateMaterial.schema.js";
+import { productItemSchema } from "../product/items/productItem.schema.js";
+import { materialUsageSchema } from "../product/materialUsages/materialUsage.schema.js";
+import { templateMaterialSchema } from "../product/templateMaterials/templateMaterial.schema.js";
+import { productTemplateSchema } from "../product/templates/productTemplate.schema.js";
 
 import { MaterialVariantRepository } from "./materialVariant.repository.js";
 import { materialVariantSchema } from "./materialVariant.schema.js";

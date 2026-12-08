@@ -7,8 +7,8 @@ import { createSingleton } from "@/utils/createSingleton.js";
 
 import { materialVariantSchema } from "../materialVariant/materialVariant.schema.js";
 import { supplierSchema } from "../supplier/supplier.schema.js";
-import { supplyConsumptionSchema } from "../supplyConsumption/supplyConsumption.schema.js";
 
+import { supplyConsumptionSchema } from "./consumption/supplyConsumption.schema.js";
 import { SupplyModel, SupplySchema, supplySchema } from "./supply.schema.js";
 
 import type { Db } from "@/db/index.js";

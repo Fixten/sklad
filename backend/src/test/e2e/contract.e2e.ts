@@ -37,7 +37,8 @@ describe("contract e2e", () => {
       "/api/material-variant",
       "/api/supply",
       "/api/supplier",
-      "/api/product-template",
+      "/api/product/templates",
+      "/api/product/items",
     ];
     for (const path of paths) {
       const res = await request(app).get(path);
@@ -55,11 +56,19 @@ describe("contract e2e", () => {
       "/api/supply/999",
       "/api/supply/stock/999",
       "/api/supplier/999",
-      "/api/product-template/999",
+      "/api/product/templates/999",
+      "/api/product/items/999",
     ];
     for (const path of paths) {
       const res = await request(app).get(path);
       expectError(res, 404);
+    }
+  });
+
+  test("unmounted product paths answer 404", async () => {
+    for (const path of ["/api/product-template"]) {
+      const res = await request(app).get(path);
+      expect(res.status).toBe(404);
     }
   });
 
@@ -80,7 +89,7 @@ describe("contract e2e", () => {
       ],
       ["/api/supplier", { name: "Timber Co", extra: true }],
       ["/api/settings", { work_hour_cost: 100, extra: true }],
-      ["/api/product-template", { name: "Shelf", extra: true }],
+      ["/api/product/templates", { name: "Shelf", extra: true }],
     ] as const;
     for (const [path, body] of posts) {
       const res = await request(app).post(path).send(body);
@@ -103,7 +112,7 @@ describe("contract e2e", () => {
       ["/api/material-variant/999", { name: "new" }],
       ["/api/supply/999", { quantity: 1 }],
       ["/api/supplier/999", { name: "new" }],
-      ["/api/product-template/999", { name: "new" }],
+      ["/api/product/templates/999", { name: "new" }],
     ] as const;
     for (const [path, body] of patches) {
       const res = await request(app).patch(path).send(body);
@@ -118,7 +127,7 @@ describe("contract e2e", () => {
       "/api/material-variant/restore/999",
       "/api/supply/restore/999",
       "/api/supplier/restore/999",
-      "/api/product-template/restore/999",
+      "/api/product/templates/restore/999",
     ]) {
       const res = await request(app).post(path);
       expectError(res, 404);

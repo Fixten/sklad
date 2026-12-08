@@ -15,7 +15,7 @@ export const FEATURE_NAMES = [
   "material",
   "supply",
   "supplier",
-  "productTemplate",
+  "product",
 ] as const;
 
 type FeatureName = (typeof FEATURE_NAMES)[number];

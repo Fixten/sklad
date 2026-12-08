@@ -89,6 +89,7 @@ describe("docs e2e", () => {
     path("/api/supplier/restore/{id}", "post");
     path("/api/settings", "get");
     path("/api/settings", "post");
+    path("/api/product/items", "get");
     path("/api/health", "get");
   });
 

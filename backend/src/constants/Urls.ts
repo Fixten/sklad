@@ -6,7 +6,7 @@ export enum Urls {
   material = "/material",
   supply = "/supply",
   supplier = "/supplier",
-  productTemplate = "/product-template",
+  product = "/product",
   health = "/health",
   docs = "/docs",
   docsSpec = "/docs/spec.json",

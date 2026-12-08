@@ -9,6 +9,8 @@ import { BaseSchema } from "./schema/index.js";
 
 import singleton, { Db } from "./index.js";
 
+import type { TransactionClient } from "./transaction.js";
+
 // typescript-eslint sees Partial<T["$inferInsert"]> as {} because of Partial
 /* eslint-disable @typescript-eslint/no-generated-empty-object-type */
 export default class Repository<T extends BaseSchema> {
@@ -16,11 +18,16 @@ export default class Repository<T extends BaseSchema> {
   constructor(
     private schema: T,
     private db: Db<Record<string, unknown>> = singleton,
+    private txClient?: TransactionClient,
   ) {
     this.createAndUpdate = new CreateAndUpdateRepository(
-      this.db.client,
+      this.client,
       this.schema,
     );
+  }
+
+  private get client() {
+    return this.txClient ?? this.db.client;
   }
 
   addNew(newItem: T["$inferInsert"]) {
@@ -50,24 +57,24 @@ export default class Repository<T extends BaseSchema> {
   }
 
   transaction<T>(operation: () => T): T {
-    return this.db.client.transaction(operation, { behavior: "immediate" });
+    return this.client.transaction(operation, { behavior: "immediate" });
   }
 
   getAll() {
-    return this.db.client.select().from(this.schema).all();
+    return this.client.select().from(this.schema).all();
   }
   getAllActive() {
-    return this.db.client
+    return this.client
       .select()
       .from(this.schema)
       .where(isNull(this.schema.deleted_at))
       .all();
   }
   getByValue(where: SQL) {
-    return this.db.client.select().from(this.schema).where(where).all();
+    return this.client.select().from(this.schema).where(where).all();
   }
   getActiveByValue(where: SQL) {
-    return this.db.client
+    return this.client
       .select()
       .from(this.schema)
       .where(and(where, isNull(this.schema.deleted_at)))
@@ -75,7 +82,7 @@ export default class Repository<T extends BaseSchema> {
   }
 
   getById(id: number) {
-    const row = this.db.client
+    const row = this.client
       .select()
       .from(this.schema)
       .where(eq(this.schema.id, id))
@@ -85,7 +92,7 @@ export default class Repository<T extends BaseSchema> {
   }
 
   deleteByValue(where: SQL) {
-    const { changes } = this.db.client.delete(this.schema).where(where).run();
+    const { changes } = this.client.delete(this.schema).where(where).run();
     return throwIfNull(
       changes > 0 ? true : null,
       ErrorMessages.ITEM_TO_DELETE_NOT_FOUND,

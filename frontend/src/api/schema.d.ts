@@ -1643,7 +1643,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/product-template": {
+    "/api/product/templates": {
         parameters: {
             query?: never;
             header?: never;
@@ -1804,7 +1804,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/product-template/{id}": {
+    "/api/product/templates/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -2038,7 +2038,7 @@ export interface paths {
         };
         trace?: never;
     };
-    "/api/product-template/restore/{id}": {
+    "/api/product/templates/restore/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -2118,6 +2118,514 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/product/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List product items */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Product items */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProductItem"][];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            message: string;
+                        };
+                    };
+                };
+                /** @description Resource not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            message: string;
+                        };
+                    };
+                };
+                /** @description Conflict with existing data */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            message: string;
+                        };
+                    };
+                };
+                /** @description Internal server error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            message: string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Create a product item
+         * @description mode is request-only: produce consumes stock, record-existing does not.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        product_template_id: number;
+                        actual_production_work_hours: number | string;
+                        additional_cost: number | string;
+                        notes?: string | null;
+                        modifications?: string | null;
+                        /** @enum {string} */
+                        mode: "produce";
+                        materials: {
+                            material_variant_id: number;
+                            actual_quantity: number | string;
+                            supply_ids: number[];
+                        }[];
+                    } | {
+                        product_template_id: number;
+                        actual_production_work_hours: number | string;
+                        additional_cost: number | string;
+                        notes?: string | null;
+                        modifications?: string | null;
+                        /** @enum {string} */
+                        mode: "record-existing";
+                        materials: {
+                            material_variant_id: number;
+                            actual_quantity: number | string;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description The created product item */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProductItemDetail"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            message: string;
+                        };
+                    };
+                };
+                /** @description Resource not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            message: string;
+                        };
+                    };
+                };
+                /** @description Conflict with existing data */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            message: string;
+                        };
+                    };
+                };
+                /** @description Internal server error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            message: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/product/items/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a batch of produced product items */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        product_template_id: number;
+                        count: number;
+                        materials: {
+                            material_variant_id: number;
+                            actual_quantity: number | string;
+                            supply_ids: number[];
+                        }[];
+                        actual_production_work_hours: number | string;
+                        additional_cost: number | string;
+                        notes?: string | null;
+                        modifications?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description The created product items */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProductItemDetail"][];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            message: string;
+                        };
+                    };
+                };
+                /** @description Resource not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            message: string;
+                        };
+                    };
+                };
+                /** @description Conflict with existing data */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            message: string;
+                        };
+                    };
+                };
+                /** @description Internal server error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            message: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/product/items/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a product item by id */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The product item */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProductItemDetail"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            message: string;
+                        };
+                    };
+                };
+                /** @description Resource not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            message: string;
+                        };
+                    };
+                };
+                /** @description Conflict with existing data */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            message: string;
+                        };
+                    };
+                };
+                /** @description Internal server error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            message: string;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Delete a product item and its dependent records */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Delete confirmation */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            message: string;
+                        };
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            message: string;
+                        };
+                    };
+                };
+                /** @description Resource not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            message: string;
+                        };
+                    };
+                };
+                /** @description Conflict with existing data */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            message: string;
+                        };
+                    };
+                };
+                /** @description Internal server error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            message: string;
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /**
+         * Update a product item
+         * @description Template and creation mode are immutable; cost-driving fields cannot change while sold.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        materials?: ({
+                            material_variant_id: number;
+                            actual_quantity: number | string;
+                            supply_ids: number[];
+                        } | {
+                            material_variant_id: number;
+                            actual_quantity: number | string;
+                        })[];
+                        actual_production_work_hours?: number | string;
+                        additional_cost?: number | string;
+                        notes?: string | null;
+                        modifications?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description The updated product item */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProductItemDetail"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            message: string;
+                        };
+                    };
+                };
+                /** @description Resource not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            message: string;
+                        };
+                    };
+                };
+                /** @description Conflict with existing data */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            message: string;
+                        };
+                    };
+                };
+                /** @description Internal server error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            message: string;
+                        };
+                    };
+                };
+            };
+        };
         trace?: never;
     };
     "/api/supply": {
@@ -3431,6 +3939,72 @@ export interface components {
             updated_at?: string | null;
             /** Format: date-time */
             deleted_at?: string | null;
+        };
+        ProductItem: {
+            id: number;
+            product_template_id: number;
+            is_recorded_existing: boolean;
+            /** @enum {string} */
+            status: "In stock" | "Sold" | "Repair" | "Reserved";
+            notes?: string | null;
+            modifications?: string | null;
+            actual_production_work_hours: number;
+            additional_cost: number;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at?: string | null;
+            cost: {
+                material_cost: number;
+                labor_cost: number;
+                additional_cost: number;
+                total_cost: number;
+            } | null;
+            materials: {
+                id: number;
+                material_variant_id: number;
+                /** @enum {string} */
+                unit: "pieces" | "meters" | "square_meters";
+                actual_quantity: number;
+                consumptions: {
+                    id: number;
+                    supply_id: number;
+                    consumed_quantity: number;
+                }[];
+            }[];
+        };
+        ProductItemDetail: {
+            id: number;
+            product_template_id: number;
+            is_recorded_existing: boolean;
+            /** @enum {string} */
+            status: "In stock" | "Sold" | "Repair" | "Reserved";
+            notes?: string | null;
+            modifications?: string | null;
+            actual_production_work_hours: number;
+            additional_cost: number;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at?: string | null;
+            cost: {
+                material_cost: number;
+                labor_cost: number;
+                additional_cost: number;
+                total_cost: number;
+            } | null;
+            materials: {
+                id: number;
+                material_variant_id: number;
+                /** @enum {string} */
+                unit: "pieces" | "meters" | "square_meters";
+                actual_quantity: number;
+                consumptions: {
+                    id: number;
+                    supply_id: number;
+                    consumed_quantity: number;
+                }[];
+            }[];
         };
         Supply: {
             id: number;

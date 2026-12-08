@@ -7,8 +7,8 @@ import {
 } from "@/db/schema/createSchema.js";
 import { defaultDbFields } from "@/db/schema/defaultFields.js";
 
-import { materialUsageSchema } from "../materialUsage/materialUsage.schema.js";
-import { supplySchema } from "../supply/supply.schema.js";
+import { materialUsageSchema } from "../../product/materialUsages/materialUsage.schema.js";
+import { supplySchema } from "../supply.schema.js";
 
 export const supplyConsumptionTable = "supply_consumptions";
 

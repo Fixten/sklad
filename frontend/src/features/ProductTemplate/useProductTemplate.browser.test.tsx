@@ -8,7 +8,7 @@ import { stubRoutes } from "@/test/apiStub.vitest";
 import useProductTemplateData from "./useProductTemplate";
 
 const routes = {
-  "/api/product-template": {
+  "/api/product/templates": {
     get: () => [
       {
         id: 10,
@@ -52,7 +52,7 @@ test("loads hidden-inclusive templates and filters active rows", async () => {
   await expect.element(screen.getByTestId("raw")).toHaveTextContent("2");
   await expect.element(screen.getByTestId("all")).toHaveTextContent("2");
   expect(requests[0]).toMatchObject({
-    path: "/api/product-template",
+    path: "/api/product/templates",
     method: "GET",
     search: "?hidden=true",
   });

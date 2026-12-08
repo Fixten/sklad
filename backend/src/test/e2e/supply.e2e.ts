@@ -2,10 +2,10 @@ import { Express } from "express";
 import request from "supertest";
 
 import DbSingleton from "@/db/index.js";
-import { materialUsageSchema } from "@/features/materialUsage/materialUsage.schema.js";
-import { productItemSchema } from "@/features/product/productItem.schema.js";
-import { productTemplateSchema } from "@/features/product/productTemplate.schema.js";
-import { supplyConsumptionSchema } from "@/features/supplyConsumption/supplyConsumption.schema.js";
+import { productItemSchema } from "@/features/product/items/productItem.schema.js";
+import { materialUsageSchema } from "@/features/product/materialUsages/materialUsage.schema.js";
+import { productTemplateSchema } from "@/features/product/templates/productTemplate.schema.js";
+import { supplyConsumptionSchema } from "@/features/supply/consumption/supplyConsumption.schema.js";
 
 import { bodyOf, listOf, Row, supplyBatchBody } from "../e2eHelpers.js";
 import { bootstrap, truncate } from "../e2eSetup.js";

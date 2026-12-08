@@ -43,3 +43,20 @@ export function unitPurchaseCostRub(
     UNIT_COST_DECIMALS,
   );
 }
+
+export function consumptionCostKopecks(
+  unitCostRub: number,
+  consumedQuantityScaled: number,
+  unit: MaterialUnit,
+): number {
+  const unitCostScaled = scaledInteger(
+    unitCostRub,
+    UNIT_COST_DECIMALS,
+    "truncate",
+  );
+  return divideTruncated(
+    consumedQuantityScaled * unitCostScaled,
+    quantityScale(unit) * MONEY_SCALE,
+    0,
+  );
+}

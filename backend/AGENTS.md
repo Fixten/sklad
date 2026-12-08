@@ -15,11 +15,8 @@ drive both runtime validation and the generated OpenAPI document.
   (`Repository` base class, `createSingleton`) — check an implemented feature before hand-rolling.
 - Services take deps via constructor injection, wired in `getSingleton`, which is what lets unit
   tests inject mocks.
-- A service needing another feature's data/ops depends on that feature's **service**, never its
-  repository (calling it bypasses business logic → duplication). Add a missing op to the target
-  service; a service may call its own feature's repository. Cross-feature service imports run one
-  way only — `materialType → material → materialVariant → supply`, plus `supplier → supply`
-  (importer → imported); reasoning in `docs/tech/architecture.md` §5.
+- When writing backend code, read
+  `docs/tech/architecture.md` §5 and `docs/tech/data modeling.md` §37.
 - `Repository` is an implementation detail of its own feature's repository file, which must
   explicitly implement every data-access method it uses (even pure proxies: `create`, `getById`,
   `getAllActive`, `update`, `hardDelete`, `softDelete`, `getBy<Relation>`). Services and routers
@@ -77,5 +74,3 @@ drive both runtime validation and the generated OpenAPI document.
 - Root `package.json` scripts are thin delegates (`pnpm --filter backend <script>`); all
   `.env.development` loading belongs in this package's scripts.
 - `README.md` documents responsibility, not scope and no exact files or URLs, so it cannot go stale.
-- A feature needing one row of another feature's table for validation adds a projection method to
-  **its own** repository, not the foreign repository or service.

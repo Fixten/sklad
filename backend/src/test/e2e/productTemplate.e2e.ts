@@ -2,7 +2,7 @@ import { Express } from "express";
 import request from "supertest";
 
 import DbSingleton from "@/db/index.js";
-import { productItemSchema } from "@/features/product/productItem.schema.js";
+import { productItemSchema } from "@/features/product/items/productItem.schema.js";
 
 import { bodyOf, listOf, Row } from "../e2eHelpers.js";
 import { bootstrap, truncate } from "../e2eSetup.js";
@@ -51,14 +51,14 @@ async function createTemplate(
   fields: Record<string, unknown> = {},
 ) {
   const res = await request(app)
-    .post("/api/product-template")
+    .post("/api/product/templates")
     .send({ name, ...fields });
   expect(res.status).toBe(200);
   return bodyOf(res) as TemplateResponse;
 }
 
 function itemPath(id: number) {
-  return `/api/product-template/${String(id)}`;
+  return `/api/product/templates/${String(id)}`;
 }
 
 describe("product template e2e", () => {
@@ -91,7 +91,7 @@ describe("product template e2e", () => {
     expect(read.status).toBe(200);
     expect((bodyOf(read) as TemplateResponse).materials).toEqual([]);
     expect(
-      listOf(await request(app).get("/api/product-template")),
+      listOf(await request(app).get("/api/product/templates")),
     ).toHaveLength(1);
   });
 
@@ -122,7 +122,7 @@ describe("product template e2e", () => {
     ]);
 
     const list = listOf(
-      await request(app).get("/api/product-template"),
+      await request(app).get("/api/product/templates"),
     ) as TemplateResponse[];
     expect(list[0]!.materials).toEqual(created.materials);
 
@@ -190,7 +190,7 @@ describe("product template e2e", () => {
     const variant = await createCatalog(app);
 
     const res = await request(app)
-      .post("/api/product-template")
+      .post("/api/product/templates")
       .send({
         name: "Shelf",
         materials: [
@@ -203,7 +203,9 @@ describe("product template e2e", () => {
     expect(bodyOf(res).message).toBe(
       "Material variant is already in the template",
     );
-    expect(listOf(await request(app).get("/api/product-template"))).toEqual([]);
+    expect(listOf(await request(app).get("/api/product/templates"))).toEqual(
+      [],
+    );
   });
 
   test("rejects hidden variants on create and full replacement", async () => {
@@ -218,7 +220,7 @@ describe("product template e2e", () => {
     expect(deleted.status).toBe(200);
 
     const rejectedCreate = await request(app)
-      .post("/api/product-template")
+      .post("/api/product/templates")
       .send({
         name: "Other",
         materials: [{ material_variant_id: variant.id, quantity: 4 }],
@@ -244,7 +246,7 @@ describe("product template e2e", () => {
 
   test("rejects unknown variants with 404", async () => {
     const res = await request(app)
-      .post("/api/product-template")
+      .post("/api/product/templates")
       .send({
         name: "Shelf",
         materials: [{ material_variant_id: 999, quantity: 1 }],
@@ -260,7 +262,7 @@ describe("product template e2e", () => {
 
     for (const quantity of [0, -1]) {
       const res = await request(app)
-        .post("/api/product-template")
+        .post("/api/product/templates")
         .send({
           name: `Shelf ${String(quantity)}`,
           materials: [{ material_variant_id: pieces.id, quantity }],
@@ -270,7 +272,7 @@ describe("product template e2e", () => {
     }
 
     const fractionalPiece = await request(app)
-      .post("/api/product-template")
+      .post("/api/product/templates")
       .send({
         name: "Fractional",
         materials: [{ material_variant_id: pieces.id, quantity: 1.5 }],
@@ -281,7 +283,7 @@ describe("product template e2e", () => {
     );
 
     const preciseMeter = await request(app)
-      .post("/api/product-template")
+      .post("/api/product/templates")
       .send({
         name: "Precise",
         materials: [{ material_variant_id: meters.id, quantity: "1.2500" }],
@@ -314,7 +316,7 @@ describe("product template e2e", () => {
     });
     expect(created.expected_production_work_hours).toBe(1.25);
 
-    const tooPrecise = await request(app).post("/api/product-template").send({
+    const tooPrecise = await request(app).post("/api/product/templates").send({
       name: "Too precise",
       development_work_hours: "1.0001",
     });
@@ -323,7 +325,7 @@ describe("product template e2e", () => {
       "Value has more decimal places than allowed",
     );
 
-    const negative = await request(app).post("/api/product-template").send({
+    const negative = await request(app).post("/api/product/templates").send({
       name: "Negative",
       expected_production_work_hours: -1,
     });
@@ -344,7 +346,7 @@ describe("product template e2e", () => {
     await createTemplate(app, "Shelf");
 
     const active = await request(app)
-      .post("/api/product-template")
+      .post("/api/product/templates")
       .send({ name: " shelf " });
     expect(active.status).toBe(409);
     expect(bodyOf(active).message).toBe("Name already exists");
@@ -357,7 +359,7 @@ describe("product template e2e", () => {
     await request(app).delete(itemPath(hidden.id));
 
     const reserved = await request(app)
-      .post("/api/product-template")
+      .post("/api/product/templates")
       .send({ name: "WORKBENCH" });
     expect(reserved.status).toBe(409);
     expect(bodyOf(reserved).message).toBe(
@@ -373,13 +375,15 @@ describe("product template e2e", () => {
       .run();
     await request(app).delete(itemPath(hidden.id));
 
-    expect(listOf(await request(app).get("/api/product-template"))).toEqual([]);
+    expect(listOf(await request(app).get("/api/product/templates"))).toEqual(
+      [],
+    );
     expect(
-      listOf(await request(app).get("/api/product-template?hidden=false")),
+      listOf(await request(app).get("/api/product/templates?hidden=false")),
     ).toEqual([]);
 
     const all = listOf(
-      await request(app).get("/api/product-template?hidden=true"),
+      await request(app).get("/api/product/templates?hidden=true"),
     ) as TemplateResponse[];
     expect(all).toHaveLength(1);
     expect(all[0]!.id).toBe(hidden.id);
@@ -413,7 +417,7 @@ describe("product template e2e", () => {
 
     await createTemplate(app, "Shelf");
     const restored = await request(app).post(
-      `/api/product-template/restore/${String(hidden.id)}`,
+      `/api/product/templates/restore/${String(hidden.id)}`,
     );
     expect(restored.status).toBe(200);
     expect(bodyOf(restored).deleted_at).toBeNull();
@@ -429,7 +433,9 @@ describe("product template e2e", () => {
     expect(hard.status).toBe(200);
     expect(hard.body).toEqual({ message: `${String(free.id)} deleted` });
     expect((await request(app).get(itemPath(free.id))).status).toBe(404);
-    expect(listOf(await request(app).get("/api/product-template"))).toEqual([]);
+    expect(listOf(await request(app).get("/api/product/templates"))).toEqual(
+      [],
+    );
 
     const referenced = await createTemplate(app, "Referenced", {
       materials: [{ material_variant_id: variant.id, quantity: 4 }],
@@ -448,34 +454,36 @@ describe("product template e2e", () => {
     expect(hidden.materials).toEqual([
       { material_variant_id: variant.id, quantity: 4 },
     ]);
-    expect(listOf(await request(app).get("/api/product-template"))).toEqual([]);
+    expect(listOf(await request(app).get("/api/product/templates"))).toEqual(
+      [],
+    );
 
     const restored = await request(app).post(
-      `/api/product-template/restore/${String(referenced.id)}`,
+      `/api/product/templates/restore/${String(referenced.id)}`,
     );
     expect(restored.status).toBe(200);
     expect(bodyOf(restored).deleted_at).toBeNull();
     expect(
-      listOf(await request(app).get("/api/product-template")),
+      listOf(await request(app).get("/api/product/templates")),
     ).toHaveLength(1);
   });
 
   test("returns 404 for unknown template ids", async () => {
-    expect((await request(app).get("/api/product-template/999")).status).toBe(
+    expect((await request(app).get("/api/product/templates/999")).status).toBe(
       404,
     );
     expect(
       (
         await request(app)
-          .patch("/api/product-template/999")
+          .patch("/api/product/templates/999")
           .send({ name: "Missing" })
       ).status,
     ).toBe(404);
     expect(
-      (await request(app).delete("/api/product-template/999")).status,
+      (await request(app).delete("/api/product/templates/999")).status,
     ).toBe(404);
     expect(
-      (await request(app).post("/api/product-template/restore/999")).status,
+      (await request(app).post("/api/product/templates/restore/999")).status,
     ).toBe(404);
   });
 
@@ -486,12 +494,12 @@ describe("product template e2e", () => {
       { name: "Shelf", materials: [{ material_variant_id: 1 }] },
       { name: "Shelf", extra: true },
     ]) {
-      const res = await request(app).post("/api/product-template").send(body);
+      const res = await request(app).post("/api/product/templates").send(body);
       expect(res.status).toBe(400);
     }
 
     const malformed = await request(app)
-      .post("/api/product-template")
+      .post("/api/product/templates")
       .set("Content-Type", "application/json")
       .send("{not json");
     expect(malformed.status).toBe(400);

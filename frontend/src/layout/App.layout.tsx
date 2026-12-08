@@ -12,7 +12,7 @@ export const navItems = [
   ...(isMaterialEnabled()
     ? [{ link: pathsRouter.material, name: "Материалы" }]
     : []),
-  ...(isMaterialEnabled() && isFeatureEnabled("productTemplate")
+  ...(isMaterialEnabled() && isFeatureEnabled("product")
     ? [{ link: pathsRouter.products, name: "Шаблоны" }]
     : []),
   ...(isFeatureEnabled("settings")

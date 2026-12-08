@@ -12,10 +12,18 @@ const badRequestMessages = [
   ErrorMessages.QUANTITY_NOT_POSITIVE,
   ErrorMessages.HOURS_NEGATIVE,
   ErrorMessages.PRICE_NEGATIVE,
+  ErrorMessages.INVALID_MODE,
+  ErrorMessages.MATERIALS_DO_NOT_MATCH_TEMPLATE,
+  ErrorMessages.INVALID_BATCH_COUNT,
+  ErrorMessages.SUPPLY_NOT_SELECTABLE,
+  ErrorMessages.DUPLICATE_SUPPLY_SELECTION,
+  ErrorMessages.QUANTITY_NEGATIVE,
 ] as string[];
 
 const conflictMessages = [
   ErrorMessages.ITEM_DELETED,
+  ErrorMessages.INSUFFICIENT_SUPPLY_STOCK,
+  ErrorMessages.COST_EDIT_WHILE_SOLD,
   ErrorMessages.NAME_ALREADY_EXISTS,
   ErrorMessages.NAME_RESERVED_BY_HIDDEN,
   ErrorMessages.QUANTITY_BELOW_CONSUMED,

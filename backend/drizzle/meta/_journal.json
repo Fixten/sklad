@@ -43,6 +43,13 @@
       "when": 1796470579234,
       "tag": "0005_loose_daimon_hellstrom",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1796717331966,
+      "tag": "0006_pale_lord_hawal",
+      "breakpoints": true
     }
   ]
 }

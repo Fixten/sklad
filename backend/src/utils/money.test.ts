@@ -1,6 +1,11 @@
 import { ErrorMessages } from "@/constants/Errors.js";
 
-import { kopecksToRub, rubToKopecks, unitPurchaseCostRub } from "./money.js";
+import {
+  consumptionCostKopecks,
+  kopecksToRub,
+  rubToKopecks,
+  unitPurchaseCostRub,
+} from "./money.js";
 
 describe("money", () => {
   describe("rubToKopecks", () => {
@@ -45,6 +50,23 @@ describe("money", () => {
 
     test("returns zero instead of dividing by a zero quantity", () => {
       expect(unitPurchaseCostRub(12550, 0, "meters")).toBe(0);
+    });
+  });
+
+  describe("consumptionCostKopecks", () => {
+    test("multiplies whole pieces by the unit cost in kopecks", () => {
+      expect(consumptionCostKopecks(12, 3, "pieces")).toBe(3600);
+      expect(consumptionCostKopecks(12, 0, "pieces")).toBe(0);
+    });
+
+    test("scales meter consumption by its thousandths scale", () => {
+      expect(consumptionCostKopecks(41.8333, 2500, "meters")).toBe(10458);
+      expect(consumptionCostKopecks(41.8333, 1250, "meters")).toBe(5229);
+    });
+
+    test("truncates sub-kopeck amounts down", () => {
+      expect(consumptionCostKopecks(10.129, 3, "pieces")).toBe(3038);
+      expect(consumptionCostKopecks(0.004, 1, "pieces")).toBe(0);
     });
   });
 });

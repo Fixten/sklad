@@ -1,3 +1,5 @@
+import { readdirSync } from "node:fs";
+import { resolve } from "node:path";
 import eslint from "@eslint/js";
 import tseslint from "typescript-eslint";
 import { defineConfig } from "eslint/config";
@@ -5,6 +7,20 @@ import * as pluginImportX from "eslint-plugin-import-x";
 import jestPlugin from "eslint-plugin-jest";
 import { createTypeScriptImportResolver } from "eslint-import-resolver-typescript";
 import drizzle from "eslint-plugin-drizzle";
+
+const featuresDir = resolve(import.meta.dirname, "src/features");
+const features = readdirSync(featuresDir, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name);
+
+const featureRepositoryZones = features.map((feature) => ({
+  target: `./src/features/${feature}/**/*.service.ts`,
+  from: "./src/features/**/*.repository.ts",
+  except: [
+    resolve(import.meta.dirname, `src/features/${feature}/**/*.repository.ts`),
+  ],
+  message: "Use the other feature's service, not its repository.",
+}));
 
 export default defineConfig(
   eslint.configs.recommended,
@@ -89,6 +105,15 @@ export default defineConfig(
             },
           ],
         },
+      ],
+    },
+  },
+  {
+    files: ["src/features/**/*.service.ts"],
+    rules: {
+      "import-x/no-restricted-paths": [
+        "error",
+        { basePath: import.meta.dirname, zones: featureRepositoryZones },
       ],
     },
   },

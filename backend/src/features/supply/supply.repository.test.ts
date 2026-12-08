@@ -5,13 +5,13 @@ import { getTestDbWithMigrations } from "@/db/dbTestHelpers.js";
 
 import { materialSchema } from "../material/material.schema.js";
 import { materialTypeSchema } from "../materialType/materialType.schema.js";
-import { materialUsageSchema } from "../materialUsage/materialUsage.schema.js";
 import { materialVariantSchema } from "../materialVariant/materialVariant.schema.js";
-import { productItemSchema } from "../product/productItem.schema.js";
-import { productTemplateSchema } from "../product/productTemplate.schema.js";
+import { productItemSchema } from "../product/items/productItem.schema.js";
+import { materialUsageSchema } from "../product/materialUsages/materialUsage.schema.js";
+import { productTemplateSchema } from "../product/templates/productTemplate.schema.js";
 import { supplierSchema } from "../supplier/supplier.schema.js";
-import { supplyConsumptionSchema } from "../supplyConsumption/supplyConsumption.schema.js";
 
+import { supplyConsumptionSchema } from "./consumption/supplyConsumption.schema.js";
 import { SupplyRepository } from "./supply.repository.js";
 import { supplySchema } from "./supply.schema.js";
 

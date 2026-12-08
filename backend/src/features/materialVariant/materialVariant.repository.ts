@@ -5,8 +5,8 @@ import Repository from "@/db/repository.js";
 import { createSingleton } from "@/utils/createSingleton.js";
 
 import { materialSchema } from "../material/material.schema.js";
-import { materialUsageSchema } from "../materialUsage/materialUsage.schema.js";
-import { templateMaterialSchema } from "../product/templateMaterial.schema.js";
+import { materialUsageSchema } from "../product/materialUsages/materialUsage.schema.js";
+import { templateMaterialSchema } from "../product/templateMaterials/templateMaterial.schema.js";
 
 import {
   MaterialVariantModel,

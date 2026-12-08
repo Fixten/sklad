@@ -1,4 +1,5 @@
 import { ErrorMessages } from "@/constants/Errors.js";
+import { transaction } from "@/db/transaction.js";
 import {
   assertPositiveQuantity,
   fromScaledQuantity,
@@ -8,13 +9,10 @@ import { createSingleton } from "@/utils/createSingleton.js";
 import { integerToDecimal, scaledInteger } from "@/utils/decimal.js";
 import { isSameName } from "@/utils/isSameName.js";
 
+import TemplateMaterialService from "../templateMaterials/templateMaterial.service.js";
+
 import { ProductTemplateRepository } from "./productTemplate.repository.js";
 
-import type {
-  TemplateMaterialInput,
-  TemplateMaterialRead,
-  VariantReference,
-} from "./productTemplate.repository.js";
 import type {
   ProductTemplateModel,
   ProductTemplateSchema,
@@ -23,7 +21,18 @@ import type {
   ProductTemplateCreate,
   ProductTemplatePatch,
 } from "./productTemplate.zod.js";
+import type { MaterialUnit } from "../../materialVariant/utils/quantity.js";
+import type {
+  TemplateMaterialInput,
+  TemplateMaterialRead,
+  VariantReference,
+} from "../templateMaterials/templateMaterial.service.js";
 import type { DecimalInput } from "@/utils/decimal.js";
+
+export interface TemplateMaterialForItem {
+  material_variant_id: number;
+  unit: MaterialUnit;
+}
 
 export interface ProductTemplateRow {
   id: number;
@@ -44,16 +53,24 @@ export interface ProductTemplateRow {
 
 export class ProductTemplateService {
   static getSingleton = createSingleton(
-    () => new ProductTemplateService(ProductTemplateRepository.getSingleton()),
+    () =>
+      new ProductTemplateService(
+        ProductTemplateRepository.getSingleton(),
+        TemplateMaterialService.getSingleton(),
+      ),
   );
 
-  constructor(private repository: ProductTemplateRepository) {}
+  constructor(
+    private repository: ProductTemplateRepository,
+    private materials: TemplateMaterialService,
+    private runTransaction: typeof transaction = transaction,
+  ) {}
 
   private decorate(
     row: ProductTemplateSchema,
     materials?: TemplateMaterialRead[],
   ): ProductTemplateRow {
-    const storedMaterials = materials ?? this.repository.getMaterials(row.id);
+    const storedMaterials = materials ?? this.materials.getMaterials(row.id);
     return {
       ...row,
       expected_production_work_hours:
@@ -75,9 +92,7 @@ export class ProductTemplateService {
     const rows = includeHidden
       ? this.repository.getAll()
       : this.repository.getAllActive();
-    const materials = this.repository.getMaterialsFor(
-      rows.map((row) => row.id),
-    );
+    const materials = this.materials.getMaterialsFor(rows.map((row) => row.id));
     return rows.map((row) => this.decorate(row, materials.get(row.id) ?? []));
   }
 
@@ -85,22 +100,36 @@ export class ProductTemplateService {
     return this.decorate(this.repository.getById(id));
   }
 
+  getMaterialsForItem(id: number): TemplateMaterialForItem[] {
+    const template = this.repository.getById(id);
+    if (template.deleted_at)
+      throw new Error(ErrorMessages.REFERENCED_ITEM_DELETED);
+    return this.materials.getMaterials(id).map((material) => ({
+      material_variant_id: material.material_variant_id,
+      unit: material.unit,
+    }));
+  }
+
   create(input: ProductTemplateCreate): ProductTemplateRow {
     this.assertNameIsFree(input.name);
     const materials = this.prepareMaterials(input.materials);
-    const created = this.repository.createWithMaterials(
-      {
-        name: input.name,
-        description: input.description ?? null,
-        production_instructions: input.production_instructions ?? null,
-        drawing_description: input.drawing_description ?? null,
-        expected_production_work_hours: this.toHours(
-          input.expected_production_work_hours,
-        ),
-        development_work_hours: this.toHours(input.development_work_hours),
-      },
-      materials,
-    );
+    const created = this.runTransaction((tx) => {
+      const row = this.repository.create(
+        {
+          name: input.name,
+          description: input.description ?? null,
+          production_instructions: input.production_instructions ?? null,
+          drawing_description: input.drawing_description ?? null,
+          expected_production_work_hours: this.toHours(
+            input.expected_production_work_hours,
+          ),
+          development_work_hours: this.toHours(input.development_work_hours),
+        },
+        tx,
+      );
+      this.materials.replaceForTemplate(row.id, materials, tx);
+      return row;
+    });
     return this.decorate(created);
   }
 
@@ -111,9 +140,7 @@ export class ProductTemplateService {
       if (name === undefined || Object.keys(input).length !== 1)
         throw new Error(ErrorMessages.ITEM_DELETED);
       this.assertNameIsFree(name, current.id);
-      return this.decorate(
-        this.repository.updateWithMaterials(current.id, { name }),
-      );
+      return this.decorate(this.repository.update(id, { name }));
     }
 
     const changes: Partial<ProductTemplateModel> = {};
@@ -140,16 +167,24 @@ export class ProductTemplateService {
       input.materials === undefined
         ? undefined
         : this.prepareMaterials(input.materials);
-    return this.decorate(
-      this.repository.updateWithMaterials(id, changes, materials),
-    );
+    const updated = this.runTransaction((tx) => {
+      const row = this.repository.update(id, changes, tx);
+      if (materials) this.materials.replaceForTemplate(id, materials, tx);
+      return row;
+    });
+    return this.decorate(updated);
   }
 
   delete(id: number) {
     this.repository.getById(id);
-    if (this.repository.hasProductItems(id))
-      return this.repository.softDelete(id);
-    return this.repository.hardDelete(id);
+    if (this.repository.hasProductItems(id)) {
+      this.repository.softDelete(id);
+      return;
+    }
+    this.runTransaction((tx) => {
+      this.materials.deleteForTemplate(id, tx);
+      this.repository.hardDelete(id, tx);
+    });
   }
 
   restore(id: number): ProductTemplateRow {
@@ -176,7 +211,7 @@ export class ProductTemplateService {
   }
 
   private getVariant(id: number): VariantReference {
-    const variant = this.repository.getVariantReference(id);
+    const variant = this.materials.getVariantReference(id);
     if (!variant) throw new Error(ErrorMessages.ITEM_NOT_FOUND);
     if (variant.deleted_at)
       throw new Error(ErrorMessages.REFERENCED_ITEM_DELETED);

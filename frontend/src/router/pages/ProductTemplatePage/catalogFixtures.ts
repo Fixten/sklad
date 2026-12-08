@@ -111,7 +111,7 @@ export const pageRoutes = (fixtures: PageFixtures = {}) => {
   const idFrom = (path: string) => Number(path.split("/").pop());
 
   return {
-    "/api/product-template": {
+    "/api/product/templates": {
       get: list(templates),
       post: ({ body }: { body: Record<string, unknown> }) => {
         const id = Math.max(0, ...templates.map((row) => row.id)) + 1;
@@ -147,7 +147,7 @@ export const pageRoutes = (fixtures: PageFixtures = {}) => {
         return row;
       },
     },
-    "/api/product-template/{id}": {
+    "/api/product/templates/{id}": {
       patch: ({
         body,
         path,
@@ -174,7 +174,7 @@ export const pageRoutes = (fixtures: PageFixtures = {}) => {
         return { message: "deleted" };
       },
     },
-    "/api/product-template/restore/{id}": {
+    "/api/product/templates/restore/{id}": {
       post: ({ path }: { path: string }) => {
         const row = templates.find((template) => template.id === idFrom(path));
         if (!row) return errorResponse(404, "not found");

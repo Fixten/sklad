@@ -43,15 +43,15 @@ const patchBody: ProductTemplatePatchDTO = {
 
 const stubApi = () =>
   stubRoutes({
-    "/api/product-template": {
+    "/api/product/templates": {
       get: () => [productTemplate],
       post: () => productTemplate,
     },
-    "/api/product-template/{id}": {
+    "/api/product/templates/{id}": {
       patch: () => productTemplate,
       delete: () => ({ message: "Шаблон удалён" }),
     },
-    "/api/product-template/restore/{id}": {
+    "/api/product/templates/restore/{id}": {
       post: () => productTemplate,
     },
   });
@@ -71,7 +71,7 @@ describe("ProductTemplateApi", () => {
     ]);
 
     expect(requests.at(-1)).toMatchObject({
-      path: "/api/product-template",
+      path: "/api/product/templates",
       method: "GET",
       search: "?hidden=true",
     });
@@ -86,7 +86,7 @@ describe("ProductTemplateApi", () => {
     );
 
     expect(requests.at(-1)).toMatchObject({
-      path: "/api/product-template",
+      path: "/api/product/templates",
       method: "POST",
       body: productTemplateBody,
     });
@@ -101,7 +101,7 @@ describe("ProductTemplateApi", () => {
     );
 
     expect(requests.at(-1)).toMatchObject({
-      path: "/api/product-template/10",
+      path: "/api/product/templates/10",
       method: "PATCH",
       body: patchBody,
     });
@@ -114,7 +114,7 @@ describe("ProductTemplateApi", () => {
     await api.remove(10);
 
     expect(requests.at(-1)).toMatchObject({
-      path: "/api/product-template/10",
+      path: "/api/product/templates/10",
       method: "DELETE",
     });
     expect(takeUnhandledRequests()).toEqual([]);
@@ -126,7 +126,7 @@ describe("ProductTemplateApi", () => {
     await expect(api.restore(10)).resolves.toEqual(productTemplate);
 
     expect(requests.at(-1)).toMatchObject({
-      path: "/api/product-template/restore/10",
+      path: "/api/product/templates/restore/10",
       method: "POST",
     });
     expect(takeUnhandledRequests()).toEqual([]);

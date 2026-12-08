@@ -1,30 +1,39 @@
 import { eq } from "drizzle-orm";
 
 import { getTestDbWithMigrations } from "@/db/dbTestHelpers.js";
+import { transaction } from "@/db/transaction.js";
 
-import { materialSchema } from "../material/material.schema.js";
-import { materialTypeSchema } from "../materialType/materialType.schema.js";
-import { materialVariantSchema } from "../materialVariant/materialVariant.schema.js";
-import { productItemSchema } from "../product/productItem.schema.js";
+import { materialSchema } from "../../material/material.schema.js";
+import { materialTypeSchema } from "../../materialType/materialType.schema.js";
+import { materialVariantSchema } from "../../materialVariant/materialVariant.schema.js";
+import { productItemSchema } from "../items/productItem.schema.js";
+import { TemplateMaterialRepository } from "../templateMaterials/templateMaterial.repository.js";
+import { templateMaterialSchema } from "../templateMaterials/templateMaterial.schema.js";
+import TemplateMaterialService from "../templateMaterials/templateMaterial.service.js";
 
 import { ProductTemplateRepository } from "./productTemplate.repository.js";
 import { productTemplateSchema } from "./productTemplate.schema.js";
-import { templateMaterialSchema } from "./templateMaterial.schema.js";
+import { ProductTemplateService } from "./productTemplate.service.js";
 
-import type { TemplateMaterialInput } from "./productTemplate.repository.js";
-import type { ProductTemplateModel } from "./productTemplate.schema.js";
+import type { TemplateMaterialInput } from "../templateMaterials/templateMaterial.service.js";
 import type { TestDbWithMigrations } from "@/db/dbTestHelpers.js";
 
-describe("ProductTemplateRepository", () => {
+describe("ProductTemplate persistence", () => {
   let db: TestDbWithMigrations;
-  let repository: ProductTemplateRepository;
+  let templates: ProductTemplateRepository;
+  let materials: TemplateMaterialService;
+  let service: ProductTemplateService;
   let piecesVariantId: number;
   let metersVariantId: number;
   let templateSeq = 0;
 
   beforeEach(() => {
     db = getTestDbWithMigrations();
-    repository = new ProductTemplateRepository(db);
+    templates = new ProductTemplateRepository(db);
+    materials = new TemplateMaterialService(new TemplateMaterialRepository(db));
+    service = new ProductTemplateService(templates, materials, (operation) =>
+      transaction(operation, db.client),
+    );
     templateSeq = 0;
 
     const [materialType] = db.client
@@ -55,17 +64,18 @@ describe("ProductTemplateRepository", () => {
     db.close();
   });
 
-  function addTemplate(materials: TemplateMaterialInput[] = []) {
+  function addTemplate(materialsInput: TemplateMaterialInput[] = []) {
     templateSeq += 1;
-    const value: ProductTemplateModel = {
+    return service.create({
       name: `Shelf ${String(templateSeq)}`,
-      description: null,
-      production_instructions: null,
-      drawing_description: null,
-      expected_production_work_hours: null,
-      development_work_hours: null,
-    };
-    return repository.createWithMaterials(value, materials);
+      materials: materialsInput.map((material) => ({
+        material_variant_id: material.material_variant_id,
+        quantity:
+          material.default_quantity === 1250
+            ? "1.250"
+            : material.default_quantity,
+      })),
+    });
   }
 
   test("creates a template and its materials together", () => {
@@ -74,8 +84,8 @@ describe("ProductTemplateRepository", () => {
       { material_variant_id: metersVariantId, default_quantity: 1250 },
     ]);
 
-    expect(repository.getById(created.id).name).toBe("Shelf 1");
-    expect(repository.getMaterials(created.id)).toEqual([
+    expect(templates.getById(created.id).name).toBe("Shelf 1");
+    expect(materials.getMaterials(created.id)).toEqual([
       expect.objectContaining({
         product_template_id: created.id,
         material_variant_id: piecesVariantId,
@@ -83,7 +93,6 @@ describe("ProductTemplateRepository", () => {
         unit: "pieces",
       }),
       expect.objectContaining({
-        product_template_id: created.id,
         material_variant_id: metersVariantId,
         default_quantity: 1250,
         unit: "meters",
@@ -91,12 +100,24 @@ describe("ProductTemplateRepository", () => {
     ]);
   });
 
-  test("rolls back template creation when a child insert fails", () => {
-    expect(() =>
-      addTemplate([{ material_variant_id: 999999, default_quantity: 1 }]),
-    ).toThrow();
+  test("rolls back template creation when a material insert fails", () => {
+    expect(() => {
+      transaction(() => {
+        const created = templates.create({
+          name: "Shelf",
+          description: null,
+          production_instructions: null,
+          drawing_description: null,
+          expected_production_work_hours: null,
+          development_work_hours: null,
+        });
+        materials.replaceForTemplate(created.id, [
+          { material_variant_id: 999999, default_quantity: 1 },
+        ]);
+      }, db.client);
+    }).toThrow();
 
-    expect(repository.getAll()).toEqual([]);
+    expect(templates.getAll()).toEqual([]);
   });
 
   test("replaces materials by adding, changing and removing rows", () => {
@@ -104,11 +125,11 @@ describe("ProductTemplateRepository", () => {
       { material_variant_id: piecesVariantId, default_quantity: 4 },
     ]);
 
-    repository.updateWithMaterials(created.id, {}, [
-      { material_variant_id: metersVariantId, default_quantity: 750 },
-    ]);
+    service.update(created.id, {
+      materials: [{ material_variant_id: metersVariantId, quantity: "0.750" }],
+    });
 
-    expect(repository.getMaterials(created.id)).toEqual([
+    expect(materials.getMaterials(created.id)).toEqual([
       expect.objectContaining({
         material_variant_id: metersVariantId,
         default_quantity: 750,
@@ -116,34 +137,25 @@ describe("ProductTemplateRepository", () => {
       }),
     ]);
 
-    repository.updateWithMaterials(created.id, {}, []);
+    service.update(created.id, { materials: [] });
 
-    expect(repository.getMaterials(created.id)).toEqual([]);
+    expect(materials.getMaterials(created.id)).toEqual([]);
   });
 
-  test("keeps materials unchanged when an update omits them", () => {
+  test("rejects a duplicate variant without writing", () => {
     const created = addTemplate([
       { material_variant_id: piecesVariantId, default_quantity: 4 },
     ]);
-
-    repository.updateWithMaterials(created.id, { description: "updated" });
-
-    expect(repository.getMaterials(created.id)).toHaveLength(1);
-  });
-
-  test("rejects a duplicate variant and rolls back the replacement", () => {
-    const created = addTemplate([
-      { material_variant_id: piecesVariantId, default_quantity: 4 },
-    ]);
-    const duplicate = {
-      material_variant_id: metersVariantId,
-      default_quantity: 1250,
-    };
 
     expect(() =>
-      repository.updateWithMaterials(created.id, {}, [duplicate, duplicate]),
+      service.update(created.id, {
+        materials: [
+          { material_variant_id: metersVariantId, quantity: 1 },
+          { material_variant_id: metersVariantId, quantity: 1 },
+        ],
+      }),
     ).toThrow();
-    expect(repository.getMaterials(created.id)).toEqual([
+    expect(materials.getMaterials(created.id)).toEqual([
       expect.objectContaining({
         material_variant_id: piecesVariantId,
         default_quantity: 4,
@@ -164,7 +176,7 @@ describe("ProductTemplateRepository", () => {
         })
         .run(),
     ).toThrow();
-    expect(repository.getMaterials(created.id)).toEqual([]);
+    expect(materials.getMaterials(created.id)).toEqual([]);
   });
 
   test("groups materials for several templates", () => {
@@ -176,32 +188,32 @@ describe("ProductTemplateRepository", () => {
     ]);
     addTemplate();
 
-    const grouped = repository.getMaterialsFor([first.id, second.id]);
+    const grouped = materials.getMaterialsFor([first.id, second.id]);
 
     expect(grouped.get(first.id)).toHaveLength(1);
     expect(grouped.get(second.id)).toHaveLength(1);
     expect(grouped.size).toBe(2);
-    expect(repository.getMaterialsFor([])).toEqual(new Map());
+    expect(materials.getMaterialsFor([])).toEqual(new Map());
   });
 
   test("hasProductItems is false without items and true with an item", () => {
     const created = addTemplate();
-    expect(repository.hasProductItems(created.id)).toBe(false);
+    expect(templates.hasProductItems(created.id)).toBe(false);
 
     db.client
       .insert(productItemSchema)
       .values({ product_template_id: created.id })
       .run();
 
-    expect(repository.hasProductItems(created.id)).toBe(true);
+    expect(templates.hasProductItems(created.id)).toBe(true);
   });
 
-  test("hard delete removes the template and its child rows", () => {
+  test("hard delete removes the template and its materials", () => {
     const created = addTemplate([
       { material_variant_id: piecesVariantId, default_quantity: 4 },
     ]);
 
-    repository.hardDelete(created.id);
+    service.delete(created.id);
 
     expect(
       db.client
@@ -210,13 +222,7 @@ describe("ProductTemplateRepository", () => {
         .where(eq(productTemplateSchema.id, created.id))
         .get(),
     ).toBeUndefined();
-    expect(
-      db.client
-        .select()
-        .from(templateMaterialSchema)
-        .where(eq(templateMaterialSchema.product_template_id, created.id))
-        .all(),
-    ).toEqual([]);
+    expect(materials.getMaterials(created.id)).toEqual([]);
   });
 
   test("cascades child removal when the parent is deleted directly", () => {

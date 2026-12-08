@@ -27,7 +27,7 @@ test("creates template and navigates to its page", async () => {
   };
   stubRoutes({
     ...pageRoutes(catalogFixtures),
-    "/api/product-template": {
+    "/api/product/templates": {
       get: () => [...templates, created],
       post: () => created,
     },
@@ -50,7 +50,7 @@ test("creates template and navigates to its page", async () => {
 test("shows validation errors and keeps values on submit failure", async () => {
   stubRoutes({
     ...pageRoutes(catalogFixtures),
-    "/api/product-template": {
+    "/api/product/templates": {
       get: () => templates,
       post: () => errorResponse(409, "Name already exists"),
     },
@@ -101,7 +101,7 @@ test("edits template from page", async () => {
       ...catalogFixtures,
       templates: [updated, templates[1] as ProductTemplateModel],
     }),
-    "/api/product-template/{id}": {
+    "/api/product/templates/{id}": {
       patch: () => updated,
     },
   });
@@ -125,7 +125,7 @@ test("duplicates template from page with prefilled values", async () => {
   };
   stubRoutes({
     ...pageRoutes(catalogFixtures),
-    "/api/product-template": {
+    "/api/product/templates": {
       get: () => [...templates, created],
       post: () => created,
     },
@@ -162,7 +162,7 @@ test("duplicates template from card", async () => {
   };
   stubRoutes({
     ...pageRoutes(catalogFixtures),
-    "/api/product-template": {
+    "/api/product/templates": {
       get: () => [...templates, created],
       post: () => created,
     },
@@ -221,7 +221,7 @@ test("create form has no cancel button", async () => {
 test("shows mapped variant-already-in-template error on edit and preserves values", async () => {
   stubRoutes({
     ...pageRoutes(catalogFixtures),
-    "/api/product-template/{id}": {
+    "/api/product/templates/{id}": {
       patch: () => errorResponse(409, "Variant is already in this template"),
     },
   });
@@ -245,7 +245,7 @@ test("shows mapped variant-already-in-template error on edit and preserves value
 test("shows root error on generic create failure and preserves values", async () => {
   stubRoutes({
     ...pageRoutes(catalogFixtures),
-    "/api/product-template": {
+    "/api/product/templates": {
       get: () => templates,
       post: () => errorResponse(500, "Unexpected failure"),
     },
@@ -276,7 +276,7 @@ test("shows root error on generic create failure and preserves values", async ()
 test("shows root error on generic edit failure and preserves values", async () => {
   stubRoutes({
     ...pageRoutes(catalogFixtures),
-    "/api/product-template/{id}": {
+    "/api/product/templates/{id}": {
       patch: () => errorResponse(500, "Unexpected failure"),
     },
   });

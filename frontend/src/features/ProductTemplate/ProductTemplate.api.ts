@@ -7,7 +7,7 @@ import type {
 } from "./ProductTemplate.model";
 
 export default class ProductTemplateApi {
-  private api = new Api("/api/product-template");
+  private api = new Api("/api/product/templates");
 
   getAll = (params?: ProductTemplateListQuery) => {
     return this.api.getAll(params);

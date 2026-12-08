@@ -1,13 +1,18 @@
 import { ErrorMessages } from "@/constants/Errors.js";
+import { transaction } from "@/db/transaction.js";
+
+import { TemplateMaterialRepository } from "../templateMaterials/templateMaterial.repository.js";
+import { TemplateMaterialSchema } from "../templateMaterials/templateMaterial.schema.js";
+import TemplateMaterialService from "../templateMaterials/templateMaterial.service.js";
 
 import { ProductTemplateRepository } from "./productTemplate.repository.js";
 import { ProductTemplateSchema } from "./productTemplate.schema.js";
 import { ProductTemplateService } from "./productTemplate.service.js";
-import { TemplateMaterialSchema } from "./templateMaterial.schema.js";
 
-import type { TemplateMaterialRead } from "./productTemplate.repository.js";
+import type { TemplateMaterialRead } from "../templateMaterials/templateMaterial.service.js";
 
 jest.mock("./productTemplate.repository.js");
+jest.mock("../templateMaterials/templateMaterial.service.js");
 
 function row(
   overrides: Partial<ProductTemplateSchema> = {},
@@ -49,28 +54,30 @@ function variant(id: number, unit: "pieces" | "meters" = "pieces") {
 
 describe("ProductTemplateService", () => {
   let repository: jest.Mocked<ProductTemplateRepository>;
+  let materials: jest.Mocked<TemplateMaterialService>;
   let service: ProductTemplateService;
 
   beforeEach(() => {
     repository =
       new ProductTemplateRepository() as jest.Mocked<ProductTemplateRepository>;
+    materials = new TemplateMaterialService(
+      new TemplateMaterialRepository(),
+    ) as jest.Mocked<TemplateMaterialService>;
     repository.getAll.mockReturnValue([]);
     repository.getById.mockReturnValue(row());
-    repository.getVariantReference.mockImplementation((id) =>
+    materials.getVariantReference.mockImplementation((id) =>
       id === 999 ? undefined : variant(id),
     );
-    repository.getMaterials.mockReturnValue([]);
-    repository.getMaterialsFor.mockReturnValue(new Map());
-    repository.createWithMaterials.mockImplementation((value) =>
-      row({ ...value, id: 1 }),
-    );
-    repository.updateWithMaterials.mockImplementation((id, value) =>
-      row({ ...value, id }),
-    );
+    materials.getMaterials.mockReturnValue([]);
+    materials.getMaterialsFor.mockReturnValue(new Map());
+    repository.create.mockImplementation((value) => row({ ...value, id: 1 }));
+    repository.update.mockImplementation((id, value) => row({ ...value, id }));
     repository.softDelete.mockReturnValue(row({ deleted_at: new Date() }));
     repository.hardDelete.mockReturnValue(true);
     repository.restore.mockReturnValue(row());
-    service = new ProductTemplateService(repository);
+    service = new ProductTemplateService(repository, materials, ((
+      operation: (tx: never) => unknown,
+    ) => operation(undefined as never)) as unknown as typeof transaction);
   });
 
   afterEach(() => {
@@ -85,7 +92,7 @@ describe("ProductTemplateService", () => {
           development_work_hours: 0,
         }),
       );
-      repository.getMaterials.mockReturnValue([
+      materials.getMaterials.mockReturnValue([
         material(),
         material({
           id: 2,
@@ -111,7 +118,7 @@ describe("ProductTemplateService", () => {
       repository.getAllActive.mockReturnValue([
         row({ expected_production_work_hours: 2000 }),
       ]);
-      repository.getMaterialsFor.mockReturnValue(new Map([[1, [material()]]]));
+      materials.getMaterialsFor.mockReturnValue(new Map([[1, [material()]]]));
 
       expect(service.getAll()[0]).toEqual(
         expect.objectContaining({
@@ -134,7 +141,7 @@ describe("ProductTemplateService", () => {
 
   describe("create", () => {
     test("normalizes nullable fields, hours and material quantities before one write", () => {
-      repository.getVariantReference.mockImplementation((id) =>
+      materials.getVariantReference.mockImplementation((id) =>
         variant(id, id === 11 ? "meters" : "pieces"),
       );
 
@@ -148,8 +155,8 @@ describe("ProductTemplateService", () => {
         ],
       });
 
-      expect(repository.createWithMaterials).toHaveBeenCalledTimes(1);
-      expect(repository.createWithMaterials).toHaveBeenCalledWith(
+      expect(repository.create).toHaveBeenCalledTimes(1);
+      expect(repository.create).toHaveBeenCalledWith(
         {
           name: "  Shelf  ",
           description: null,
@@ -158,10 +165,15 @@ describe("ProductTemplateService", () => {
           expected_production_work_hours: 1250,
           development_work_hours: 0,
         },
+        undefined,
+      );
+      expect(materials.replaceForTemplate).toHaveBeenCalledWith(
+        1,
         [
           { material_variant_id: 10, default_quantity: 4 },
           { material_variant_id: 11, default_quantity: 1250 },
         ],
+        undefined,
       );
       expect(created.materials).toEqual([]);
     });
@@ -169,12 +181,17 @@ describe("ProductTemplateService", () => {
     test("allows omitted hours and materials", () => {
       service.create({ name: "Shelf" });
 
-      expect(repository.createWithMaterials).toHaveBeenCalledWith(
+      expect(repository.create).toHaveBeenCalledWith(
         expect.objectContaining({
           expected_production_work_hours: null,
           development_work_hours: null,
         }),
+        undefined,
+      );
+      expect(materials.replaceForTemplate).toHaveBeenCalledWith(
+        1,
         [],
+        undefined,
       );
     });
 
@@ -185,12 +202,17 @@ describe("ProductTemplateService", () => {
         development_work_hours: null,
       });
 
-      expect(repository.createWithMaterials).toHaveBeenCalledWith(
+      expect(repository.create).toHaveBeenCalledWith(
         expect.objectContaining({
           expected_production_work_hours: null,
           development_work_hours: null,
         }),
+        undefined,
+      );
+      expect(materials.replaceForTemplate).toHaveBeenCalledWith(
+        1,
         [],
+        undefined,
       );
     });
 
@@ -200,7 +222,7 @@ describe("ProductTemplateService", () => {
       expect(() => service.create({ name: "SHELF" })).toThrow(
         ErrorMessages.NAME_ALREADY_EXISTS,
       );
-      expect(repository.createWithMaterials).not.toHaveBeenCalled();
+      expect(repository.create).not.toHaveBeenCalled();
     });
 
     test("rejects a name reserved by a hidden template", () => {
@@ -211,11 +233,11 @@ describe("ProductTemplateService", () => {
       expect(() => service.create({ name: "shelf" })).toThrow(
         ErrorMessages.NAME_RESERVED_BY_HIDDEN,
       );
-      expect(repository.createWithMaterials).not.toHaveBeenCalled();
+      expect(repository.create).not.toHaveBeenCalled();
     });
 
     test("rejects an unknown variant without writing", () => {
-      repository.getVariantReference.mockReturnValue(undefined);
+      materials.getVariantReference.mockReturnValue(undefined);
 
       expect(() =>
         service.create({
@@ -223,11 +245,11 @@ describe("ProductTemplateService", () => {
           materials: [{ material_variant_id: 999, quantity: 1 }],
         }),
       ).toThrow(ErrorMessages.ITEM_NOT_FOUND);
-      expect(repository.createWithMaterials).not.toHaveBeenCalled();
+      expect(repository.create).not.toHaveBeenCalled();
     });
 
     test("rejects a hidden variant without writing", () => {
-      repository.getVariantReference.mockReturnValue({
+      materials.getVariantReference.mockReturnValue({
         ...variant(10),
         deleted_at: new Date(),
       });
@@ -238,7 +260,7 @@ describe("ProductTemplateService", () => {
           materials: [{ material_variant_id: 10, quantity: 1 }],
         }),
       ).toThrow(ErrorMessages.REFERENCED_ITEM_DELETED);
-      expect(repository.createWithMaterials).not.toHaveBeenCalled();
+      expect(repository.create).not.toHaveBeenCalled();
     });
 
     test("rejects duplicate variants without writing", () => {
@@ -251,7 +273,7 @@ describe("ProductTemplateService", () => {
           ],
         }),
       ).toThrow(ErrorMessages.VARIANT_ALREADY_IN_TEMPLATE);
-      expect(repository.createWithMaterials).not.toHaveBeenCalled();
+      expect(repository.create).not.toHaveBeenCalled();
     });
 
     test.each([0, -1])(
@@ -263,7 +285,7 @@ describe("ProductTemplateService", () => {
             materials: [{ material_variant_id: 10, quantity }],
           }),
         ).toThrow(ErrorMessages.QUANTITY_NOT_POSITIVE);
-        expect(repository.createWithMaterials).not.toHaveBeenCalled();
+        expect(repository.create).not.toHaveBeenCalled();
       },
     );
 
@@ -274,11 +296,11 @@ describe("ProductTemplateService", () => {
           materials: [{ material_variant_id: 10, quantity: 1.5 }],
         }),
       ).toThrow(ErrorMessages.INVALID_DECIMAL_PRECISION);
-      expect(repository.createWithMaterials).not.toHaveBeenCalled();
+      expect(repository.create).not.toHaveBeenCalled();
     });
 
     test("rejects meter quantities beyond three decimals without writing", () => {
-      repository.getVariantReference.mockReturnValue(variant(10, "meters"));
+      materials.getVariantReference.mockReturnValue(variant(10, "meters"));
 
       expect(() =>
         service.create({
@@ -286,21 +308,21 @@ describe("ProductTemplateService", () => {
           materials: [{ material_variant_id: 10, quantity: "1.2500" }],
         }),
       ).toThrow(ErrorMessages.INVALID_DECIMAL_PRECISION);
-      expect(repository.createWithMaterials).not.toHaveBeenCalled();
+      expect(repository.create).not.toHaveBeenCalled();
     });
 
     test("rejects hours beyond three decimals without writing", () => {
       expect(() =>
         service.create({ name: "Shelf", development_work_hours: "1.0001" }),
       ).toThrow(ErrorMessages.INVALID_DECIMAL_PRECISION);
-      expect(repository.createWithMaterials).not.toHaveBeenCalled();
+      expect(repository.create).not.toHaveBeenCalled();
     });
 
     test("rejects negative hours without writing", () => {
       expect(() =>
         service.create({ name: "Shelf", expected_production_work_hours: -1 }),
       ).toThrow(ErrorMessages.HOURS_NEGATIVE);
-      expect(repository.createWithMaterials).not.toHaveBeenCalled();
+      expect(repository.create).not.toHaveBeenCalled();
     });
   });
 
@@ -308,21 +330,27 @@ describe("ProductTemplateService", () => {
     test("leaves materials absent and patches only supplied fields", () => {
       service.update(1, { description: "Oak" });
 
-      expect(repository.updateWithMaterials).toHaveBeenCalledWith(
+      expect(repository.update).toHaveBeenCalledWith(
         1,
         { description: "Oak" },
         undefined,
       );
+      expect(materials.replaceForTemplate).not.toHaveBeenCalled();
     });
 
     test("treats an empty materials array as replace with none", () => {
       service.update(1, { materials: [] });
 
-      expect(repository.updateWithMaterials).toHaveBeenCalledWith(1, {}, []);
+      expect(repository.update).toHaveBeenCalledWith(1, {}, undefined);
+      expect(materials.replaceForTemplate).toHaveBeenCalledWith(
+        1,
+        [],
+        undefined,
+      );
     });
 
     test("replaces all materials when supplied", () => {
-      repository.getVariantReference.mockImplementation((id) =>
+      materials.getVariantReference.mockImplementation((id) =>
         variant(id, id === 11 ? "meters" : "pieces"),
       );
 
@@ -334,24 +362,30 @@ describe("ProductTemplateService", () => {
         ],
       });
 
-      expect(repository.updateWithMaterials).toHaveBeenCalledWith(
+      expect(repository.update).toHaveBeenCalledWith(
         1,
         { expected_production_work_hours: 2500 },
+        undefined,
+      );
+      expect(materials.replaceForTemplate).toHaveBeenCalledWith(
+        1,
         [
           { material_variant_id: 10, default_quantity: 4 },
           { material_variant_id: 11, default_quantity: 1250 },
         ],
+        undefined,
       );
     });
 
     test("clears hours when null is supplied", () => {
       service.update(1, { development_work_hours: null });
 
-      expect(repository.updateWithMaterials).toHaveBeenCalledWith(
+      expect(repository.update).toHaveBeenCalledWith(
         1,
         { development_work_hours: null },
         undefined,
       );
+      expect(materials.replaceForTemplate).not.toHaveBeenCalled();
     });
 
     test("rejects a name conflict without writing", () => {
@@ -360,7 +394,7 @@ describe("ProductTemplateService", () => {
       expect(() => service.update(1, { name: "other" })).toThrow(
         ErrorMessages.NAME_ALREADY_EXISTS,
       );
-      expect(repository.updateWithMaterials).not.toHaveBeenCalled();
+      expect(repository.update).not.toHaveBeenCalled();
     });
 
     test("rejects a hidden name conflict without writing", () => {
@@ -371,7 +405,7 @@ describe("ProductTemplateService", () => {
       expect(() => service.update(1, { name: "other" })).toThrow(
         ErrorMessages.NAME_RESERVED_BY_HIDDEN,
       );
-      expect(repository.updateWithMaterials).not.toHaveBeenCalled();
+      expect(repository.update).not.toHaveBeenCalled();
     });
 
     test("allows the current row to keep its own name", () => {
@@ -379,7 +413,7 @@ describe("ProductTemplateService", () => {
 
       service.update(1, { name: "SHELF" });
 
-      expect(repository.updateWithMaterials).toHaveBeenCalled();
+      expect(repository.update).toHaveBeenCalled();
     });
 
     test.each([
@@ -399,7 +433,7 @@ describe("ProductTemplateService", () => {
       "does not write when replacement validation fails",
       ({ input, message }) => {
         expect(() => service.update(1, input)).toThrow(message);
-        expect(repository.updateWithMaterials).not.toHaveBeenCalled();
+        expect(repository.update).not.toHaveBeenCalled();
       },
     );
 
@@ -409,9 +443,7 @@ describe("ProductTemplateService", () => {
 
       service.update(1, { name: "Renamed" });
 
-      expect(repository.updateWithMaterials).toHaveBeenCalledWith(1, {
-        name: "Renamed",
-      });
+      expect(repository.update).toHaveBeenCalledWith(1, { name: "Renamed" });
     });
 
     test.each([
@@ -424,7 +456,7 @@ describe("ProductTemplateService", () => {
       expect(() => service.update(1, input)).toThrow(
         ErrorMessages.ITEM_DELETED,
       );
-      expect(repository.updateWithMaterials).not.toHaveBeenCalled();
+      expect(repository.update).not.toHaveBeenCalled();
     });
 
     test("propagates not found without writing", () => {
@@ -435,7 +467,7 @@ describe("ProductTemplateService", () => {
       expect(() => service.update(999, { name: "Missing" })).toThrow(
         ErrorMessages.ITEM_NOT_FOUND,
       );
-      expect(repository.updateWithMaterials).not.toHaveBeenCalled();
+      expect(repository.update).not.toHaveBeenCalled();
     });
   });
 
@@ -454,7 +486,8 @@ describe("ProductTemplateService", () => {
 
       service.delete(1);
 
-      expect(repository.hardDelete).toHaveBeenCalledWith(1);
+      expect(repository.hardDelete).toHaveBeenCalledWith(1, undefined);
+      expect(materials.deleteForTemplate).toHaveBeenCalledWith(1, undefined);
       expect(repository.softDelete).not.toHaveBeenCalled();
     });
 
@@ -463,7 +496,9 @@ describe("ProductTemplateService", () => {
         throw new Error(ErrorMessages.ITEM_NOT_FOUND);
       });
 
-      expect(() => service.delete(999)).toThrow(ErrorMessages.ITEM_NOT_FOUND);
+      expect(() => {
+        service.delete(999);
+      }).toThrow(ErrorMessages.ITEM_NOT_FOUND);
       expect(repository.softDelete).not.toHaveBeenCalled();
       expect(repository.hardDelete).not.toHaveBeenCalled();
     });

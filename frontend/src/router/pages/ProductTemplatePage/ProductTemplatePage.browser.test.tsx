@@ -30,7 +30,7 @@ test("renders templates list with command palette action", async () => {
 test("shows loading state while catalog loads", async () => {
   const pending = () => new Promise<never>(() => undefined);
   stubRoutes({
-    "/api/product-template": { get: pending },
+    "/api/product/templates": { get: pending },
     "/api/material": { get: pending },
     "/api/material-type": { get: pending },
     "/api/material-variant": { get: pending },
@@ -42,7 +42,7 @@ test("shows loading state while catalog loads", async () => {
 
 test("shows error state when catalog fails to load", async () => {
   stubRoutes({
-    "/api/product-template": { get: () => errorResponse(400, "fail") },
+    "/api/product/templates": { get: () => errorResponse(400, "fail") },
     "/api/material": { get: () => [] },
     "/api/material-type": { get: () => [] },
     "/api/material-variant": { get: () => [] },
@@ -412,7 +412,7 @@ test("renames hidden template with name-only save", async () => {
   await expect.element(screen.getByText("Шаблон сохранён")).toBeInTheDocument();
   const patch = requests.find(
     (request) =>
-      request.method === "PATCH" && request.path === "/api/product-template/3",
+      request.method === "PATCH" && request.path === "/api/product/templates/3",
   );
   expect(patch?.body).toEqual({ name: "Новое имя" });
 });
@@ -450,7 +450,7 @@ test("restore failure shows toast", async () => {
         },
       ],
     }),
-    "/api/product-template/restore/{id}": {
+    "/api/product/templates/restore/{id}": {
       post: () => errorResponse(500, "fail"),
     },
   });
@@ -468,8 +468,8 @@ test("delete failure shows toast", async () => {
   const routes = pageRoutes(catalogFixtures);
   stubRoutes({
     ...routes,
-    "/api/product-template/{id}": {
-      ...routes["/api/product-template/{id}"],
+    "/api/product/templates/{id}": {
+      ...routes["/api/product/templates/{id}"],
       delete: () => errorResponse(500, "fail"),
     },
   });

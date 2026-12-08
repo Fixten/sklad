@@ -11,7 +11,7 @@ const FEATURE_ROUTES = {
   material: "/api/material",
   supply: "/api/supply",
   supplier: "/api/supplier",
-  productTemplate: "/api/product-template",
+  product: "/api/product/templates",
 } as const;
 
 const FEATURE_NAMES = Object.keys(
