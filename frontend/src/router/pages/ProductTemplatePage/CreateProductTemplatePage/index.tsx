@@ -21,7 +21,7 @@ export default function CreateProductTemplatePage() {
       <TemplateForm
         template={duplicateFrom}
         duplicate={Boolean(duplicateFrom)}
-        onDone={() => void navigate(pathsRouter.products)}
+        onDone={() => void navigate(pathsRouter.productTemplates)}
       />
     </PageLayout>
   );

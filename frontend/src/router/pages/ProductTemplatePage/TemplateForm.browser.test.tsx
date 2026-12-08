@@ -4,6 +4,8 @@ import type { ProductTemplateModel } from "@/features/ProductTemplate/ProductTem
 import pathsRouter from "@/router/paths.router";
 import { errorResponse, stubRoutes } from "@/test/apiStub.vitest";
 
+import CreateProductTemplatePage from "./CreateProductTemplatePage";
+import TemplateCardPage from "./TemplateCardPage";
 import {
   catalogFixtures,
   pageRoutes,
@@ -13,7 +15,7 @@ import {
 
 const templates = catalogFixtures.templates;
 
-test("creates template and navigates to its page", async () => {
+test("creates template and shows success toast", async () => {
   const created = {
     id: 99,
     name: "Новый шаблон",
@@ -32,7 +34,10 @@ test("creates template and navigates to its page", async () => {
       post: () => created,
     },
   });
-  const screen = await renderPage(pathsRouter.productTemplateNew);
+  const screen = await renderPage(
+    <CreateProductTemplatePage />,
+    pathsRouter.productTemplateNew,
+  );
 
   await expect
     .element(screen.getByRole("heading", { name: "Добавить шаблон" }))
@@ -41,9 +46,6 @@ test("creates template and navigates to its page", async () => {
   await screen.getByLabelText("Ожидаемые часы производства").fill("1.5");
   await screen.getByRole("button", { name: "Сохранить" }).click();
 
-  await expect
-    .element(screen.getByRole("heading", { name: "Новый шаблон" }))
-    .toBeInTheDocument();
   await expect.element(screen.getByText("Шаблон создан")).toBeInTheDocument();
 });
 
@@ -55,7 +57,10 @@ test("shows validation errors and keeps values on submit failure", async () => {
       post: () => errorResponse(409, "Name already exists"),
     },
   });
-  const screen = await renderPage(pathsRouter.productTemplateNew);
+  const screen = await renderPage(
+    <CreateProductTemplatePage />,
+    pathsRouter.productTemplateNew,
+  );
 
   await screen.getByRole("button", { name: "Сохранить" }).click();
   await expect
@@ -73,7 +78,10 @@ test("shows validation errors and keeps values on submit failure", async () => {
 
 test("validates hours and material rows", async () => {
   stubPageApi(catalogFixtures);
-  const screen = await renderPage(pathsRouter.productTemplateNew);
+  const screen = await renderPage(
+    <CreateProductTemplatePage />,
+    pathsRouter.productTemplateNew,
+  );
 
   await screen.getByLabelText("Название").fill("Проверка");
   await screen.getByLabelText("Ожидаемые часы производства").fill("-1");
@@ -105,7 +113,11 @@ test("edits template from page", async () => {
       patch: () => updated,
     },
   });
-  const screen = await renderPage(`${pathsRouter.products}/template/1`);
+  const screen = await renderPage(
+    <TemplateCardPage />,
+    pathsRouter.productTemplate,
+    `${pathsRouter.productTemplates}/1`,
+  );
 
   await screen.getByRole("button", { name: "Редактировать" }).click();
   await screen.getByLabelText("Название").fill("Табурет 2");
@@ -117,68 +129,12 @@ test("edits template from page", async () => {
     .toBeInTheDocument();
 });
 
-test("duplicates template from page with prefilled values", async () => {
-  const created: ProductTemplateModel = {
-    ...(templates[0] as ProductTemplateModel),
-    id: 100,
-    name: "Табурет (копия)",
-  };
-  stubRoutes({
-    ...pageRoutes(catalogFixtures),
-    "/api/product/templates": {
-      get: () => [...templates, created],
-      post: () => created,
-    },
-  });
-  const screen = await renderPage(`${pathsRouter.products}/template/1`);
-
-  await screen.getByRole("button", { name: "Дублировать" }).click();
-  await expect
-    .element(screen.getByRole("heading", { name: "Добавить шаблон" }))
-    .toBeInTheDocument();
-  await expect
-    .element(screen.getByLabelText("Название"))
-    .toHaveValue("Табурет (копия)");
-  await screen.getByRole("button", { name: "Сохранить" }).click();
-  await expect.element(screen.getByText("Шаблон создан")).toBeInTheDocument();
-});
-
-test("command palette adds template navigates to create page", async () => {
-  stubPageApi(catalogFixtures);
-  const screen = await renderPage();
-
-  await screen.getByPlaceholder("Начать работу").click();
-  await screen.getByRole("option", { name: "Добавить шаблон" }).click();
-  await expect
-    .element(screen.getByRole("heading", { name: "Добавить шаблон" }))
-    .toBeInTheDocument();
-});
-
-test("duplicates template from card", async () => {
-  const created: ProductTemplateModel = {
-    ...(templates[0] as ProductTemplateModel),
-    id: 101,
-    name: "Табурет (копия)",
-  };
-  stubRoutes({
-    ...pageRoutes(catalogFixtures),
-    "/api/product/templates": {
-      get: () => [...templates, created],
-      post: () => created,
-    },
-  });
-  const screen = await renderPage();
-
-  const duplicate = screen.getByRole("button", { name: "Дублировать" }).first();
-  await duplicate.click();
-  await expect
-    .element(screen.getByLabelText("Название"))
-    .toHaveValue("Табурет (копия)");
-});
-
 test("validates piece quantity as whole number", async () => {
   stubPageApi(catalogFixtures);
-  const screen = await renderPage(pathsRouter.productTemplateNew);
+  const screen = await renderPage(
+    <CreateProductTemplatePage />,
+    pathsRouter.productTemplateNew,
+  );
 
   await screen.getByLabelText("Название").fill("С проверкой");
   await screen.getByRole("button", { name: "Добавить материал" }).click();
@@ -194,7 +150,11 @@ test("validates piece quantity as whole number", async () => {
 
 test("edit form has no cancel button", async () => {
   stubPageApi(catalogFixtures);
-  const screen = await renderPage(`${pathsRouter.products}/template/1`);
+  const screen = await renderPage(
+    <TemplateCardPage />,
+    pathsRouter.productTemplate,
+    `${pathsRouter.productTemplates}/1`,
+  );
 
   await screen.getByRole("button", { name: "Редактировать" }).click();
 
@@ -208,7 +168,10 @@ test("edit form has no cancel button", async () => {
 
 test("create form has no cancel button", async () => {
   stubPageApi(catalogFixtures);
-  const screen = await renderPage(pathsRouter.productTemplateNew);
+  const screen = await renderPage(
+    <CreateProductTemplatePage />,
+    pathsRouter.productTemplateNew,
+  );
 
   await expect
     .element(screen.getByRole("button", { name: "Сохранить" }))
@@ -225,7 +188,11 @@ test("shows mapped variant-already-in-template error on edit and preserves value
       patch: () => errorResponse(409, "Variant is already in this template"),
     },
   });
-  const screen = await renderPage(`${pathsRouter.products}/template/1`);
+  const screen = await renderPage(
+    <TemplateCardPage />,
+    pathsRouter.productTemplate,
+    `${pathsRouter.productTemplates}/1`,
+  );
 
   await screen.getByRole("button", { name: "Редактировать" }).click();
   await screen.getByLabelText("Название").fill("Табурет новый");
@@ -250,7 +217,10 @@ test("shows root error on generic create failure and preserves values", async ()
       post: () => errorResponse(500, "Unexpected failure"),
     },
   });
-  const screen = await renderPage(pathsRouter.productTemplateNew);
+  const screen = await renderPage(
+    <CreateProductTemplatePage />,
+    pathsRouter.productTemplateNew,
+  );
 
   await screen.getByLabelText("Название").fill("Новый шаблон");
   await screen.getByLabelText("Ожидаемые часы производства").fill("1.5");
@@ -280,7 +250,11 @@ test("shows root error on generic edit failure and preserves values", async () =
       patch: () => errorResponse(500, "Unexpected failure"),
     },
   });
-  const screen = await renderPage(`${pathsRouter.products}/template/1`);
+  const screen = await renderPage(
+    <TemplateCardPage />,
+    pathsRouter.productTemplate,
+    `${pathsRouter.productTemplates}/1`,
+  );
 
   await screen.getByRole("button", { name: "Редактировать" }).click();
   await screen.getByLabelText("Название").fill("Табурет новый");

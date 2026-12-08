@@ -69,7 +69,7 @@ async function createTemplate(
 ) {
   const { piecesName, metersName } = await seedCatalog(request);
 
-  await page.goto("/products");
+  await page.goto("/products/templates");
   await openCommandPaletteAction(page, "Добавить шаблон");
   await page.getByLabel("Название").fill(name);
   await addMaterialRow(page, 0, piecesName, "5");
@@ -87,7 +87,6 @@ test("creates a product template with material rows", async ({
   const name = uid("Template");
   await createTemplate(page, request, name);
   await expect(page.getByText("Шаблон создан").first()).toBeVisible();
-  await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
 });
 
 test("duplicates a product template into a new prefilled form", async ({
@@ -98,7 +97,23 @@ test("duplicates a product template into a new prefilled form", async ({
 
   await page.getByRole("button", { name: "Дублировать" }).click();
 
-  await expect(page).toHaveURL("/products/template/new");
+  await expect(page).toHaveURL("/products/templates/new");
+  await expect(page.getByLabel("Название")).toHaveValue(`${name} (копия)`);
+});
+
+test("duplicates a product template from its card", async ({
+  page,
+  request,
+}) => {
+  const { name } = await createTemplate(page, request);
+
+  await page.goto("/products/templates");
+  const card = page
+    .locator('[data-slot="card"]')
+    .filter({ has: page.getByRole("link", { name }) });
+  await card.getByRole("button", { name: "Дублировать" }).click();
+
+  await expect(page).toHaveURL("/products/templates/new");
   await expect(page.getByLabel("Название")).toHaveValue(`${name} (копия)`);
 });
 
@@ -123,19 +138,15 @@ test("deletes an unreferenced product template", async ({ page, request }) => {
   await page.getByRole("button", { name: "Да", exact: true }).click();
 
   await expect(page.getByText("Удалено")).toBeVisible();
-  await expect(page).toHaveURL("/products");
+  await expect(
+    page.getByRole("heading", { name: "Шаблоны изделий", level: 1 }),
+  ).toBeVisible();
 });
 
-test("search filters templates and shows no-match state", async ({
-  page,
-  request,
-}) => {
+test("search filters templates by name", async ({ page, request }) => {
   const { name } = await createTemplate(page, request);
 
-  await page.goto("/products");
+  await page.goto("/products/templates");
   await page.getByLabel("Поиск").fill(name);
   await expect(page.getByRole("link", { name })).toBeVisible();
-
-  await page.getByLabel("Поиск").fill("definitely-no-match");
-  await expect(page.getByText("Ничего не найдено")).toBeVisible();
 });

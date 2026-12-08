@@ -19,20 +19,21 @@ const meta = {
         defaultOptions: { queries: { retry: false, gcTime: 0 } },
       });
       const entry =
-        (context.parameters.initialEntry as string | undefined) ?? "/products";
+        (context.parameters.initialEntry as string | undefined) ??
+        "/products/templates";
 
       return (
         <QueryClientProvider client={queryClient}>
           <MemoryRouter initialEntries={[entry]}>
             <Routes>
               <Route element={<AppLayout />}>
-                <Route path="/products" element={<Story />} />
+                <Route path="/products/templates" element={<Story />} />
                 <Route
-                  path="/products/template/new"
+                  path="/products/templates/new"
                   element={<CreateProductTemplatePage />}
                 />
                 <Route
-                  path="/products/template/:id"
+                  path="/products/templates/:id"
                   element={<TemplateCardPage />}
                 />
               </Route>
@@ -87,12 +88,12 @@ export const HiddenList: Story = {
 
 export const CreateForm: Story = {
   render: () => <CreateProductTemplatePage />,
-  parameters: { initialEntry: "/products/template/new" },
+  parameters: { initialEntry: "/products/templates/new" },
 };
 
 export const EditForm: Story = {
   render: () => <TemplateCardPage />,
-  parameters: { initialEntry: "/products/template/1" },
+  parameters: { initialEntry: "/products/templates/1" },
   play: async () => {
     await userEvent.click(
       screen.getByRole("button", { name: "Редактировать" }),
@@ -102,12 +103,12 @@ export const EditForm: Story = {
 
 export const DetailWithMaterials: Story = {
   render: () => <TemplateCardPage />,
-  parameters: { initialEntry: "/products/template/1" },
+  parameters: { initialEntry: "/products/templates/1" },
 };
 
 export const DetailWithHiddenVariant: Story = {
   render: () => <TemplateCardPage />,
-  parameters: { initialEntry: "/products/template/3" },
+  parameters: { initialEntry: "/products/templates/3" },
   beforeEach: () =>
     stubCatalogApi({
       ...catalogFixtures,
@@ -129,5 +130,5 @@ export const DetailWithHiddenVariant: Story = {
 
 export const NotFound: Story = {
   render: () => <TemplateCardPage />,
-  parameters: { initialEntry: "/products/template/999" },
+  parameters: { initialEntry: "/products/templates/999" },
 };

@@ -3,13 +3,17 @@ import { page } from "vitest/browser";
 
 import pathsRouter from "@/router/paths.router";
 
+import CreateProductTemplatePage from "./CreateProductTemplatePage";
+import TemplateCardPage from "./TemplateCardPage";
 import { catalogFixtures, renderPage, stubPageApi } from "./testHarness";
+
+import ProductTemplatePage from "./index";
 
 const viewport = () => page.elementLocator(document.body);
 
 test("renders the template list", async () => {
   stubPageApi(catalogFixtures);
-  await renderPage();
+  await renderPage(<ProductTemplatePage />, pathsRouter.productTemplates);
 
   await expect.element(page.getByText("Табурет")).toBeInTheDocument();
   await expect(viewport()).toMatchScreenshot();
@@ -17,7 +21,7 @@ test("renders the template list", async () => {
 
 test("renders the empty template list", async () => {
   stubPageApi({ ...catalogFixtures, templates: [] });
-  await renderPage();
+  await renderPage(<ProductTemplatePage />, pathsRouter.productTemplates);
 
   await expect.element(page.getByText("Шаблонов пока нет")).toBeInTheDocument();
   await expect(viewport()).toMatchScreenshot();
@@ -25,7 +29,11 @@ test("renders the empty template list", async () => {
 
 test("renders template detail with materials", async () => {
   stubPageApi(catalogFixtures);
-  await renderPage(`${pathsRouter.products}/template/1`);
+  await renderPage(
+    <TemplateCardPage />,
+    pathsRouter.productTemplate,
+    `${pathsRouter.productTemplates}/1`,
+  );
 
   await expect
     .element(page.getByRole("heading", { name: "Табурет", level: 1 }))
@@ -53,7 +61,11 @@ test("renders template detail with hidden-deleted variant", async () => {
       },
     ],
   });
-  await renderPage(`${pathsRouter.products}/template/3`);
+  await renderPage(
+    <TemplateCardPage />,
+    pathsRouter.productTemplate,
+    `${pathsRouter.productTemplates}/3`,
+  );
 
   await expect
     .element(page.getByRole("heading", { name: "Стул", level: 1 }))
@@ -66,7 +78,11 @@ test("renders template detail with hidden-deleted variant", async () => {
 
 test("renders template not found", async () => {
   stubPageApi(catalogFixtures);
-  await renderPage(`${pathsRouter.products}/template/999`);
+  await renderPage(
+    <TemplateCardPage />,
+    pathsRouter.productTemplate,
+    `${pathsRouter.productTemplates}/999`,
+  );
 
   await expect
     .element(page.getByRole("heading", { name: "Запись не найдена" }))
@@ -93,7 +109,10 @@ test("renders the template list with hidden templates revealed", async () => {
       },
     ],
   });
-  const screen = await renderPage();
+  const screen = await renderPage(
+    <ProductTemplatePage />,
+    pathsRouter.productTemplates,
+  );
 
   await screen.getByRole("button", { name: "Показать скрытые" }).click();
   await expect.element(page.getByText("Скрытый шаблон")).toBeInTheDocument();
@@ -102,7 +121,10 @@ test("renders the template list with hidden templates revealed", async () => {
 
 test("renders the create template form", async () => {
   stubPageApi(catalogFixtures);
-  await renderPage(pathsRouter.productTemplateNew);
+  await renderPage(
+    <CreateProductTemplatePage />,
+    pathsRouter.productTemplateNew,
+  );
 
   await expect.element(page.getByLabelText("Название")).toBeInTheDocument();
   await expect(viewport()).toMatchScreenshot();
@@ -110,7 +132,10 @@ test("renders the create template form", async () => {
 
 test("renders the create template form with one material row", async () => {
   stubPageApi(catalogFixtures);
-  const screen = await renderPage(pathsRouter.productTemplateNew);
+  const screen = await renderPage(
+    <CreateProductTemplatePage />,
+    pathsRouter.productTemplateNew,
+  );
 
   await screen.getByRole("button", { name: "Добавить материал" }).click();
   await expect
@@ -121,7 +146,11 @@ test("renders the create template form with one material row", async () => {
 
 test("renders the edit template form", async () => {
   stubPageApi(catalogFixtures);
-  const screen = await renderPage(`${pathsRouter.products}/template/1`);
+  const screen = await renderPage(
+    <TemplateCardPage />,
+    pathsRouter.productTemplate,
+    `${pathsRouter.productTemplates}/1`,
+  );
 
   await screen.getByRole("button", { name: "Редактировать" }).click();
   await expect.element(page.getByLabelText("Название")).toBeInTheDocument();

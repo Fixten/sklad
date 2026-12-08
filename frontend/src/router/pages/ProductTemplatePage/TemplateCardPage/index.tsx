@@ -69,7 +69,7 @@ export default function TemplateCardPage() {
         });
       }
       toastSuccess("Удалено");
-      void navigate(pathsRouter.products);
+      void navigate(pathsRouter.productTemplates);
     } catch {
       toastError("Не удалось удалить шаблон");
     }

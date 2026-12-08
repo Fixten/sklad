@@ -32,6 +32,13 @@ const SupplyCardPage = lazy(
 const SupplyPage = lazy(() => import("./pages/MaterialPage/SupplyPage"));
 const TypePage = lazy(() => import("./pages/MaterialPage/TypePage"));
 const VariantPage = lazy(() => import("./pages/MaterialPage/VariantPage"));
+const ProductPage = lazy(() => import("./pages/ProductPage"));
+const CreateProductPage = lazy(
+  () => import("./pages/ProductPage/CreateProductPage"),
+);
+const ProductItemPage = lazy(
+  () => import("./pages/ProductPage/ProductItemPage"),
+);
 const ProductTemplatePage = lazy(() => import("./pages/ProductTemplatePage"));
 const CreateProductTemplatePage = lazy(
   () => import("./pages/ProductTemplatePage/CreateProductTemplatePage"),
@@ -93,6 +100,14 @@ const router = createBrowserRouter([
         ? [
             {
               path: pathsRouter.products,
+              Component: ProductPage,
+            },
+            {
+              path: pathsRouter.productNew,
+              Component: CreateProductPage,
+            },
+            {
+              path: pathsRouter.productTemplates,
               Component: ProductTemplatePage,
             },
             {
@@ -102,6 +117,10 @@ const router = createBrowserRouter([
             {
               path: pathsRouter.productTemplate,
               Component: TemplateCardPage,
+            },
+            {
+              path: pathsRouter.productItem,
+              Component: ProductItemPage,
             },
           ]
         : []),

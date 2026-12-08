@@ -1,8 +1,9 @@
-import { afterEach, expect, test } from "vitest";
+import { expect, test } from "vitest";
 
 import pathsRouter from "@/router/paths.router";
 import { errorResponse, stubRoutes } from "@/test/apiStub.vitest";
 
+import TemplateCardPage from "./TemplateCardPage";
 import {
   catalogFixtures,
   pageRoutes,
@@ -10,13 +11,14 @@ import {
   stubPageApi,
 } from "./testHarness";
 
-afterEach(() => {
-  // stubs are reset by browser setup
-});
+import ProductTemplatePage from "./index";
 
 test("renders templates list with command palette action", async () => {
   stubPageApi(catalogFixtures);
-  const screen = await renderPage();
+  const screen = await renderPage(
+    <ProductTemplatePage />,
+    pathsRouter.productTemplates,
+  );
 
   await expect
     .element(screen.getByRole("heading", { name: "Шаблоны изделий" }))
@@ -35,7 +37,10 @@ test("shows loading state while catalog loads", async () => {
     "/api/material-type": { get: pending },
     "/api/material-variant": { get: pending },
   });
-  const screen = await renderPage();
+  const screen = await renderPage(
+    <ProductTemplatePage />,
+    pathsRouter.productTemplates,
+  );
 
   await expect.element(screen.getByText("Загрузка...")).toBeInTheDocument();
 });
@@ -47,7 +52,10 @@ test("shows error state when catalog fails to load", async () => {
     "/api/material-type": { get: () => [] },
     "/api/material-variant": { get: () => [] },
   });
-  const screen = await renderPage();
+  const screen = await renderPage(
+    <ProductTemplatePage />,
+    pathsRouter.productTemplates,
+  );
 
   const list = screen.getByTestId("template-catalog-list");
   await expect
@@ -63,7 +71,10 @@ test("shows error state when catalog fails to load", async () => {
 
 test("renders empty state", async () => {
   stubPageApi({ ...catalogFixtures, templates: [] });
-  const screen = await renderPage();
+  const screen = await renderPage(
+    <ProductTemplatePage />,
+    pathsRouter.productTemplates,
+  );
 
   await expect
     .element(screen.getByText("Шаблонов пока нет"))
@@ -72,7 +83,10 @@ test("renders empty state", async () => {
 
 test("renders template cards with summary and hours", async () => {
   stubPageApi(catalogFixtures);
-  const screen = await renderPage();
+  const screen = await renderPage(
+    <ProductTemplatePage />,
+    pathsRouter.productTemplates,
+  );
 
   await expect.element(screen.getByText("Табурет")).toBeInTheDocument();
   await expect.element(screen.getByText("Простой табурет")).toBeInTheDocument();
@@ -111,7 +125,10 @@ test("card material summary shows first 3 and remainder", async () => {
       },
     ],
   });
-  const screen = await renderPage();
+  const screen = await renderPage(
+    <ProductTemplatePage />,
+    pathsRouter.productTemplates,
+  );
 
   await expect
     .element(
@@ -145,7 +162,10 @@ test("search filters by template and joined child names", async () => {
       },
     ],
   });
-  const screen = await renderPage();
+  const screen = await renderPage(
+    <ProductTemplatePage />,
+    pathsRouter.productTemplates,
+  );
 
   await screen.getByLabelText("Поиск").fill("Саморез");
   await expect.element(screen.getByText("Табурет")).toBeInTheDocument();
@@ -159,7 +179,10 @@ test("search filters by template and joined child names", async () => {
 
 test("search shows empty result message", async () => {
   stubPageApi(catalogFixtures);
-  const screen = await renderPage();
+  const screen = await renderPage(
+    <ProductTemplatePage />,
+    pathsRouter.productTemplates,
+  );
 
   await screen.getByLabelText("Поиск").fill("нет такого");
   await expect
@@ -169,7 +192,11 @@ test("search shows empty result message", async () => {
 
 test("template page shows all fields and materials", async () => {
   stubPageApi(catalogFixtures);
-  const screen = await renderPage(`${pathsRouter.products}/template/1`);
+  const screen = await renderPage(
+    <TemplateCardPage />,
+    pathsRouter.productTemplate,
+    `${pathsRouter.productTemplates}/1`,
+  );
 
   await expect
     .element(screen.getByRole("heading", { name: "Табурет" }))
@@ -193,7 +220,11 @@ test("template page shows all fields and materials", async () => {
 
 test("template page shows absent hours and no materials", async () => {
   stubPageApi(catalogFixtures);
-  const screen = await renderPage(`${pathsRouter.products}/template/2`);
+  const screen = await renderPage(
+    <TemplateCardPage />,
+    pathsRouter.productTemplate,
+    `${pathsRouter.productTemplates}/2`,
+  );
 
   await expect
     .element(screen.getByRole("heading", { name: "Полка" }))
@@ -222,7 +253,11 @@ test("template page shows deleted variant by name", async () => {
       },
     ],
   });
-  const screen = await renderPage(`${pathsRouter.products}/template/4`);
+  const screen = await renderPage(
+    <TemplateCardPage />,
+    pathsRouter.productTemplate,
+    `${pathsRouter.productTemplates}/4`,
+  );
 
   await expect
     .element(screen.getByText("Доска сосна - Скрытый вариант (Скрыто)"))
@@ -232,7 +267,11 @@ test("template page shows deleted variant by name", async () => {
 
 test("unknown template shows not found", async () => {
   stubPageApi(catalogFixtures);
-  const screen = await renderPage(`${pathsRouter.products}/template/999`);
+  const screen = await renderPage(
+    <TemplateCardPage />,
+    pathsRouter.productTemplate,
+    `${pathsRouter.productTemplates}/999`,
+  );
 
   await expect
     .element(screen.getByRole("heading", { name: "Запись не найдена" }))
@@ -241,7 +280,10 @@ test("unknown template shows not found", async () => {
 
 test("deletes template from card and shows removed toast", async () => {
   stubPageApi(catalogFixtures);
-  const screen = await renderPage();
+  const screen = await renderPage(
+    <ProductTemplatePage />,
+    pathsRouter.productTemplates,
+  );
 
   await screen.getByRole("button", { name: "Удалить" }).first().click();
   await expect.element(screen.getByText("Удалить?")).toBeInTheDocument();
@@ -260,45 +302,16 @@ test("deletes template from card and shows removed toast", async () => {
 
 test("soft-deletes referenced template from card and shows deleted toast", async () => {
   stubPageApi({ ...catalogFixtures, referencedTemplateIds: [1] });
-  const screen = await renderPage();
+  const screen = await renderPage(
+    <ProductTemplatePage />,
+    pathsRouter.productTemplates,
+  );
 
   await screen.getByRole("button", { name: "Удалить" }).first().click();
   await screen.getByRole("button", { name: "Да" }).click();
 
   await expect.element(screen.getByText("Удалено")).toBeInTheDocument();
   await expect.element(screen.getByText("Табурет")).not.toBeInTheDocument();
-
-  await screen.getByRole("button", { name: "Показать скрытые" }).click();
-  await expect.element(screen.getByText("Табурет")).toBeInTheDocument();
-  await expect
-    .element(screen.getByRole("button", { name: "Восстановить" }))
-    .toBeInTheDocument();
-});
-
-test("deletes template from detail page and returns to list", async () => {
-  stubPageApi(catalogFixtures);
-  const screen = await renderPage(`${pathsRouter.products}/template/1`);
-
-  await screen.getByRole("button", { name: "Удалить" }).click();
-  await screen.getByRole("button", { name: "Да" }).click();
-
-  await expect.element(screen.getByText("Удалено")).toBeInTheDocument();
-  await expect
-    .element(screen.getByRole("heading", { name: "Шаблоны изделий" }))
-    .toBeInTheDocument();
-});
-
-test("soft-deletes referenced template from detail page and returns to list", async () => {
-  stubPageApi({ ...catalogFixtures, referencedTemplateIds: [1] });
-  const screen = await renderPage(`${pathsRouter.products}/template/1`);
-
-  await screen.getByRole("button", { name: "Удалить" }).click();
-  await screen.getByRole("button", { name: "Да" }).click();
-
-  await expect.element(screen.getByText("Удалено")).toBeInTheDocument();
-  await expect
-    .element(screen.getByRole("heading", { name: "Шаблоны изделий" }))
-    .toBeInTheDocument();
 
   await screen.getByRole("button", { name: "Показать скрытые" }).click();
   await expect.element(screen.getByText("Табурет")).toBeInTheDocument();
@@ -326,7 +339,10 @@ test("reveals hidden templates and restores from card", async () => {
       },
     ],
   });
-  const screen = await renderPage();
+  const screen = await renderPage(
+    <ProductTemplatePage />,
+    pathsRouter.productTemplates,
+  );
 
   await expect
     .element(screen.getByText("Скрытый шаблон"))
@@ -357,7 +373,11 @@ test("hidden template page offers rename and restore only", async () => {
       },
     ],
   });
-  const screen = await renderPage(`${pathsRouter.products}/template/3`);
+  const screen = await renderPage(
+    <TemplateCardPage />,
+    pathsRouter.productTemplate,
+    `${pathsRouter.productTemplates}/3`,
+  );
 
   await expect
     .element(screen.getByRole("heading", { name: "Скрытый шаблон" }))
@@ -397,7 +417,11 @@ test("renames hidden template with name-only save", async () => {
       },
     ],
   });
-  const screen = await renderPage(`${pathsRouter.products}/template/3`);
+  const screen = await renderPage(
+    <TemplateCardPage />,
+    pathsRouter.productTemplate,
+    `${pathsRouter.productTemplates}/3`,
+  );
 
   await screen.getByRole("button", { name: "Переименовать" }).click();
   await expect
@@ -454,7 +478,10 @@ test("restore failure shows toast", async () => {
       post: () => errorResponse(500, "fail"),
     },
   });
-  const screen = await renderPage();
+  const screen = await renderPage(
+    <ProductTemplatePage />,
+    pathsRouter.productTemplates,
+  );
 
   await screen.getByRole("button", { name: "Показать скрытые" }).click();
   await screen.getByRole("button", { name: "Восстановить" }).click();
@@ -473,7 +500,10 @@ test("delete failure shows toast", async () => {
       delete: () => errorResponse(500, "fail"),
     },
   });
-  const screen = await renderPage();
+  const screen = await renderPage(
+    <ProductTemplatePage />,
+    pathsRouter.productTemplates,
+  );
 
   await screen.getByRole("button", { name: "Удалить" }).first().click();
   await screen.getByRole("button", { name: "Да" }).click();

@@ -25,7 +25,7 @@
 
 - Explicit imports; `render()` returns a Promise; use `stubRoutes`/`apiStub` fixtures, never `vi.mock` a `*.api.ts`.
 - Isolate `localStorage` and stub globals per test; `afterEach` asserts there were no unhandled requests.
-- Use locator auto-wait, not sleeps or ad-hoc timing hacks. A URL change is not UI readiness — assert a destination element.
+- Use locator auto-wait, not sleeps or ad-hoc timing hacks. Navigation is not the behavior under test in a component test: assert that a link points to the expected target (`href`/route), not what the destination renders. Do not mount destination pages or the app layout just to observe a URL change.
 - Browser project runs with `maxWorkers: 2` and a 5s `testTimeout`. If a test needs more time, shorten it rather than raising the budget.
 
 ## E2E
@@ -34,6 +34,7 @@
 - Serial (`workers: 1`), `reuseExistingServer: false`. Before starting, check no run is active (`pgrep -af "playwright test"` or ports `1200`/`5273`) and wait; never kill another agent's process.
 - Use `127.0.0.1`, not `localhost`, in the `request` fixture (WSL `localhost` hangs).
 - Keep the baseline flow small; push repetitive cases down to browser or unit tests.
+- A URL change is not UI readiness here either; after navigating, assert a destination element.
 
 ## Heavy runs
 
