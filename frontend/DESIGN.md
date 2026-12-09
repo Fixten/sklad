@@ -5,26 +5,20 @@ description: >-
   ladder of surfaces, linework and text; brass hardware for actions; ember for
   signal only.
 colors:
-  white: "oklch(100% 0 0)"
-  transparent: "oklch(0 0 0 / 0)"
   forest-950: "oklch(0.145 0.012 132.1)"
-  forest-850: "oklch(0.235 0.020 129.5)"
-  forest-800: "oklch(0.267 0.033 131.0)"
+  forest-850: "oklch(0.235 0.02 129.5)"
+  forest-800: "oklch(0.267 0.033 131)"
   forest-700: "oklch(0.336 0.028 130.7)"
   forest-600: "oklch(0.406 0.032 131.4)"
   forest-500: "oklch(0.538 0.055 130.8)"
   forest-300: "oklch(0.721 0.037 130.6)"
-  forest-100: "oklch(0.900 0.021 131.5)"
+  forest-100: "oklch(0.9 0.021 131.5)"
   forest-50: "oklch(0.971 0.006 128.5)"
   brass-500: "oklch(0.757 0.079 88.4)"
-  brass-400: "oklch(0.819 0.090 88.1)"
-  brass-300: "oklch(0.870 0.080 88.4)"
+  brass-400: "oklch(0.819 0.09 88.1)"
+  brass-300: "oklch(0.87 0.08 88.4)"
   ember-600: "oklch(0.621 0.076 46.1)"
-  ember-500: "oklch(0.661 0.080 45.4)"
-  forest-60: "oklch(0.336 0.028 130.7 / 60%)"
-  brass-30: "oklch(0.870 0.080 88.4 / 30%)"
-  brass-10: "oklch(0.870 0.080 88.4 / 10%)"
-  ember-10: "oklch(0.661 0.080 45.4 / 10%)"
+  ember-500: "oklch(0.661 0.08 45.4)"
   black-20: "oklch(0% 0 0 / 20%)"
   chart-1: "oklch(0.861 0.106 130.926)"
   chart-2: "oklch(0.818 0.099 130.979)"
@@ -107,14 +101,14 @@ components:
     padding: "0 24px"
     height: "40px"
   button-outline:
-    backgroundColor: "{colors.transparent}"
+    backgroundColor: "transparent"
     textColor: "{colors.forest-100}"
     typography: "{typography.label}"
     rounded: "{rounded.none}"
     padding: "0 24px"
     height: "40px"
   button-outline-hover:
-    backgroundColor: "{colors.forest-60}"
+    backgroundColor: "oklch(0.336 0.028 130.7 / 60%)"
     textColor: "{colors.forest-100}"
     typography: "{typography.label}"
     rounded: "{rounded.none}"
@@ -128,7 +122,7 @@ components:
     padding: "0 24px"
     height: "40px"
   button-ghost:
-    backgroundColor: "{colors.transparent}"
+    backgroundColor: "transparent"
     textColor: "{colors.forest-100}"
     typography: "{typography.label}"
     rounded: "{rounded.none}"
@@ -156,19 +150,19 @@ components:
     padding: "0 24px"
     height: "40px"
   button-link:
-    backgroundColor: "{colors.transparent}"
+    backgroundColor: "transparent"
     textColor: "{colors.brass-500}"
     typography: "{typography.label}"
     rounded: "{rounded.none}"
     padding: "0"
   button-icon:
-    backgroundColor: "{colors.transparent}"
+    backgroundColor: "transparent"
     textColor: "{colors.forest-100}"
     typography: "{typography.label}"
     rounded: "{rounded.none}"
     size: "40px"
   input:
-    backgroundColor: "{colors.transparent}"
+    backgroundColor: "transparent"
     textColor: "{colors.forest-100}"
     typography: "{typography.input}"
     rounded: "{rounded.none}"
@@ -176,7 +170,7 @@ components:
     width: "100%"
     height: "40px"
   textarea:
-    backgroundColor: "{colors.transparent}"
+    backgroundColor: "transparent"
     textColor: "{colors.forest-100}"
     typography: "{typography.input}"
     rounded: "{rounded.none}"
@@ -197,7 +191,7 @@ components:
     padding: "24px"
     width: "100%"
   command-item:
-    backgroundColor: "{colors.transparent}"
+    backgroundColor: "transparent"
     textColor: "{colors.forest-100}"
     typography: "{typography.body}"
     rounded: "{rounded.none}"
@@ -211,22 +205,22 @@ components:
     padding: "8px 12px"
     width: "100%"
   link:
-    backgroundColor: "{colors.transparent}"
+    backgroundColor: "transparent"
     textColor: "{colors.forest-100}"
     rounded: "{rounded.none}"
     padding: "0"
   link-hover:
-    backgroundColor: "{colors.transparent}"
+    backgroundColor: "transparent"
     textColor: "{colors.brass-500}"
     rounded: "{rounded.none}"
     padding: "0"
   nav-link:
-    backgroundColor: "{colors.transparent}"
+    backgroundColor: "transparent"
     textColor: "{colors.forest-300}"
     typography: "{typography.label}"
     padding: "0"
   nav-link-hover:
-    backgroundColor: "{colors.transparent}"
+    backgroundColor: "transparent"
     textColor: "{colors.forest-100}"
     typography: "{typography.label}"
     padding: "0"
@@ -279,74 +273,46 @@ frontmatter — this section carries meaning and role.
 
 ### Primary
 
-- **Forest** — the world's one hue (H≈131), from `forest.950` (`#080B06`) as the
-  floor to `forest.50` (`#F4F6F2`) as the lightest ink on a filled control. Every
-  structural role reads from this ladder: canvas 950, card 850, popover 800,
-  border 700, quiet fill 600, control edge 500, secondary text 300, body ink 100.
-- **Brass** — the action metal, in two steps that never swap jobs. `brass.500`
-  (`#C5AE75`) is hardware: the primary CTA and the one important action on a view,
-  always with `forest.950` text (9.13:1). `brass.300` (`#EAD297`) is highlight:
-  `--accent`, `--ring` and the focus edge (13.35:1 on the floor). The steps are far
-  enough apart that brass is either a surface or a line, never a muddy in-between.
+- **Forest** — the world's one hue (H≈131), stepped from the near-black floor to
+  the lightest ink. Structural roles read from this ladder: canvas, card, popover,
+  border, quiet fill, control edge, secondary text, body ink.
+- **Brass** — the action metal, in two steps that never swap jobs. `brass.500` is
+  hardware: the primary CTA and the one important action on a view, always with
+  `forest.950` text. `brass.300` is highlight: accent and focus edge.
 
 ### Secondary
 
-- **`forest.600`** (`#434D3B`) — the secondary action fill (`--secondary`), one
-  step below the card: green that reads as "the other button" without leaving the
-  ladder. It carries `forest.50` text (8.17:1 against the fill, 15.27:1 on a card). Its own boundary
-  against the floor is 2.23:1 — a documented exemption, because the control is
-  identified by its filled body and 15:1 label, not by its edge.
+- **`forest.600`** — the secondary action fill, one step below the card: green that
+  reads as "the other button" without leaving the ladder. Its label carries the
+  control, not its boundary.
 
 ### Error
 
-- **Ember** (`ember.500` `#BC8369`, `ember.600` `#AD785F` on hover) — the one
-  signal that is neither green nor brass. Destructive fill and error signal only:
-  6.21:1 against the floor and 5.21:1 against a card, taking `forest.950` ink
-  (6.21:1). Never a surface, never a series colour, never decorative. `ember.10`
-  exists for the invalid ring behind a control, not for the error message body.
+- **Ember** — the one signal that is neither green nor brass. Destructive fill and
+  error signal only, never a surface, series colour or decoration.
 
 ### Neutral
 
-- **`forest.100`** (`#D9E1D3`) — body ink and foreground icons; 14.76:1 on the
-  floor, 12.38:1 on a card.
-- **`forest.300`** (`#9DAA92`) — secondary text, metadata, placeholders, inactive
-  icons (`--muted-foreground`); 8.11:1 on the floor, 6.80:1 on a card.
-- **`forest.950` / `forest.850` / `forest.800`** — canvas, card, popover. A surface
-  is a step, never a shadow: card over floor is 1.19:1, popover over card 1.10:1,
-  and that is deliberately almost nothing.
-- **Overlay** — the dialog scrim is the alpha step `black.20` (20%), carrying the
-  alpha rather than a solid black. Black is not a palette tone.
-- **White** — absolute lightness, unused by shipped components (framework defaults
-  only).
-- **Transparent** — the 0 step: control backgrounds and the button's pre-focus
-  boundary.
+- **`forest.100`** — body ink and foreground icons.
+- **`forest.300`** — secondary text, metadata, placeholders, inactive icons.
+- **`forest.950` / `forest.850` / `forest.800`** — canvas, card, popover; a surface is
+  a step, never a shadow.
+- **Overlay** — the dialog scrim uses `black.20`, an alpha step rather than solid
+  black.
 
 ### Main color palette
 
-A five-step tonal ramp of the same forest hue, light to dark: `chart-1` is the
-lightest (`oklch(0.861 0.106 130.926)`) and `chart-5` the deepest. This is the
-world's own ladder used as data, not a categorical palette; series are told apart
-by tone, never by adding hues.
-
-Every step clears 3:1 against every surface a chart can sit on — against `--card`
-the ladder runs 11.20 / 9.71 / 8.62 / 7.66 / 6.72 and against the floor
-13.35 / 11.58 / 10.28 / 9.14 / 8.01 — so it is monotonic on both, with room to
-spare.
-
-Past **three** series the ramp stops carrying meaning: five tones of one hue are no
-longer reliably distinguishable at phone size. Label the series directly and vary
-the line dash before reaching for a second hue — the palette has no second hue to
-give, and Ember is a signal, not a series colour.
+A five-step tonal ramp of the same forest hue is used for data, light to dark.
+Series are told apart by tone, never by adding hues; past **three** series label
+them directly and vary the line dash, since a single hue stops being
+distinguishable at phone size. Ember is a signal, not a series colour.
 
 ### Token mapping
 
 Components use semantic tokens only — never a raw palette value in a component
-class. Every role resolves to one palette tone, so no token carries a value of its
-own. Values are in the frontmatter and in the `.dark` block of
-`src/styles/tailwind.css`; this table is the mapping. Three layers, the same three
-everywhere: **palette tones** (frontmatter `colors`, Penpot `palette.*`), **alpha
-steps** (frontmatter `-<percent>` entries, Penpot `opacity.*`) and **roles** (the
-CSS variables below, Penpot `color.*`). Roles bind; palette tones never do.
+class. Every role resolves to one palette tone. Values are in the frontmatter and
+in the `.dark` block of `src/styles/tailwind.css`; this table is the mapping.
+Roles bind; palette tones never do.
 
 | Token                          | Palette tone                  |
 | ------------------------------ | ----------------------------- |
@@ -382,7 +348,6 @@ CSS variables below, Penpot `color.*`). Roles bind; palette tones never do.
 | `--sidebar-accent-foreground`  | `forest.100`                  |
 | `--sidebar-border`             | `forest.700`                  |
 | `--sidebar-ring`               | `brass.300`                   |
-| `--border-hairline`            | `forest.700` at 60% (alpha)   |
 | `--chart-1…5`                  | Main color palette, steps 1–5 |
 
 `--primary-hover` and `--destructive-hover` are component state roles, not palette
@@ -392,28 +357,13 @@ dropping the fill's own opacity, which darkens it. `--input` is an alias of
 underline and an outline button's edge must carry the same weight of line, or forms
 and buttons stop agreeing.
 
-**Penpot and the CSS carry the same values.** The `sklad` token set is what the
-values above are read from; the `Colors` frame is its read-out, and the `.dark`
-block of `src/styles/tailwind.css` resolves the same ladder. Change one, change all
-three — a token edited in only one place is a divergence, not a design decision.
+### Opacity
 
-### Opacity steps
-
-Transparency is an alpha step on a palette tone, named `<palette-tone>.<percent>`,
-and the set is deliberately **five** steps — every alpha in the system earns a job:
-
-| Opacity value | Role                            | Where used                                        |
-| ------------- | ------------------------------- | ------------------------------------------------- |
-| `forest.60`   | `--border-hairline`, hover wash | Swatch keyline; outline and icon-button hover     |
-| `brass.30`    | `--ring`                        | Focus ring at 30% (and the global outline colour) |
-| `brass.10`    | `--primary`                     | Checked field fill                                |
-| `ember.10`    | `--invalid`                     | Invalid control ring behind a field               |
-| `black.20`    | `--overlay`                     | Dialog scrim                                      |
-
-Any other step is off-system. A colour can back several roles, so the same alpha can
-serve more than one token. Element opacity is separate from colour alpha and is not
-tokenized: disabled and inactive states use `opacity: 50%`, and the command item
-check indicator toggles `0%` → `100%`.
+Opacity on a palette tone comes from Tailwind modifiers on the base token (for
+example `bg-foreground/10` or `ring-ring/30`); there are no separate alpha colour
+tokens. Element opacity is separate from colour alpha and is not tokenized:
+disabled and inactive states use `opacity: 50%`, and the command item check
+indicator toggles `0%` → `100%`.
 
 ### Surface architecture
 
@@ -431,21 +381,12 @@ surface step over a shadow to lift content.
 
 ### Linework & accents
 
-- **Two weights of line, two jobs.** `--border` (`forest.700`) is decoration:
-  separators and section outlines at 1.40–1.67:1. `--control-border`
-  (`forest.500`) is a control edge: outline buttons, input underlines, icon buttons
-  at 3.02–3.96:1. A line that must be _seen_ as an edge is a control border.
-- **Surfaces carry no ring and no shadow.** Cards, dialogs and the command list are
-  delimited by their tone step alone; a border or a shadow on a surface is a
-  maintenance tax that reads as almost nothing at this ladder's contrast.
-  `--border-hairline` survives as the specimen keyline on Colors swatches, never as
-  a surface edge.
 - Interactive borders (focus, active input) use `--ring`; invalid fields swap the
   underline to `--invalid`.
-- Active/interactive fills — toggle states, secondary buttons — use `--secondary`
-  (`forest.600`); quiet hover washes use `--muted` (`forest.850`).
-- **One hue per surface.** The forest ladder is the only surface family; a second
-  hue in a structural role is exactly the competition this system removed.
+- Active/interactive fills — toggle states, secondary buttons — use `--secondary`;
+  quiet hover washes use `--muted`.
+- Titles use `--popover-foreground`; body copy uses `--foreground`; metadata and
+  inactive icons use `--muted-foreground`.
 - **Error is never a coloured ink.** Error is an Ember capsule (`--destructive`
   fill, `forest.950` label) plus an `--invalid` underline: one recipe on the floor
   and on a card alike, because coloured body text would make a signal look like
@@ -469,8 +410,7 @@ focus edge — uses `--control-border`, `--ring` or `--invalid`, all of which cl
 3:1 against the surface they sit on.
 
 **The No Raw Palette Rule.** Components reach for semantic tokens. Raw Tailwind
-palette colours (`text-green-600`, `bg-amber-500`) are off-system, in components and
-in Penpot alike.
+palette colours (`text-green-600`, `bg-amber-500`) are off-system.
 
 **The Error Is Ember Rule.** Destruction and error are Ember: `--invalid` for the
 underline, `--destructive` (Ember fill, `forest.950` label) for the button or
@@ -479,28 +419,7 @@ capsule that acts. Never `forest.100` on Ember (2.38:1); never Ember as a surfac
 **The Contrast Floor Rule.** `--muted-foreground` on any forest surface stays
 ≥ 4.5:1 (8.11 floor / 6.80 card). A control boundary clears 3:1 against the surface
 it actually sits on (`--control-border`: 3.02–3.96). Error and destructive clear
-4.5:1 (5.21–6.21). Never communicate status by colour alone.
-
-### Penpot
-
-The Penpot file carries the palette as tokens, never as swatches; the `Colors`
-frame (page `Design system`, right of `Components`) is a read-out of that token set
-and holds no value of its own. Four blocks: **Tone ramps** (every forest, brass and
-ember tone with name and hex; the brass label states which step is
-hardware and which is highlight), **Chart ramp** (`palette.chart.1…5`, lightest
-step first), **Alpha steps over a popover** (each `opacity.*` step composited over
-`color.popover`, so a translucent step is read at the strength it really lands
-with) and **Roles** (every `color.*` role with its resolved hex and its contrast
-against both `color.background` and `color.card`).
-
-- **The frame binds what it displays.** Each swatch carries the token it names —
-  including palette swatches, which is the one place a value token is allowed to
-  bind: a specimen of a value is that value. Everywhere else roles bind.
-- **Swatches carry a `color.border-hairline` keyline.** The floor and card
-  steps are otherwise invisible on the frame's own `color.background`.
-- **The numbers are written at build time, not by hand.** Change a token, re-run the
-  rebind pass and re-read the frame; never trust a contrast figure that has outlived
-  the value it describes.
+4.5:1 (5.21–6.21).
 
 ## Typography
 
@@ -515,32 +434,20 @@ against both `color.background` and `color.card`).
 data). The caps track wide and lead tight, which gives the interface an engraved,
 ledger-like calm without a second typeface.
 
-The scale is tuned for the phone on the bench, not for a desktop admin panel: the
-reading floor is 1rem, and caps tracking is deliberately absolute-flat — 0.08em at
-label size is 0.96px, the same optical weight as 0.05em at heading size (1.0px at
-title, 1.4px at display). Tracking must never shrink with the caps.
+The scale is tuned for the phone on the bench: the reading floor is 1rem, and
+caps tracking stays absolute so it never shrinks with the caps.
 
 ### Hierarchy
 
-- **Display** (600, 1.75rem, line-height 1.1, tracking 0.05em, uppercase, balanced):
-  page and section headings.
-- **Title** (600, 1.25rem, line-height 1.15, tracking 0.05em, uppercase, balanced):
-  card, dialog and header titles.
-- **Label** (600, 0.75rem, line-height 1, tracking 0.08em, uppercase): buttons,
-  field labels, nav links, command group headings and shortcuts. Line-height 1 is
-  safe only because label text never wraps — buttons carry `whitespace-nowrap`.
-- **Body** (500, 1rem, line-height 1.5, `text-wrap: pretty`): default copy and card
-  content. Weight 500 is the light-on-dark compensation: Manrope 400 at 1rem on the
-  forest canvas and the raised forest cards reads thinner than it does on paper.
-  One whole step above caption rather than an axis value between the two, so the
-  role renders the same in code and in the Penpot file.
-- **Caption** (400, 0.875rem, line-height 1.5, `text-wrap: pretty`): descriptions
-  and hints.
-- **Data** (400, 1rem, line-height 1.3, tabular figures): quantities, counts,
-  prices. The only role with a numeric variant, so columns align.
-- **Input** (500, 1rem, line-height 1.5): form controls only, owned by `Input` and
-  `Textarea` — never a `Typography` variant. One size at every breakpoint: 1rem is
-  both the reading floor and the iOS no-zoom floor, so there is no `md` step.
+- **Display** — page and section headings.
+- **Title** — card, dialog and header titles.
+- **Label** — buttons, field labels, nav links, command group headings and
+  shortcuts; never wraps.
+- **Body** — default copy and card content.
+- **Caption** — descriptions and hints.
+- **Data** — quantities, counts, prices; tabular figures.
+- **Input** — form controls only, owned by `Input` and `Textarea`; one size at
+  every breakpoint.
 
 ### The `Typography` component
 
@@ -575,14 +482,10 @@ still come from `Typography` or the matching `type-*` utility, which win the cas
 resolve the collision. The scale is exposed as `@utility type-*`, not as `--text-*`
 theme keys, because `cn()` classifies unknown `text-*` strings as colors.
 
-**The Measure Rule.** Prose never spans the shell. Copy caps at
-`--measure-prose` (65ch) and is applied in the prose slots — `CardDescription`,
-`DialogDescription`, `FieldDescription`, `CommandEmpty` — never on `type-body`
-itself: the role also covers full-width controls (`InputGroupText`, the command
-search field), which must keep their box. At the 1rem floor the `max-w-4xl` shell
-would otherwise run copy to ~109 characters per line; 65ch resolves to ~650px
-(Manrope's zero advance at 16px is 10px), which lands Cyrillic copy at ~75–79
-characters per line.
+**The Measure Rule.** Prose never spans the shell. Copy caps at `--measure-prose`
+(65ch) in the prose slots — `CardDescription`, `DialogDescription`,
+`FieldDescription`, `CommandEmpty` — never on `type-body` itself, which also
+covers full-width controls.
 
 **The Wrapping Rule.** Caps headings (`type-display`, `type-title`) carry
 `text-wrap: balance` so a two- or three-line title breaks evenly instead of
@@ -590,75 +493,6 @@ orphaning a word; reading copy (`type-body`, `type-caption`) carries
 `text-wrap: pretty`, which stops Russian's short prepositions and conjunctions from
 stranding at a line end. Where the property is unsupported the declaration is
 simply dropped — no fallback is needed.
-
-### Penpot
-
-The Penpot file mirrors this scale; it never defines it. Each role maps onto a
-token of the same name in the `sklad` token set — `type-display` ↔
-`typography.display`, and likewise for the other roles.
-
-- **`Typography — Type Scale` is the scale's specimen frame** (page `Design system`,
-  right of `Custom components`). One row per role, the specimen text bound to that
-  role's token, annotated with its resolved numbers and the primitives it composes.
-  Read a role's rendering from there — never retype it, and never reach for a
-  typography asset.
-- **The input role has one state.** `type-input` holds 1rem at every breakpoint, so
-  it maps to the single `typography.input` token. Do not split it into a base/md
-  pair — the old `md:0.875rem` step is gone, and only roles with genuinely
-  different responsive values earn a pair.
-- **Component-level type is the role — never a private token.** `Button` labels and
-  the `Command` group heading are caps labels: both take `typography.label` and
-  nothing else, in Penpot and in code. `Button`'s `tracking-widest` and `Command`'s
-  heading `tracking-wider` are drift to delete in favour of `type-label`; a
-  component that wants its own size, weight or tracking is asking for a role in the
-  scale, not a local override.
-- **Roles are composites of primitives.** Family is `font.heading`; size is a
-  `text.*` token, so the input size owns its own `text.input` primitive and never
-  tracks `text.body`; plus `weight.*` (400 for caption and data, 500 for body and
-  input, 600 for label, title and display), `tracking.*` and `case.uppercase`. Change
-  a primitive and every role referencing it follows. These tiers (`font.*`,
-  `text.*`, `weight.*`, `tracking.*`, `case.*`) exist only in the Penpot token set —
-  the numbers the scale above already names, written once.
-- **Tracking tokens are absolute px, not em.** A typography token's `letterSpacing`
-  lands on the text as px, so each `tracking.*` primitive holds the px value of the
-  em the scale names, at that role's size: `tracking.label` 0.96 (0.08em @12),
-  `tracking.title` 1.0 (0.05em @20) and `tracking.display` 1.4 (0.05em @28). Leading
-  and other composite numbers stay bare multipliers; only
-  `dimension`/`spacing`/`sizing` tokens keep `px`.
-- **Bind the composite; never set type by hand.** Apply `typography.*` to a text's
-  `typography` property and nothing else — any manual family, size, weight, leading
-  or tracking change destroys the binding. Family arrives with the composite, so a
-  bound text needs no separate `font.heading` binding.
-- **Weights are the hundred steps, never axis values between them.** Penpot's weight
-  picker takes 400, 500 or 600, while the browser renders any value on Manrope's
-  200–800 axis. A body weight of 450 was therefore renderable in the app but not in
-  the Penpot file — the composite silently refused to apply, leaving every bound text
-  at its previous size and weight. A role's weight must be a step both surfaces can
-  render; body's light-on-dark compensation is therefore 500, one whole step above
-  caption.
-- **Copy leading is 1.5 everywhere.** Card and Dialog descriptions are `type-body`
-  like any other copy, at the role's own 1.5 — never a local `leading-*` override.
-  Only `type-data` (1.3, tuned to a row of figures) and the caps roles lead tighter.
-- **Frame caption markers take `typography.label`.** They annotate the canvas
-  (specimen names, not copy); `typography.caption` stays what the scale means by it
-  — 14px copy at weight 400.
-- **The `Components` frame's role map** — the mapping every specimen text follows:
-  caption markers, `Button`/`Label`/`Dialog` labels, the `Command` group heading and
-  its shortcuts → `typography.label`; control-borne text (`Input`/`Textarea`/`Field`
-  placeholders, `Input Group` value and addon) → `typography.input`; card, dialog and
-  command copy, list content and `Field` hints and errors → `typography.body`; card
-  and dialog headings → `typography.title`. Applying a composite consumes any loose
-  `fontSize`/`fontWeight` binding on that text, and it is the only way to clear one —
-  `tokens` is getter-only and a `delete` is a silent no-op. Bind the composite first,
-  never the primitive.
-- **`type-data`'s tabular figures have no Penpot equivalent.** A typography token
-  has no `font-variant-numeric` field, so `typography.data` carries size, leading and
-  weight only; the figure setting must be applied by hand in Penpot.
-- **Do not create typography assets.** The Penpot Assets ▸ Typographies list stays
-  empty: a library typography is a frozen preset that references no token, so text
-  styled by one is off-system, un-themeable and invisible to a token audit. Penpot
-  assets are reserved for what tokens cannot express — the `Button` component
-  library — not for styles this scale already names.
 
 ## Layout
 
@@ -672,8 +506,6 @@ margins.
   the header is static, so there is no clearance offset and no `container` utility.
   The column _and_ the standard vertical stack live here; pages do not wrap themselves.
   A surface is added by widening this shell, not by re-inventing the container.
-  In Penpot the column width is the `size.shell.column` token (896px), bound to the
-  `header` and `main` of the `appLayout` component — the code's `max-w-4xl`.
 - **Rhythm:** 4px base spacing unit (Tailwind dynamic scale). Stacks use `gap-*`:
   `gap-2` inside controls, `gap-4` / `gap-6` / `gap-8` between blocks. Off-grid
   steps (2/6/10/14px) exist only inside upstream `@base` primitives (`Select`,
@@ -687,8 +519,6 @@ margins.
   between larger groups.
 - **Field groups:** `Field` is `flex w-full flex-col gap-3` with the `FieldLabel`
   above the control; `FieldGroup` stacks fields at `gap-10`.
-- **Prose:** long copy never runs the width of the column — the prose slots cap at
-  `--measure-prose` (see §Typography ▸ The Measure Rule).
 - **Responsive:** one column at every width; forms collapse to stacked fields on
   narrow viewports. No horizontal overflow at 375px or 1280px.
 
@@ -757,8 +587,7 @@ step in the same hue.
 - **Primary (brass):** `--primary` fill + `--primary-foreground` text; hover
   `brass.400`; active nudges down 1px (`translate-y-px`).
 - **Outline (the app's default secondary action):** `--control-border` edge,
-  transparent fill; hover fills with `forest.60` (60% forest linework) — a neutral
-  lift, not a brass wash.
+  transparent fill; hover fills with `--border/60` — a neutral lift, not a brass wash.
 - **Secondary (green):** `--secondary` fill + `--secondary-foreground` text; hover
   blends 5% `--foreground` into the fill. The fill itself is 2.23:1 against the
   floor — exempt from the boundary floor because the 8.17:1 label carries the
@@ -769,15 +598,12 @@ step in the same hue.
   (`forest.950`) label; hover `ember.600`. The only place Ember fills a large
   control, and never a surface.
 - **Link:** `--primary` text, underlined, `underline-offset-4`.
-- **Focus / invalid:** `focus-visible:border-ring` plus a 2px `ring/30` ring
-  (`brass.30`); `aria-invalid` swaps both to `--invalid` — the full-strength edge
-  (6.21:1 on the floor) plus an `ember.10` ring.
+- **Focus / invalid:** `focus-visible:border-ring` plus a 2px `ring-ring/30` ring
+  (`brass.300` at 30%); `aria-invalid` swaps both to `--invalid` — the full-strength edge
+  plus an `invalid/10` ring.
 - **Disabled:** `opacity: 50%`, pointer events off — never use this state for pending work.
-- **Pending:** `Button pending` works with any type and variant; it keeps the action enabled,
-  adds a hidden-decorative `Spinner` and swaps to `pendingLabel` when supplied. Guard repeat
-  activation in the handler.
 - **Icon:** `IconButton` = `variant="outline"` + `size="icon"` (`size-10`), edge on
-  `--control-border`, hover on `forest.60`.
+  `--control-border`, hover on `--border/60`.
 
 ### Chips
 
@@ -880,10 +706,6 @@ recipe of its own. The sidebar tokens exist in the palette but the shipped shell
 uses the header; if a sidebar appears it takes `--sidebar*` verbatim — all of
 which now sit on the same forest ladder.
 
-**Back links (decision).** The app does not render in-page “back” links (e.g. “← Материалы”). Up/navigation is handled by the global header/nav and by browser history. Do not add fixed parent back links to detail or create pages; deep links and refresh rely on the shell nav, not on a page-local back affordance.
-
-**Page-level form Cancel (decision).** Full-page create/edit forms do not show a Cancel button. The primary action is submit (e.g. “Сохранить”); users leave via browser Back or global navigation. This does not apply to in-context confirmations (for example delete confirmation popovers may still offer Cancel) where cancelling an ephemeral action is part of that control.
-
 ### Separator & Loading
 
 `Separator` is a Base UI separator on `bg-border` at `h-px` (horizontal) — never a
@@ -915,12 +737,8 @@ noticeable. A quiet no-op is acceptable for imperceptible waits.
 - **Do** set all type through `Typography` / the `type-*` tokens.
 - **Do** keep `rounded-none` on shipped components.
 - **Do** use tabular figures (`type-data`) for any column of numbers.
-- **Do** keep a pending action enabled, guard duplicate activation and show a `Spinner`
-  with status text.
 - **Do** chart with the main color palette: `--chart-1` for a single series, deeper
   steps in order for up to three, and direct labels past that.
-- **Do** re-run the rebind pass (`literal → apply token`) after editing a token
-  value, in Penpot and in CSS.
 - **Do** verify the `--muted-foreground` pairing stays ≥ 4.5:1 when the forest
   ladder changes.
 
@@ -938,35 +756,16 @@ noticeable. A quiet no-op is acceptable for imperceptible waits.
 - **Don't** put a corner ✕ on a dialog — dismissal is the footer's ghost `Закрыть`,
   which `DialogFooter` renders for every dialog (upstream shadcn's ✕ is removed on
   purpose).
-- **Don't** add radius, colors, fonts or shadows outside the token set above.
+- **Don't** add radius, colors, fonts or shadows outside the token set.
 - **Don't** override a component's colors via `className`.
 - **Don't** introduce serif, mono or additional display faces, and don't use
   `font-mono` in project components.
 - **Don't** bypass semantic tokens with raw palette colors (`text-green-600` etc.).
-- **Don't** separate chart series with a second hue or with Ember — the palette is a
   tonal ladder of one hue; label the series or vary the line dash.
 - **Don't** communicate status or error by color alone — pair it with a message or
   icon.
 - **Don't** disable a control to communicate that its action is loading.
 - **Don't** add in-page back links to detail/create pages; use header nav and browser back instead.
 - **Don't** add Cancel buttons to full-page create/edit forms (use submit + navigation away); keep Cancel only inside ephemeral confirmations where it belongs.
-- **Don't** style Penpot text with a typography asset or an off-scale face — bind a
-  `typography.*` token.
 - **Don't** maintain or introduce a light theme unless the product requirements
   explicitly change.
-
-## UX principles
-
-Design from user goals, not the data model.
-
-```text
-User goal → user task → workflow → interaction model → UI structure
-```
-
-- Never map entities directly to screens: **no** `Entity → CRUD → pages`.
-- A workflow may resolve to one page, a drawer, a modal, or inline interaction —
-  the workflow decides, not the entity count.
-- Every flow must define its empty state, error state, and destructive-action
-  confirmation.
-- Current app surface: Materials, Material types, Variants, Settings — each should
-  be judged by the user task it serves, not by its CRUD shape.

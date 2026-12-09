@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-07T12:07:46.446Z",
+  "generatedAt": "2026-12-09T17:54:59.608Z",
   "title": "Design System: Sklad",
   "extensions": {
     "colorMeta": {
@@ -23,7 +23,7 @@
       "forest-850": {
         "role": "neutral",
         "displayName": "Forest 850",
-        "canonical": "oklch(0.235 0.020 129.5)",
+        "canonical": "oklch(0.235 0.02 129.5)",
         "tonalRamp": [
           "oklch(0.145 0.012 132.1)",
           "oklch(0.235 0.020 129.5)",
@@ -39,7 +39,7 @@
       "forest-800": {
         "role": "neutral",
         "displayName": "Forest 800",
-        "canonical": "oklch(0.267 0.033 131.0)",
+        "canonical": "oklch(0.267 0.033 131)",
         "tonalRamp": [
           "oklch(0.145 0.012 132.1)",
           "oklch(0.235 0.020 129.5)",
@@ -119,7 +119,7 @@
       "forest-100": {
         "role": "neutral",
         "displayName": "Forest 100",
-        "canonical": "oklch(0.900 0.021 131.5)",
+        "canonical": "oklch(0.9 0.021 131.5)",
         "tonalRamp": [
           "oklch(0.145 0.012 132.1)",
           "oklch(0.235 0.020 129.5)",
@@ -161,7 +161,7 @@
       "brass-400": {
         "role": "primary",
         "displayName": "Brass 400",
-        "canonical": "oklch(0.819 0.090 88.1)",
+        "canonical": "oklch(0.819 0.09 88.1)",
         "tonalRamp": [
           "oklch(0.757 0.079 88.4)",
           "oklch(0.819 0.090 88.1)",
@@ -171,7 +171,7 @@
       "brass-300": {
         "role": "primary",
         "displayName": "Brass 300",
-        "canonical": "oklch(0.870 0.080 88.4)",
+        "canonical": "oklch(0.87 0.08 88.4)",
         "tonalRamp": [
           "oklch(0.757 0.079 88.4)",
           "oklch(0.819 0.090 88.1)",
@@ -187,8 +187,14 @@
       "ember-500": {
         "role": "error",
         "displayName": "Ember 500",
-        "canonical": "oklch(0.661 0.080 45.4)",
+        "canonical": "oklch(0.661 0.08 45.4)",
         "tonalRamp": ["oklch(0.621 0.076 46.1)", "oklch(0.661 0.080 45.4)"]
+      },
+      "black-20": {
+        "role": "neutral",
+        "displayName": "Black 20",
+        "canonical": "oklch(0% 0 0 / 20%)",
+        "tonalRamp": ["oklch(0% 0 0 / 20%)"]
       },
       "chart-1": {
         "role": "chart",
@@ -274,7 +280,7 @@
       },
       "data": {
         "displayName": "Data",
-        "purpose": "Quantities, counts and prices at 16px, weight 400, line-height 1.3. Tabular figures so columns of digits align; no Penpot equivalent for the numeric variant."
+        "purpose": "Quantities, counts and prices at 16px, weight 400, line-height 1.3. Tabular figures so columns of digits align."
       },
       "input": {
         "displayName": "Input",
@@ -437,7 +443,7 @@
   ],
   "narrative": {
     "northStar": "The Forest Atelier",
-    "overview": "Sklad is the working tool of a small atelier that builds physical goods by hand and runs the whole business itself. The world answers to that room: a single forest green, stepped from a near-black floor to a pale sage ink, holds every surface, every line and every word. Brass is the only thing that shines. The system is quiet by construction. Because recording a material receipt or a batch is a break in the work rather than a sitting-down task, the UI recedes: one content column, no ornament, no colour competing with the data. Identity is carried by geometry and material — one sans face in uppercase editorial caps, sharp unrounded corners, and depth built from tonal steps rather than floating cards. Hierarchy comes from type weight and from how light a surface is, not from borders drawn in a second colour. Reliability here is visual: numbers, counts and costs must be readable at a glance on a phone at the bench, and a destructive action must never be mistaken for an ordinary one. Every rule below exists to keep that reading honest.",
+    "overview": "**Creative North Star: \"The Forest Atelier\"** Sklad is the working tool of a small atelier that builds physical goods by hand and runs the whole business itself. The world answers to that room: a single forest green, stepped from a near-black floor to a pale sage ink, holds every surface, every line and every word. Brass is the only thing that shines. The system is quiet by construction. Because recording a material receipt or a batch is a break in the work rather than a sitting-down task, the UI recedes: one content column, no ornament, no colour competing with the data. Identity is carried by geometry and material — one sans face in uppercase editorial caps, sharp unrounded corners, and depth built from tonal steps rather than floating cards. Hierarchy comes from type weight and from how light a surface is, not from borders drawn in a second colour. Reliability here is visual: numbers, counts and costs must be readable at a glance on a phone at the bench, and a destructive action must never be mistaken for an ordinary one. Every rule below exists to keep that reading honest.",
     "keyCharacteristics": [
       "Dark-only presentation; the light block in `tailwind.css` is documentation, not a shipped mode.",
       "One hue for the whole world: forest (H≈131), stepped into nine tones that carry floor, surfaces, linework and text.",
@@ -466,7 +472,7 @@
       },
       {
         "name": "The No Raw Palette Rule",
-        "body": "Components reach for semantic tokens. Raw Tailwind palette colours (`text-green-600`, `bg-amber-500`) are off-system, in components and in Penpot alike.",
+        "body": "Components reach for semantic tokens. Raw Tailwind palette colours (`text-green-600`, `bg-amber-500`) are off-system.",
         "section": "components"
       },
       {
@@ -476,7 +482,7 @@
       },
       {
         "name": "The Contrast Floor Rule",
-        "body": "`--muted-foreground` on any forest surface stays ≥ 4.5:1 (8.11 floor / 6.80 card). A control boundary clears 3:1 against the surface it actually sits on (`--control-border`: 3.02–3.96). Error and destructive clear 4.5:1 (5.21–6.21). Never communicate status by colour alone.",
+        "body": "`--muted-foreground` on any forest surface stays ≥ 4.5:1 (8.11 floor / 6.80 card). A control boundary clears 3:1 against the surface it actually sits on (`--control-border`: 3.02–3.96). Error and destructive clear 4.5:1 (5.21–6.21).",
         "section": "colors"
       },
       {
@@ -496,7 +502,7 @@
       },
       {
         "name": "The Measure Rule",
-        "body": "Prose never spans the shell. Copy caps at `--measure-prose` (65ch) and is applied in the prose slots — `CardDescription`, `DialogDescription`, `FieldDescription`, `CommandEmpty` — never on `type-body` itself: the role also covers full-width controls (`InputGroupText`, the command search field), which must keep their box. At the 1rem floor the `max-w-4xl` shell would otherwise run copy to ~109 characters per line; 65ch resolves to ~650px (Manrope's zero advance at 16px is 10px), which lands Cyrillic copy at ~75–79 characters per line.",
+        "body": "Prose never spans the shell. Copy caps at `--measure-prose` (65ch) in the prose slots — `CardDescription`, `DialogDescription`, `FieldDescription`, `CommandEmpty` — never on `type-body` itself, which also covers full-width controls.",
         "section": "typography"
       },
       {
@@ -531,9 +537,7 @@
       "**Do** set all type through `Typography` / the `type-*` tokens.",
       "**Do** keep `rounded-none` on shipped components.",
       "**Do** use tabular figures (`type-data`) for any column of numbers.",
-      "**Do** keep a pending action enabled, guard duplicate activation and show a `Spinner` with status text.",
       "**Do** chart with the main color palette: `--chart-1` for a single series, deeper steps in order for up to three, and direct labels past that.",
-      "**Do** re-run the rebind pass (`literal → apply token`) after editing a token value, in Penpot and in CSS.",
       "**Do** verify the `--muted-foreground` pairing stays ≥ 4.5:1 when the forest ladder changes."
     ],
     "donts": [
@@ -543,14 +547,14 @@
       "**Don't** draw a control edge with `--border`; 1.40–1.67:1 is a whisper, not a boundary.",
       "**Don't** render error as a coloured ink — the Ember capsule plus `--invalid` underline is the only recipe.",
       "**Don't** put a corner ✕ on a dialog — dismissal is the footer's ghost `Закрыть`, which `DialogFooter` renders for every dialog (upstream shadcn's ✕ is removed on purpose).",
-      "**Don't** add radius, colors, fonts or shadows outside the token set above.",
+      "**Don't** add radius, colors, fonts or shadows outside the token set.",
       "**Don't** override a component's colors via `className`.",
       "**Don't** introduce serif, mono or additional display faces, and don't use `font-mono` in project components.",
-      "**Don't** bypass semantic tokens with raw palette colors (`text-green-600` etc.).",
-      "**Don't** separate chart series with a second hue or with Ember — the palette is a tonal ladder of one hue; label the series or vary the line dash.",
+      "**Don't** bypass semantic tokens with raw palette colors (`text-green-600` etc.). tonal ladder of one hue; label the series or vary the line dash.",
       "**Don't** communicate status or error by color alone — pair it with a message or icon.",
       "**Don't** disable a control to communicate that its action is loading.",
-      "**Don't** style Penpot text with a typography asset or an off-scale face — bind a `typography.*` token.",
+      "**Don't** add in-page back links to detail/create pages; use header nav and browser back instead.",
+      "**Don't** add Cancel buttons to full-page create/edit forms (use submit + navigation away); keep Cancel only inside ephemeral confirmations where it belongs.",
       "**Don't** maintain or introduce a light theme unless the product requirements explicitly change."
     ]
   }
