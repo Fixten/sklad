@@ -122,7 +122,7 @@ export default function ProductItemCreateForm(props: Props) {
         {mode === "produce" ? (
           <>
             <Button
-              variant="outline"
+              variant={isBatch ? "secondary" : "outline"}
               className="w-fit"
               aria-pressed={isBatch}
               onClick={() => form.setValue("batch", !isBatch)}

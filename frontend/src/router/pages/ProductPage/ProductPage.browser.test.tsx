@@ -27,7 +27,9 @@ test("shows the produced item's cost", async () => {
   stubPageApi(productFixtures);
   const screen = await renderPage();
 
-  await expect.element(screen.getByText("Стоимость: 130")).toBeInTheDocument();
+  await expect
+    .element(screen.getByText("Стоимость: 130 ₽"))
+    .toBeInTheDocument();
 });
 
 test("shows no calculated cost for a recorded existing item", async () => {

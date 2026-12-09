@@ -148,7 +148,7 @@ export default function ProductItemPage() {
       </div>
 
       <div className="flex flex-col gap-2">
-        <Typography variant="label" className="text-muted-foreground">
+        <Typography variant="caption" className="text-muted-foreground">
           Стоимость
         </Typography>
         {item.cost ? (

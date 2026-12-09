@@ -3,6 +3,7 @@ import { generatePath, useNavigate } from "react-router";
 import useProductItemData from "@/features/ProductItem/useProductItem";
 import useProductTemplateData from "@/features/ProductTemplate/useProductTemplate";
 import PageLayout from "@/layout/PageLayout";
+import { formatAmount } from "@/lib/amount";
 import CardGrid from "@/router/pages/ProductTemplatePage/Catalog/CardGrid";
 import CatalogCard from "@/router/pages/ProductTemplatePage/Catalog/CatalogCard";
 import pathsRouter from "@/router/paths.router";
@@ -68,7 +69,7 @@ export default function ProductPage() {
                   <Typography variant="caption">{item.status}</Typography>
                   {item.cost ? (
                     <Typography variant="caption">
-                      Стоимость: {item.cost.total_cost}
+                      Стоимость: {formatAmount(item.cost.total_cost)} ₽
                     </Typography>
                   ) : (
                     <Typography variant="caption">
