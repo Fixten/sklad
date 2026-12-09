@@ -12,122 +12,37 @@ Create an execution-ready plan for a Sklad product epic. Do not implement produc
 - Required: epic number or epic file (for example `4` or `docs/product/epics/4-configure-labor-cost.md`).
 - Optional: constraints, known decisions, or scope limits.
 
-## 1. Gather context
+## 1. Gather epic-specific context
 
-Read in parallel:
+Read the following epic-specific sources:
 
-- `docs/INDEX.md`; follow doc authority. PRD and tech docs are binding; UX behavior docs guide flow, not exact UI spec.
 - Target epic: `docs/product/epics/<n>-*.md` and `docs/product/epics/INDEX.md`.
 - Linked PRD chapters from the epic.
-- Relevant sections of `docs/tech/data modeling.md` and `docs/tech/architecture.md`.
-- Relevant UX behavior docs under `docs/product/ux/`.
-- Root and package AGENTS: `AGENTS.md`, `backend/AGENTS.md`, `frontend/AGENTS.md`, `e2e/AGENTS.md` as applicable.
-- For UI scope: `frontend/docs/code_style.md`, `frontend/docs/test_style.md`, `frontend/docs/form_conventions.md` (required when working with forms), `frontend/DESIGN.md`.
 - Reference plans: `/home/fixten/.opencode/plan/epic2-supplies-frontend.md` and `/home/fixten/.opencode/plan/epic3-product-templates.md` (or closest existing epic plans).
 
-Inspect the codebase baseline:
+Inspect the codebase baseline for existing epic-related implementation:
 
 - Search backend/frontend/e2e/tests/flags/routes/schema/OpenAPI/generated schema for existing epic-related implementation.
 - Identify what exists, what conflicts with docs, and what is missing.
 - Note migration, spec generation, feature-flag, and test impact.
 
-## 2. Analyze gaps
+## 2. Epic-specific analysis and questions
 
-Build a concrete assessment before drafting:
+When analyzing gaps and asking questions, cover in addition to the general checks:
 
-- **Doc baseline**: binding requirements, invariants, ownership, contracts, cost/money rules, deletion/restore rules.
-- **Code baseline**: implemented, partial/stub, mismatched, dead/todo areas.
-- **Scope**: in scope for this epic; explicitly out of scope or owned by dependent epics.
-- **Risks**: contract changes, migrations, defaults, precision/money conversion, flags, VRT/e2e determinism.
+- Epic user stories; epic invariants, ownership, cost/money rules, deletion/restore rules.
+- Scope: in scope for this epic; explicitly out of scope or owned by dependent epics.
+- Release: feature flag enabled in this epic or later.
 
-## 3. Ask clarifying questions
+## 3. Hand off to the planning skill
 
-Ask only questions that materially change the plan. Do not guess when a decision affects contract, data model, or user-visible behavior.
+Load and follow the `plan` skill to finish the plan. Feed it:
 
-Cover as needed:
+- the epic-specific context and analysis above,
+- the user's optional constraints, known decisions, and scope limits,
+- these overrides:
+  - plan title: `# Implementation plan — Epic <N>: <Name>`
+  - save path: `/home/fixten/.opencode/plan/epic<N>-<slug>.md`
+  - Docs/UX phase: include epic user stories and doc alignment
 
-- **Baseline posture**: audit/complete existing code vs rebuild; confirm docs/code style override existing code.
-- **UX/product behavior**: flow, copy/language, input format, validation, empty/loading/error/success states.
-- **Scope boundary**: included now vs deferred; extensibility expectations.
-- **Contract/data**: API shape, defaults, naming, migration/backcompat, precision/money conversion.
-- **Release**: feature flag enabled in this epic or later.
-- **Design**: UX behavior doc first; separate `impeccable` pass in `frontend` with `ponytail` off; no separate design spec unless requested.
-- **Verification**: unit/browser/VRT/e2e depth and any environment constraints.
-
-## 4. Draft the plan
-
-Use the same process rigor as existing epic plans. Prefer phase-based structure for cross-stack epics; step-based is acceptable for narrow frontend-only work.
-
-Write the plan with these sections:
-
-### Header
-
-- Title: `# Implementation plan — Epic <N>: <Name>`
-- Handoff sentence; docs-first ordering.
-- `**Status:** DRAFT — awaiting user signoff before Phase 0 starts.`
-- Sources table with authority and what each doc provides.
-
-### Resolved decisions
-
-- `D1...Dn` capturing user answers and key plan decisions.
-
-### Standing rules — mandatory preamble for EVERY subagent brief
-
-Include this block, adapted only when necessary:
-
-1. Execute every coding task in a subagent; main session only plans, reviews, and updates the plan file.
-2. Load and follow the `ponytail` skill (level full) for the whole task — except during the design/`impeccable` phase, where `ponytail` is off.
-3. Read before writing: root `AGENTS.md`, touched package AGENTS; frontend work also reads `frontend/docs/code_style.md` and `frontend/docs/test_style.md`.
-4. When working with frontend forms, reading `frontend/docs/form_conventions.md` is required.
-5. Implementation follows TDD: write a failing test first, then implement until it passes.
-6. Inventory-first: search `src/components/ui/*`, `src/layout/*`, and sibling pages before new components; new components only for genuinely new structures near their consumer. Follow the reuse ladder in `code_style.md`.
-7. Pages use `PageLayout`; all text via `Typography`; UI imports only through `@ui/*`, never `@base/*` from feature/page code.
-8. `impeccable` runs inside the `frontend` package only, with `ponytail` off.
-9. Jest strips types without checking them; run `pnpm typecheck` after every backend change.
-10. Docs/PRD/data model/code style override existing code. Do not preserve an existing implementation detail merely because it exists.
-
-### Workflow — one phase at a time
-
-Include this flow:
-
-1. Main agent describes phase scope/blockers, asks important questions, waits for resolution.
-2. Main agent dispatches one coding subagent with the epic plan (resolved decisions, phase scope, exit criteria), all applicable docs and AGENTS/frontend guides, and the standing rules.
-3. Main agent dispatches a separate review subagent with `ponytail-review`, the plan and exit criteria, all applicable docs and AGENTS/frontend guides, the standing rules, and the changed files. This automated review does not replace user review.
-4. Review checks the plan and exit criteria, and verifies the work against every guide that applies to the phase: root `AGENTS.md`, touched package AGENTS, binding PRD/tech/data-model docs and relevant UX behavior docs, and for frontend work `frontend/docs/code_style.md`, `frontend/docs/test_style.md`, `frontend/DESIGN.md`, plus `frontend/docs/form_conventions.md` when forms are involved. It also checks TDD order (failing test before implementation) and that the phase's `ponytail`/`impeccable` rules were followed.
-5. Main agent verifies every finding against actual code; all valid findings, however small, are presented/fixed before verification is complete.
-6. After exit criteria pass and no must-fix findings remain, main agent stops and reports scope delivered, files changed, test counts, review outcome, and risks. Main agent presents the changes to the user for code review. No next phase starts and no commit is made at this point.
-7. The user always performs code review of the changes. The agent never commits on its own. Only if, after that review, the user explicitly tells the agent to commit does the agent commit the current phase. Subagents never commit, under any circumstances.
-8. Next phase starts only after explicit user signoff and a commit of the current phase — and that commit happens only on the user's explicit instruction from step 7. Record commit hash/status in the plan before dispatching next phase.
-
-### Plan body
-
-- **0. Where the repo stands today**: backend/frontend/docs/config baseline, gaps, mismatches.
-- **1. Scope**: in scope / out of scope.
-- **2. Constraints / implementation notes**: contracts, data rules, money/precision, flags, conventions (frontend form work requires `frontend/docs/form_conventions.md`), TDD (failing test first, then implement), migration/spec generation.
-- **Phases/steps** covering all bases:
-  - Docs/UX baseline: behavior doc, epic user stories, doc alignment.
-  - Backend: audit/fix, contract, validation, migrations, tests, OpenAPI/spec/schema generation.
-  - Frontend: plumbing, UI/forms/states, browser tests.
-  - Design: separate `impeccable` pass with `ponytail` off, stories/VRT as needed.
-  - E2E/feature enablement/final checks.
-- **Verification**: commands and per-phase minimum checks.
-- **Risks / watchouts**.
-- **Order and dependencies** if not obvious.
-
-Each phase must have concrete exit criteria.
-
-## 5. Quality checks
-
-Before presenting:
-
-- Every binding requirement is mapped to a phase/task or explicitly out of scope.
-- Plan names concrete files/areas to inspect or change.
-- No speculative architecture; follow existing repo patterns.
-- Covers docs, backend, frontend, and design.
-- Includes test strategy and feature-flag/release handling.
-
-## 6. Deliver
-
-- Present the plan in chat and ask for confirmation/corrections.
-- If user wants it saved, write to `/home/fixten/.opencode/plan/epic<N>-<slug>.md`.
-- Do not start implementation until the user signs off. If in Plan mode, do not modify non-plan files.
+The `plan` skill owns gap analysis, clarifying questions, draft structure, standing rules, subagent workflow, verification, quality checks, and delivery. Do not duplicate those steps here — follow them from `plan`.
