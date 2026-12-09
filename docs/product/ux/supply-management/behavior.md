@@ -6,7 +6,7 @@ The user reviews recorded material purchases, checks what remains available, and
 
 ## User flow
 
-1. From the Materials page, the user opens "Поставки" in the command palette to see all supplies. A Material Variant page also links directly to the supplies of that variant.
+1. From the Materials page, the user opens "Поставки" in the command palette to see all supplies. A Material Variant page also shows that Variant's active Supplies as cards and links to their full list.
 2. The supplies page shows each recorded supply as a detailed card. When opened for a variant, it shows only that variant's supplies and its remaining stock.
 3. The user finds a supply by searching its description, supplier, or Material Variant, Material, and Type names. When viewing one variant, the user can return to all supplies.
 4. The user opens a supply's page to view or edit it. The user can also delete a supply or restore it if hidden.
@@ -18,6 +18,7 @@ The user reviews recorded material purchases, checks what remains available, and
 
 - A supply card shows the Material Variant and its Material and Type, supplied quantity, remaining quantity, unit, unit purchase cost, supplier name, description, link, and recording date. Selecting the card opens its page.
 - Quantity and remaining quantity are shown in the Material Variant's unit.
+- A Variant page lists that Variant's active Supplies with the same card details; hidden Supplies are not shown there, and selecting a card opens the Supply's page. Delete and restore stay on the Supplies page and the Supply's page.
 - A variant with no supplies has zero stock.
 - Searching only filters existing supplies; it does not create anything.
 - When no supplies match, the page shows an empty result rather than creating a supply.
@@ -65,7 +66,7 @@ The user reviews recorded material purchases, checks what remains available, and
 
 ## Important cases
 
-- The user needs the purchase history of one variant: they follow the supplies link from its Variant page.
+- The user needs the purchase history of one variant: its Variant page shows the active Supplies directly, and the supplies link opens the full view with search and hidden Supplies.
 - The user needs a purchase but does not remember its variant: they search all supplies.
 - A quantity or price was recorded incorrectly: the user corrects it on the supply's page.
 - A square-meter quantity needs correcting: the user enters two dimensions and sees the calculated value before saving; the dimensions are not kept, and leaving them empty keeps the saved quantity.
@@ -75,7 +76,7 @@ The user reviews recorded material purchases, checks what remains available, and
 - A correction would invalidate recorded consumption: it is rejected with an explanation.
 - A supply is no longer needed and unreferenced: it is deleted permanently after confirmation.
 - A referenced supply is deleted: it is hidden and can be restored later.
-- A variant has no supplies: its supplies view is empty and offers to create the first supply.
+- A variant has no supplies: its supplies view and the Variant page's Supplies section are empty and offer to create the first supply.
 
 ## Out of scope
 

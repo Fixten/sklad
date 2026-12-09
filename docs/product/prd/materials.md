@@ -28,6 +28,8 @@ A Material Variant may have a photo. The photo is optional. The user can add, vi
 
 The user can create, view, edit, and delete Material Variants when permitted by existing data relationships.
 
+When the user views a Material Variant, the Supplies recorded for that Variant are shown with their supplied and remaining quantities, unit purchase cost, supplier, description, link, and recording date. Hidden Supplies are not shown. The user can open a shown Supply to view or edit it, and can open the full Supplies view limited to that Variant.
+
 ## Supplies
 
 A Supply represents a specific purchase of a Material Variant.

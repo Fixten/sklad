@@ -39,7 +39,8 @@ The user maintains the material catalog — Material Types, Materials, and Mater
 - A page heading identifies the entity kind: `Тип {name}`, `Материал {name}`, `Вариант {name}`; a supply page uses `Поставка {variant name}` or `Поставка` when variant context is unavailable.
 - A Material page lists its Variants and is where the user finds a Variant to supply.
 - A Variant card offers "Добавить поставку", which starts supply creation with the Variant filled. It is available both in the Variants list and on the Material page.
-- A Variant page links to its detailed supplies, shows its current photo when one exists, and also offers "Добавить поставку".
+- A Variant page shows its active Supplies as cards, each with the supplied and remaining quantities, unit purchase cost, supplier, description, link, and recording date. Hidden Supplies are not shown; selecting a card opens the Supply's page.
+- A Variant page also links to its detailed supplies, shows its current photo when one exists, and offers "Добавить поставку". When the supply feature is disabled, the cards, the link, and "Добавить поставку" are all absent.
 - A Material page shows its Type; a Variant page shows its Material and Type.
 
 ### Creating
@@ -97,6 +98,7 @@ The user maintains the material catalog — Material Types, Materials, and Mater
 - Creating an entity whose name is held by a hidden entity is rejected with a message that points at the hidden entity; the user restores it (via the hidden toggle) or renames it and creates the new entity.
 - A variant has historical usage: its unit is locked; changing it requires creating a different variant.
 - A Variant has no supplies: its card shows zero stock and no last supply date; "Добавить поставку" is the way to add one.
+- A Variant has no active Supplies: its page shows an empty Supplies section, and "Добавить поставку" starts the first one. If all its Supplies are hidden, the section stays empty; those Supplies remain reachable from the Supplies page.
 - Two Variants are hard to tell apart by name: their photos on the Variant cards help the user recognize the right one in the Variants list and on a Material's page.
 - A Variant has no photo: its cards show no image area, and the user can add a photo while editing it.
 - The user picks a photo while creating a Variant: it is applied on save. If it cannot be applied, the Variant still exists and the user retries from its page.
