@@ -38,3 +38,50 @@ test("blocks saving when only one dimension is filled", () => {
 
   expect(paths).toContain("materials.0.length");
 });
+
+const pieceSchema = createTemplateFormSchema(() => "pieces");
+
+const parseValues = (
+  patch: Partial<typeof templateFormDefaults> = {},
+  unitSchema = schema,
+) =>
+  unitSchema.safeParse({ ...templateFormDefaults, name: "Шаблон", ...patch });
+
+const messagesOf = (result: ReturnType<typeof parseValues>) =>
+  result.success ? [] : result.error.issues.map((issue) => issue.message);
+
+test("requires a name", () => {
+  expect(messagesOf(parseValues({ name: "" }))).toContain("Укажите название");
+});
+
+test("rejects negative hours", () => {
+  expect(messagesOf(parseValues({ expectedProductionHours: "-1" }))).toContain(
+    "Часы не могут быть отрицательными",
+  );
+});
+
+test("requires a variant and a quantity for a material row", () => {
+  const messages = messagesOf(
+    parseValues({
+      materials: [{ variantId: "", quantity: "", length: "", width: "" }],
+    }),
+  );
+
+  expect(messages).toContain("Выберите вариант");
+  expect(messages).toContain("Укажите количество");
+});
+
+test("requires whole pieces", () => {
+  const messages = messagesOf(
+    parseValues(
+      {
+        materials: [
+          { variantId: "104", quantity: "1.5", length: "", width: "" },
+        ],
+      },
+      pieceSchema,
+    ),
+  );
+
+  expect(messages).toContain("Количество в штуках должно быть целым");
+});

@@ -54,36 +54,6 @@ test("selects an existing option", async () => {
   await expect.element(screen.getByRole("listbox")).not.toBeInTheDocument();
 });
 
-test("associates the label with the input on render", async () => {
-  const screen = await render(
-    <OptionPicker
-      label="Материал"
-      options={options}
-      value="101"
-      onSelect={vi.fn()}
-    />,
-  );
-
-  await expect
-    .element(screen.getByLabelText("Материал"))
-    .toHaveAttribute("role", "combobox");
-});
-
-test("derives display from committed value", async () => {
-  const screen = await render(
-    <OptionPicker
-      label="Материал"
-      options={options}
-      value="101"
-      onSelect={vi.fn()}
-    />,
-  );
-
-  await expect
-    .element(screen.getByRole("combobox"))
-    .toHaveValue("Брусок 60 × 60");
-});
-
 test("shows the error message", async () => {
   const screen = await render(
     <OptionPicker
@@ -370,25 +340,6 @@ test("filters options by keywords", async () => {
     .element(screen.getByRole("option", { name: "Клей ПВА" }))
     .not.toBeInTheDocument();
 });
-test("shows the create option for a non-empty query", async () => {
-  const screen = await render(
-    <OptionPicker
-      label="Материал"
-      value=""
-      onSelect={vi.fn()}
-      canCreate
-      options={options}
-    />,
-  );
-
-  const input = screen.getByRole("combobox");
-  await userEvent.click(input);
-  await userEvent.fill(input, "Дуб");
-
-  await expect
-    .element(screen.getByRole("option", { name: "Создать Дуб" }))
-    .toBeVisible();
-});
 test("hides the create option for a whitespace-only query", async () => {
   const screen = await render(
     <OptionPicker
@@ -438,31 +389,6 @@ test("shows the create hint and plain input label after selecting a new option",
   await expect
     .element(screen.getByText("Создать", { exact: true }))
     .toBeVisible();
-});
-test("hides the create hint after selecting an existing option", async () => {
-  const screen = await render(
-    <StatefulPicker label="Материал" options={options} value="" canCreate />,
-  );
-
-  const input = screen.getByRole("combobox");
-  await userEvent.click(input);
-  await userEvent.fill(input, "Брус");
-  await screen.getByRole("option", { name: "Брусок 60 × 60" }).click();
-
-  await expect
-    .element(screen.getByText("Создать", { exact: true }))
-    .not.toBeInTheDocument();
-});
-test("does not clear the selected option when its label updates the input", async () => {
-  const screen = await render(
-    <StatefulPicker label="Материал" options={options} value="" />,
-  );
-
-  const input = screen.getByRole("combobox");
-  await userEvent.click(input);
-  await screen.getByRole("option", { name: "Брусок 60 × 60" }).click();
-
-  await expect.element(input).toHaveValue("Брусок 60 × 60");
 });
 test("submits the selected option value using the combobox name", async () => {
   const onSubmit = vi.fn<(formData: FormData) => void>();

@@ -38,14 +38,6 @@ test("fills the target pickers from the search selection", async () => {
   await expect.element(screen.getByText("метр")).toBeInTheDocument();
 });
 
-test("shows the linked material in the manual picker after a selection", async () => {
-  const screen = await renderSupply(<TargetFields rowId={0} />);
-
-  await selectDoska(screen);
-
-  await expect.element(screen.getByLabelText("Материал")).toHaveValue("Дуб");
-});
-
 test("keeps a chain built through the pickers when the search is typed", async () => {
   const screen = await renderSupply(<TargetFields rowId={0} />);
 

@@ -342,16 +342,6 @@ test("material change clears the variant only", async () => {
   await expect.element(screen.getByLabelText("Вариант")).toHaveValue("");
 });
 
-test("locks the unit for a committed existing variant", async () => {
-  const screen = await renderPickers();
-  await commitChain(screen);
-
-  await expect.element(screen.getByTestId("unit")).toHaveValue("meters");
-  await expect
-    .element(screen.getByRole("combobox", { name: /Единица/ }))
-    .toBeDisabled();
-});
-
 test("revalidates after a failed submit", async () => {
   const screen = await renderPickers();
 

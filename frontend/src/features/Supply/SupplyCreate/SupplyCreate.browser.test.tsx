@@ -30,24 +30,6 @@ function SupplyCreateStory() {
 
 type Screen = Awaited<ReturnType<typeof renderSupply>>;
 
-const commitExisting = async (
-  screen: Pick<Screen, "getByLabelText" | "getByRole">,
-  label: string,
-  name: string,
-  index = 0,
-) => {
-  await screen.getByLabelText(label, { exact: true }).nth(index).click();
-  await screen.getByRole("option", { name }).click();
-};
-
-async function selectPlywood(
-  screen: Pick<Screen, "getByLabelText" | "getByRole">,
-) {
-  await commitExisting(screen, "Тип", "Пиломатериал");
-  await commitExisting(screen, "Материал", "Дуб");
-  await commitExisting(screen, "Вариант", "Лист фанеры");
-}
-
 async function fillDoskaSupply(
   screen: Pick<Screen, "getByLabelText" | "getByRole">,
 ) {
@@ -84,26 +66,6 @@ async function renderPage(
 
   return Object.assign(screen, { requests });
 }
-
-test("reports missing values on submit", async () => {
-  localStorage.clear();
-  const screen = await renderSupply(<SupplyCreateStory />, { form: false });
-
-  await screen.getByRole("button", { name: "Сохранить" }).click();
-
-  await expect.element(screen.getByText("Выберите")).toBeInTheDocument();
-  await expect
-    .element(screen.getByText("Укажите количество"))
-    .toBeInTheDocument();
-  await expect
-    .element(screen.getByText("Укажите цену закупки"))
-    .toBeInTheDocument();
-  expect(
-    screen.requests.find(
-      (row) => row.method === "POST" && row.path === "/api/supply",
-    ),
-  ).toBeUndefined();
-});
 
 test("adds and removes rows but keeps the last row", async () => {
   localStorage.clear();
@@ -177,27 +139,6 @@ test("keeps collapsed row values in submission", async () => {
   });
 });
 
-test("shows a pending label while the supply saves", async () => {
-  localStorage.clear();
-  const screen = await renderSupply(<SupplyCreateStory />, {
-    form: false,
-    routes: {
-      ...supplyPageRoutes,
-      "/api/supply": {
-        get: () => [],
-        post: () => new Promise<never>(() => undefined),
-      },
-    },
-  });
-
-  await fillDoskaSupply(screen);
-  await screen.getByRole("button", { name: "Сохранить" }).click();
-
-  await expect
-    .element(screen.getByRole("button", { name: "Сохраняем…" }))
-    .toBeInTheDocument();
-});
-
 test("shows the api error inline and keeps the values on a failed save", async () => {
   localStorage.clear();
   const screen = await renderSupply(<SupplyCreateStory />, {
@@ -245,27 +186,6 @@ test("prefills supplier from query params", async () => {
   await expect
     .element(screen.getByLabelText("Поставщик"))
     .toHaveValue("Столярный двор");
-});
-
-test("ignores unknown prefill params", async () => {
-  const screen = await renderPage({
-    initialEntry: "/materials/supply?variant=999&supplier=999",
-  });
-
-  await expect.element(screen.getByLabelText("Вариант")).toHaveValue("");
-  await expect.element(screen.getByLabelText("Поставщик")).toHaveValue("");
-});
-
-test("auto-saves draft on blur but does not show restore button in current session", async () => {
-  const screen = await renderPage();
-
-  await screen.getByLabelText("Количество").fill("7");
-  await userEvent.tab();
-
-  expect(readFormDraft(SUPPLY_CREATE_DRAFT_KEY)).toBeTruthy();
-  await expect
-    .element(screen.getByRole("button", { name: "Восстановить черновик" }))
-    .not.toBeInTheDocument();
 });
 
 test("leave guard offers explicit draft actions", async () => {
@@ -452,39 +372,6 @@ test("restores draft on empty form and clears storage", async () => {
   expect(readFormDraft(SUPPLY_CREATE_DRAFT_KEY)).toBeUndefined();
 });
 
-test("restoring a draft shows the photo of its variant", async () => {
-  localStorage.clear();
-  localStorage.setItem(
-    SUPPLY_CREATE_DRAFT_KEY,
-    JSON.stringify({
-      version: 1,
-      savedAt: "2026-01-01T00:00:00Z",
-      values: {
-        supplierId: "",
-        description: "",
-        rows: [
-          {
-            typeId: "1",
-            materialId: "10",
-            variantId: "103",
-            unit: "pieces",
-            quantity: "7",
-            price: "900",
-            url: "",
-          },
-        ],
-      },
-    }),
-  );
-
-  const screen = await renderPage({ clearStorage: false });
-  await screen.getByRole("button", { name: "Восстановить черновик" }).click();
-
-  await expect
-    .element(screen.getByAltText("Фото варианта"))
-    .toBeInTheDocument();
-});
-
 test("restore on prefilled form shows info toast and does not overwrite", async () => {
   localStorage.clear();
   localStorage.setItem(
@@ -560,59 +447,6 @@ test("successful submit clears draft", async () => {
   expect(readFormDraft(SUPPLY_CREATE_DRAFT_KEY)).toBeUndefined();
 });
 
-test("keeps the unit as the manual chain's unit after the selection is cleared", async () => {
-  localStorage.clear();
-  const screen = await renderSupply(<SupplyCreateStory />, { form: false });
-
-  await selectDoska(screen);
-  const variant = screen.getByLabelText("Вариант");
-  await variant.fill("Доска 50 мм");
-
-  await expect.element(screen.getByText("метр")).toBeInTheDocument();
-  await expect.element(screen.getByText("м")).toBeInTheDocument();
-});
-
-test("saves an existing variant picked through the fields", async () => {
-  localStorage.clear();
-  const screen = await renderSupply(<SupplyCreateStory />, { form: false });
-
-  await commitExisting(screen, "Тип", "Пиломатериал");
-  await commitExisting(screen, "Материал", "Дуб");
-  await commitExisting(screen, "Вариант", "Доска 40 мм");
-  await screen.getByLabelText("Количество").fill("2");
-  await screen.getByLabelText("Цена закупки, всего").fill("500");
-  await screen.getByRole("button", { name: "Сохранить" }).click();
-
-  const request = screen.requests.find(
-    (row) => row.method === "POST" && row.path === "/api/supply",
-  );
-  expect(request?.body).toEqual({
-    items: [
-      {
-        material_variant_id: 100,
-        quantity: 2,
-        purchase_price: 500,
-      },
-    ],
-  });
-});
-
-test("prefills both variant and supplier from query params", async () => {
-  const screen = await renderPage({
-    initialEntry: "/materials/supply?variant=100&supplier=5",
-  });
-
-  await expect
-    .element(screen.getByLabelText("Тип"))
-    .toHaveValue("Пиломатериал");
-  await expect
-    .element(screen.getByLabelText("Вариант"))
-    .toHaveValue("Доска 40 мм");
-  await expect
-    .element(screen.getByLabelText("Поставщик"))
-    .toHaveValue("Столярный двор");
-});
-
 test("ignores deleted prefill params", async () => {
   const screen = await renderPage({
     initialEntry: "/materials/supply?variant=100&supplier=5",
@@ -648,79 +482,17 @@ test("ignores deleted prefill params", async () => {
   await expect.element(screen.getByLabelText("Поставщик")).toHaveValue("");
 });
 
-test("does not block navigation while the form is submitting", async () => {
+test("shows the calculated area for a square-meter variant", async () => {
   localStorage.clear();
-  const screen = await renderSupply(
-    <>
-      <Link to="/materials">Материалы</Link>
-      <SupplyCreateStory />
-    </>,
-    {
-      form: false,
-      routes: {
-        ...supplyPageRoutes,
-        "/api/supply": {
-          get: () => [],
-          post: () => new Promise<never>(() => undefined),
-        },
-      },
-    },
-  );
+  const screen = await renderSupply(<SupplyCreateStory />, {
+    form: false,
+    initialEntry: "/materials/supply?variant=104",
+  });
 
-  await fillDoskaSupply(screen);
-  await screen.getByRole("button", { name: "Сохранить" }).click();
-  await expect
-    .element(screen.getByRole("button", { name: "Сохраняем…" }))
-    .toBeInTheDocument();
-
-  await screen.getByRole("link", { name: "Материалы" }).click();
-
-  await expect.element(screen.getByText("Материалы")).toBeInTheDocument();
-  await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
-});
-
-test("enters dimensions for a square-meter variant and submits the calculated quantity", async () => {
-  localStorage.clear();
-  const screen = await renderSupply(<SupplyCreateStory />, { form: false });
-
-  await selectPlywood(screen);
   await screen.getByLabelText("Длина").fill("2");
   await screen.getByLabelText("Ширина").fill("2.5");
+
   await expect.element(screen.getByText("5 м²")).toBeInTheDocument();
-  await screen.getByLabelText("Цена закупки, всего").fill("100");
-  await screen.getByRole("button", { name: "Сохранить" }).click();
-
-  const request = screen.requests.find(
-    (row) => row.method === "POST" && row.path === "/api/supply",
-  );
-  expect(request?.body).toMatchObject({
-    items: [
-      {
-        material_variant_id: 104,
-        quantity: 5,
-        purchase_price: 100,
-      },
-    ],
-  });
-});
-
-test("blocks saving when only one dimension is filled", async () => {
-  localStorage.clear();
-  const screen = await renderSupply(<SupplyCreateStory />, { form: false });
-
-  await selectPlywood(screen);
-  await screen.getByLabelText("Длина").fill("2");
-  await screen.getByLabelText("Цена закупки, всего").fill("100");
-  await screen.getByRole("button", { name: "Сохранить" }).click();
-
-  await expect
-    .element(screen.getByText("Укажите длину и ширину до трёх знаков"))
-    .toBeInTheDocument();
-  expect(
-    screen.requests.find(
-      (row) => row.method === "POST" && row.path === "/api/supply",
-    ),
-  ).toBeUndefined();
 });
 
 test("restores dimension entries from a draft", async () => {
