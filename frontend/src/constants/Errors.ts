@@ -8,4 +8,5 @@ export enum ErrorMessages {
   REQUEST_TIMEOUT = "REQUEST TIMED OUT",
   PHOTO_TYPE_NOT_SUPPORTED = "Photo type is not supported",
   PHOTO_TOO_LARGE = "Photo is larger than 5 MB",
+  INSUFFICIENT_SUPPLY_STOCK = "Insufficient supply stock",
 }

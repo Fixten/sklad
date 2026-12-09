@@ -9,6 +9,8 @@ const userMessages: Record<string, string> = {
   [ErrorMessages.VARIANT_ALREADY_IN_TEMPLATE]: "Этот вариант уже добавлен.",
   [ErrorMessages.PHOTO_TYPE_NOT_SUPPORTED]: "Неподдерживаемый тип изображения.",
   [ErrorMessages.PHOTO_TOO_LARGE]: "Изображение больше 5 МБ.",
+  [ErrorMessages.INSUFFICIENT_SUPPLY_STOCK]:
+    "Недостаточно материала на выбранных поставках.",
 };
 
 export const userMessage = (message: string) =>
