@@ -52,6 +52,7 @@ export class SupplyConsumptionRepository {
 
   deleteForUsages(usageIds: number[], tx?: TransactionClient): boolean {
     if (usageIds.length === 0) return true;
+    if (this.getForUsages(usageIds, tx).length === 0) return true;
     return this.repo(tx).deleteByValue(
       inArray(this.schema.material_usage_id, usageIds),
     );

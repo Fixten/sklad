@@ -150,3 +150,15 @@ test("search filters templates by name", async ({ page, request }) => {
   await page.getByLabel("Поиск").fill(name);
   await expect(page.getByRole("link", { name })).toBeVisible();
 });
+
+test("opens a template detail page directly under the migrated path", async ({
+  page,
+  request,
+}) => {
+  const name = uid("Template");
+  const template = await postRow(request, "product/templates", { name });
+
+  await page.goto(`/products/templates/${String(template.id)}`);
+
+  await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
+});
