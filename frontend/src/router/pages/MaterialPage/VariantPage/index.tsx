@@ -10,7 +10,6 @@ import { ApiError } from "@/api/api-error";
 import { isFeatureEnabled } from "@/config/features";
 import useMaterialData from "@/features/Material/useMaterial";
 import useMaterialTypeData from "@/features/MaterialType/useMaterialType";
-import useSupplyData from "@/features/Supply/useSupply";
 import { UnitLabels } from "@/features/units";
 import useVariantData, {
   useVariantMutations,
@@ -33,16 +32,7 @@ import Typography from "@ui/Typography";
 import VariantPhoto from "@ui/VariantPhoto";
 
 import EditForm from "./EditForm";
-import SupplyRows from "./SupplyRows";
-
-interface VariantSuppliesProps {
-  variantId: number;
-}
-
-function VariantSupplies(props: VariantSuppliesProps) {
-  const supplies = useSupplyData({ material_variant_id: props.variantId });
-  return <SupplyRows supplies={supplies.getAllData()} />;
-}
+import SupplyCards from "./SupplyCards";
 
 export default function VariantPage() {
   const { id } = useParams();
@@ -53,6 +43,7 @@ export default function VariantPage() {
   const types = useMaterialTypeData();
   const mutations = useVariantMutations();
   const photoMutations = useVariantPhotoMutations();
+  const supplyEnabled = isFeatureEnabled("supply");
   const [editingId, setEditingId] = useState<number>();
   const [retryFailure, setRetryFailure] = useState<VariantPhotoRetry>();
   const retry = (location.state as { photoRetry?: VariantPhotoRetry } | null)
@@ -145,7 +136,7 @@ export default function VariantPage() {
             deleted={!!variant.deleted_at}
             onClick={() => setEditingId(variantId)}
           />
-          {isFeatureEnabled("supply") ? (
+          {supplyEnabled ? (
             <SuppliesActionButton
               onClick={() => {
                 void navigate(
@@ -216,7 +207,15 @@ export default function VariantPage() {
           Единица: {UnitLabels[variant.unit]}
         </Typography>
       </div>
-      <VariantSupplies variantId={variantId} />
+      {supplyEnabled ? (
+        <SupplyCards
+          variantId={variantId}
+          hidden={!!variant.deleted_at}
+          variants={variants.getMap()}
+          materials={materials.getMap()}
+          types={types.getMap()}
+        />
+      ) : null}
     </PageLayout>
   );
 }

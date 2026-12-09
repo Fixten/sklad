@@ -68,7 +68,7 @@ test("renders the variant card page", async () => {
     )
     .toBeInTheDocument();
   await expect
-    .element(page.getByText("2026-03-15 · 2.5 м · Остаток: 2.5 м"))
+    .element(page.getByText("Количество: 2.5 м · Остаток: 2.5 м"))
     .toBeInTheDocument();
   await expect(viewport()).toMatchScreenshot();
 });

@@ -553,15 +553,30 @@ test("opens the variant page from a card title", async () => {
     .toBeInTheDocument();
   await expect.element(screen.getByText("Единица: метр")).toBeInTheDocument();
   await expect
-    .element(screen.getByText("2026-02-01 · 4.5 м · Остаток: 4.5 м"))
+    .element(screen.getByText("Количество: 4.5 м · Остаток: 4.5 м"))
     .toBeInTheDocument();
   await expect
-    .element(screen.getByText("2026-03-15 · 2.5 м · Остаток: 2.5 м"))
+    .element(screen.getByText("Количество: 2.5 м · Остаток: 2.5 м"))
+    .toBeInTheDocument();
+  await expect
+    .element(screen.getByText("Цена за единицу: 100 ₽ / м").first())
     .toBeInTheDocument();
   await expect.element(screen.getByText(/2026-01-20/)).not.toBeInTheDocument();
   await expect
     .element(screen.getByRole("button", { name: "Добавить поставку" }))
     .toBeInTheDocument();
+});
+
+test("links variant page cards to their supply pages", async () => {
+  stubPageApi(catalogFixtures);
+  const screen = await renderPage("/materials/variant/100");
+
+  await expect
+    .element(screen.getByRole("link", { name: "Доска 100x20" }).nth(0))
+    .toHaveAttribute("href", "/materials/supplies/200");
+  await expect
+    .element(screen.getByRole("link", { name: "Доска 100x20" }).nth(1))
+    .toHaveAttribute("href", "/materials/supplies/201");
 });
 
 test("opens supplies from a variant card", async () => {
@@ -586,6 +601,59 @@ test("opens supplies from the variant page", async () => {
   await expect
     .element(screen.getByRole("heading", { name: "Поставки — Доска 100x20" }))
     .toBeInTheDocument();
+});
+
+test("hides supply cards and buttons on the variant page when supply is disabled", async () => {
+  flags.supply = false;
+  stubPageApi(catalogFixtures);
+  const screen = await renderPage("/materials/variant/100");
+
+  await expect
+    .element(
+      screen.getByRole("heading", { name: "Вариант Доска 100x20", level: 1 }),
+    )
+    .toBeInTheDocument();
+  await expect
+    .element(screen.getByText("Количество: 4.5 м · Остаток: 4.5 м"))
+    .not.toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("button", { name: "Поставки" }))
+    .not.toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("button", { name: "Добавить поставку" }))
+    .not.toBeInTheDocument();
+});
+
+test("does not offer supply creation on a hidden variant page", async () => {
+  stubPageApi(catalogFixtures);
+  const screen = await renderPage("/materials/variant/102");
+
+  await expect.element(screen.getByText("Поставок нет")).toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("link", { name: "Добавить поставку" }))
+    .not.toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("button", { name: "Добавить поставку" }))
+    .not.toBeInTheDocument();
+});
+
+test("says there are no active supplies when all variant supplies are hidden", async () => {
+  stubPageApi({
+    ...catalogFixtures,
+    supplies: catalogFixtures.supplies.map((supply) =>
+      supply.material_variant_id === 100
+        ? { ...supply, deleted_at: "2026-04-01T10:00:00.000Z" }
+        : supply,
+    ),
+  });
+  const screen = await renderPage("/materials/variant/100");
+
+  await expect
+    .element(screen.getByText("Нет активных поставок"))
+    .toBeInTheDocument();
+  await expect
+    .element(screen.getByText("Количество: 4.5 м · Остаток: 4.5 м"))
+    .not.toBeInTheDocument();
 });
 
 test("shows hidden parent context on the variant page", async () => {
