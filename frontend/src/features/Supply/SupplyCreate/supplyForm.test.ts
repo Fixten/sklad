@@ -198,6 +198,28 @@ describe("createSupplyFormSchema", () => {
       "Укажите цену закупки",
     ]);
   });
+
+  it("requires the per-unit value only in per-unit mode", () => {
+    expect(errorsOf(parse({ priceMode: "per_unit", price: "" }))).toEqual({
+      pricePerUnit: ["Укажите цену закупки"],
+    });
+    expect(
+      errorsOf(
+        parse({ priceMode: "per_unit", price: "", pricePerUnit: "625" }),
+      ),
+    ).toEqual({});
+  });
+
+  it("submits the derived total when per-unit mode is active", () => {
+    const result = parse({
+      priceMode: "per_unit",
+      price: "",
+      pricePerUnit: "625.999",
+      quantity: "2",
+    });
+
+    expect(result.data?.purchasePrice).toBe(1251.99);
+  });
 });
 
 const batchBase: SupplyBatchFormValues = {
@@ -352,6 +374,21 @@ describe("createSupplyBatchFormSchema", () => {
 
     expect(result.success).toBe(false);
   });
+
+  it("submits a row's derived total when its mode is per-unit", () => {
+    const result = parseBatch({
+      rows: [
+        {
+          ...(batchBase.rows[0] ?? supplyRowDefaults),
+          price: "",
+          pricePerUnit: "625",
+          priceMode: "per_unit",
+        },
+      ],
+    });
+
+    expect(result.data?.rows[0]?.purchasePrice).toBe(5000);
+  });
 });
 
 describe("withDimensionFields", () => {
@@ -366,6 +403,8 @@ describe("withDimensionFields", () => {
       quantity: "2.5",
       length: "",
       width: "",
+      pricePerUnit: "",
+      priceMode: "total",
     });
   });
 });

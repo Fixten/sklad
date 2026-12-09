@@ -65,6 +65,10 @@ function isDraftShape(values: unknown): values is SupplyBatchFormValues {
       (r.unit === "" || UnitSchema.safeParse(r.unit).success) &&
       typeof r.quantity === "string" &&
       typeof r.price === "string" &&
+      (r.pricePerUnit === undefined || typeof r.pricePerUnit === "string") &&
+      (r.priceMode === undefined ||
+        r.priceMode === "total" ||
+        r.priceMode === "per_unit") &&
       typeof r.url === "string"
     );
   });

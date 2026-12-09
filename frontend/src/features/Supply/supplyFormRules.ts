@@ -151,3 +151,79 @@ export function unitCostPreview(
  */
 export const formatUnitCost = (value: number, unit: Unit) =>
   `${formatAmount(value)} ₽ / ${UnitShortLabels[unit]}`;
+
+export const PRICE_MODES = ["total", "per_unit"] as const;
+export type PriceMode = (typeof PRICE_MODES)[number];
+
+export interface PriceValues {
+  price: string;
+  pricePerUnit: string;
+  priceMode: PriceMode;
+  quantity: string;
+}
+
+/**
+ * Truncates toward zero to two decimals so the displayed derived total matches
+ * the kopeck amount the backend stores.
+ */
+export function truncateToKopecks(value: number) {
+  return Math.trunc((value + Number.EPSILON) * 100) / 100;
+}
+
+export function totalFromPerUnit(
+  values: Pick<PriceValues, "pricePerUnit" | "quantity">,
+  unit?: Unit,
+): UnitCostPreview | undefined {
+  const pricePerUnit = parseAmount(values.pricePerUnit);
+  const quantity = parseAmount(values.quantity);
+
+  if (pricePerUnit === null || quantity === null || quantity <= 0)
+    return undefined;
+
+  const total = truncateToKopecks(pricePerUnit * quantity);
+
+  return {
+    value: total,
+    formula: `${formatAmount(pricePerUnit)} ₽ × ${formatAmount(quantity)}${unit ? ` ${UnitShortLabels[unit]}` : ""}`,
+  };
+}
+
+export function perUnitFromTotal(
+  values: Pick<PriceValues, "price" | "quantity">,
+): number | undefined {
+  const price = parseAmount(values.price);
+  const quantity = parseAmount(values.quantity);
+
+  if (price === null || quantity === null || quantity <= 0) return undefined;
+
+  return price / quantity;
+}
+
+export function activePriceField(values: PriceValues) {
+  return values.priceMode === "per_unit" ? "pricePerUnit" : "price";
+}
+
+export function purchasePriceFromInput(values: PriceValues): number {
+  if (values.priceMode === "per_unit") {
+    return totalFromPerUnit(values)?.value ?? 0;
+  }
+
+  return parseAmount(values.price) ?? 0;
+}
+
+export function validateActivePrice(
+  values: PriceValues,
+  context: RefinementCtx,
+  path: (string | number)[] = [],
+) {
+  const field = activePriceField(values);
+  const parsed = parseAmount(values[field]);
+
+  if (parsed === null || parsed < 0) {
+    context.addIssue({
+      code: "custom",
+      path: [...path, field],
+      message: "Укажите цену закупки",
+    });
+  }
+}

@@ -1,6 +1,7 @@
 import { useFormContext, useWatch } from "react-hook-form";
 
-import { unitCostPreview } from "@/features/Supply/supplyFormRules";
+import type { PriceMode } from "@/features/Supply/supplyFormRules";
+import { applyPriceMode } from "@/features/Supply/supplyPriceMode";
 import { UnitShortLabels } from "@/features/units";
 import useVariantData from "@/features/Variant/useVariant";
 import { squareMetersFrom } from "@/lib/squareMeters";
@@ -12,22 +13,22 @@ import VariantPhoto from "@ui/VariantPhoto";
 import { rowField } from "../supplyForm";
 import type { SupplyBatchDraft, SupplyBatchFormValues } from "../supplyForm";
 
-import Calculations from "./Calculations";
+import PriceFields from "./PriceFields";
 
 interface Props {
   rowId: number;
 }
 
 export default function RowDetailsFields({ rowId }: Props) {
-  const { control } = useFormContext<
+  const form = useFormContext<
     SupplyBatchFormValues,
     unknown,
     SupplyBatchDraft
   >();
+  const { control } = form;
   const quantity = useWatch({ control, name: rowField(rowId, "quantity") });
   const length = useWatch({ control, name: rowField(rowId, "length") });
   const width = useWatch({ control, name: rowField(rowId, "width") });
-  const price = useWatch({ control, name: rowField(rowId, "price") });
   const unit = useWatch({ control, name: rowField(rowId, "unit") });
   const variantId = useWatch({ control, name: rowField(rowId, "variantId") });
   const variants = useVariantData();
@@ -35,17 +36,29 @@ export default function RowDetailsFields({ rowId }: Props) {
 
   const area =
     unit === "square_meters" ? squareMetersFrom(length, width) : undefined;
-  const unitCost =
-    unit !== ""
-      ? unitCostPreview(
-          { quantity: area === undefined ? quantity : String(area), price },
-          unit,
-        )
-      : undefined;
+  const effectiveQuantity = area === undefined ? quantity : String(area);
   const quantityLimits =
     unit === "pieces"
       ? { min: "1", step: "1" }
       : { min: "0.001", step: "0.001" };
+
+  function handleModeChange(value: string) {
+    const row = form.getValues().rows[rowId];
+    if (!row) return;
+
+    const write = { shouldDirty: true, shouldValidate: true };
+    applyPriceMode(
+      value as PriceMode,
+      { ...row, quantity: effectiveQuantity },
+      (field, fieldValue) => {
+        form.setValue(
+          rowField(rowId, field as "price") as "rows.0.price",
+          fieldValue,
+          write,
+        );
+      },
+    );
+  }
 
   return (
     <FieldGroup className="gap-6">
@@ -76,22 +89,19 @@ export default function RowDetailsFields({ rowId }: Props) {
               unit={unit ? UnitShortLabels[unit] : undefined}
             />
           )}
-          <FormInputField
+          <PriceFields
             control={control}
-            name={rowField(rowId, "price")}
-            label="Цена закупки, всего"
-            type="number"
-            inputMode="decimal"
-            min="0"
-            step="any"
-            unit="₽"
+            names={{
+              price: rowField(rowId, "price"),
+              pricePerUnit: rowField(rowId, "pricePerUnit"),
+              priceMode: rowField(rowId, "priceMode"),
+            }}
+            unit={unit}
+            quantity={effectiveQuantity}
+            onModeChange={handleModeChange}
           />
         </div>
       </div>
-
-      {unit !== "" && unitCost ? (
-        <Calculations unit={unit} unitCost={unitCost} />
-      ) : null}
 
       <FormInputField
         control={control}

@@ -1,19 +1,23 @@
 import zod from "zod";
 
 import {
+  PRICE_MODES,
+  purchasePriceFromInput,
   quantityFromInput,
+  validateActivePrice,
   validateQuantity,
 } from "@/features/Supply/supplyFormRules";
 import { UnitSchema } from "@/features/units";
-import { parseAmount } from "@/lib/amount";
 
 const quantitySchema = zod.string();
+const priceModeSchema = zod.enum(PRICE_MODES);
 
-const priceSchema = zod.string().refine((value) => {
-  const parsed = parseAmount(value);
-
-  return parsed !== null && parsed >= 0;
-}, "Укажите цену закупки");
+interface PriceInput {
+  price: string;
+  pricePerUnit: string;
+  priceMode: (typeof PRICE_MODES)[number];
+  quantity: string;
+}
 
 export const createSupplyFormSchema = () =>
   zod
@@ -25,18 +29,21 @@ export const createSupplyFormSchema = () =>
       quantity: quantitySchema,
       length: zod.string(),
       width: zod.string(),
-      price: priceSchema,
+      price: zod.string(),
+      pricePerUnit: zod.string(),
+      priceMode: priceModeSchema,
       supplierId: zod.string(),
       description: zod.string().trim(),
       url: zod.string().trim(),
     })
     .superRefine((values, context) => {
       validateQuantity(values, context);
+      validateActivePrice(values, context);
     })
     .transform((values) => ({
       variantId: Number(values.variantId),
       quantity: quantityFromInput(values),
-      purchasePrice: parseAmount(values.price) ?? 0,
+      purchasePrice: purchasePriceFromInput(values as PriceInput),
       supplierId:
         values.supplierId === "" ? undefined : Number(values.supplierId),
       description: values.description || undefined,
@@ -57,6 +64,8 @@ export const supplyFormDefaults: SupplyFormValues = {
   length: "",
   width: "",
   price: "",
+  pricePerUnit: "",
+  priceMode: "total",
   supplierId: "",
   description: "",
   url: "",
@@ -70,7 +79,9 @@ const supplyRowObjectSchema = zod.object({
   quantity: quantitySchema,
   length: zod.string(),
   width: zod.string(),
-  price: priceSchema,
+  price: zod.string(),
+  pricePerUnit: zod.string(),
+  priceMode: priceModeSchema,
   url: zod.string().trim(),
 });
 
@@ -84,6 +95,7 @@ export const createSupplyBatchFormSchema = () =>
     .superRefine((values, context) => {
       values.rows.forEach((row, index) => {
         validateQuantity(row, context, ["rows", index]);
+        validateActivePrice(row, context, ["rows", index]);
       });
     })
     .transform((values) => ({
@@ -93,7 +105,7 @@ export const createSupplyBatchFormSchema = () =>
       rows: values.rows.map((row) => ({
         variantId: Number(row.variantId),
         quantity: quantityFromInput(row),
-        purchasePrice: parseAmount(row.price) ?? 0,
+        purchasePrice: purchasePriceFromInput(row as PriceInput),
         url: row.url || undefined,
       })),
     }));
@@ -118,6 +130,8 @@ export const supplyRowDefaults: SupplyBatchRowValues = {
   length: "",
   width: "",
   price: "",
+  pricePerUnit: "",
+  priceMode: "total",
   url: "",
 };
 
@@ -134,5 +148,7 @@ export const withDimensionFields = (row: SupplyBatchRowValues) => {
     ...row,
     length: legacy.length ?? "",
     width: legacy.width ?? "",
+    pricePerUnit: legacy.pricePerUnit ?? "",
+    priceMode: legacy.priceMode ?? "total",
   };
 };
