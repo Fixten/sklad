@@ -11,6 +11,19 @@ const userMessages: Record<string, string> = {
   [ErrorMessages.PHOTO_TOO_LARGE]: "Изображение больше 5 МБ.",
   [ErrorMessages.INSUFFICIENT_SUPPLY_STOCK]:
     "Недостаточно материала на выбранных поставках.",
+  [ErrorMessages.INVALID_MODE]: "Некорректный способ создания изделия.",
+  [ErrorMessages.MATERIALS_DO_NOT_MATCH_TEMPLATE]:
+    "Материалы изделия не соответствуют шаблону.",
+  [ErrorMessages.INVALID_BATCH_COUNT]:
+    "Количество изделий в партии должно быть от 1 до 100.",
+  [ErrorMessages.SUPPLY_NOT_SELECTABLE]: "Выбранная поставка недоступна.",
+  [ErrorMessages.DUPLICATE_SUPPLY_SELECTION]:
+    "Поставка выбрана несколько раз в одной строке.",
+  [ErrorMessages.QUANTITY_NEGATIVE]: "Количество не может быть отрицательным.",
+  [ErrorMessages.COST_EDIT_WHILE_SOLD]:
+    "Нельзя изменять себестоимость проданного изделия.",
+  [ErrorMessages.ITEM_NOT_FOUND]: "Запись не найдена.",
+  [ErrorMessages.ITEM_TO_DELETE_NOT_FOUND]: "Запись не найдена.",
 };
 
 export const userMessage = (message: string) =>

@@ -9,6 +9,7 @@ import pathsRouter from "@/router/paths.router";
 import CommandPalette from "@ui/CommandPalette";
 import Typography from "@ui/Typography";
 
+import ProductCardActions from "./ProductCardActions";
 import productPaletteActions from "./productPaletteActions";
 
 export default function ProductPage() {
@@ -58,6 +59,7 @@ export default function ProductPage() {
                 id: String(item.id),
               })}
               description={`Изделие #${String(item.id)}`}
+              actions={<ProductCardActions id={item.id} />}
               content={
                 <>
                   <Typography variant="caption">

@@ -8,3 +8,4 @@ export type CreateProductItemBatchDto = JsonBody<
   "/api/product/items/batch",
   "post"
 >;
+export type UpdateProductItemDto = JsonBody<"/api/product/items/{id}", "patch">;

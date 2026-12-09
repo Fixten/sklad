@@ -9,4 +9,13 @@ export enum ErrorMessages {
   PHOTO_TYPE_NOT_SUPPORTED = "Photo type is not supported",
   PHOTO_TOO_LARGE = "Photo is larger than 5 MB",
   INSUFFICIENT_SUPPLY_STOCK = "Insufficient supply stock",
+  ITEM_NOT_FOUND = "Item was not found",
+  ITEM_TO_DELETE_NOT_FOUND = "Item to delete was not found",
+  INVALID_MODE = "Invalid product item creation mode",
+  MATERIALS_DO_NOT_MATCH_TEMPLATE = "Material rows must match the template materials",
+  INVALID_BATCH_COUNT = "Batch count must be between 1 and 100",
+  SUPPLY_NOT_SELECTABLE = "Selected supply is not available",
+  DUPLICATE_SUPPLY_SELECTION = "Supply is selected more than once in a material row",
+  QUANTITY_NEGATIVE = "Quantity cannot be negative",
+  COST_EDIT_WHILE_SOLD = "Cost-driving fields cannot be changed while the item is sold",
 }

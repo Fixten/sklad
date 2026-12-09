@@ -5,6 +5,7 @@ import { render } from "vitest-browser-react";
 import type { ProductItemModel } from "@/features/ProductItem/ProductItem.model";
 import type { ProductTemplateModel } from "@/features/ProductTemplate/ProductTemplate.model";
 import pathsRouter from "@/router/paths.router";
+import type { RecordedRequest } from "@/test/apiStub";
 import { stubRoutes } from "@/test/apiStub.vitest";
 
 import ProductPage from "./index";
@@ -78,25 +79,31 @@ export const productFixtures = {
 
 export const pageRoutes = (fixtures: PageFixtures = {}) => ({
   "/api/product/items": { get: () => fixtures.items ?? [] },
+  "/api/product/items/{id}": { delete: () => ({ message: "deleted" }) },
   "/api/product/templates": { get: () => fixtures.templates ?? [] },
 });
 
 export const stubPageApi = (fixtures: PageFixtures = {}) =>
   stubRoutes(pageRoutes(fixtures));
 
-export const renderPage = async () => {
+export const renderPage = async (requests: RecordedRequest[] = []) => {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 } },
   });
 
   const router = createMemoryRouter(
-    [{ path: pathsRouter.products, element: <ProductPage /> }],
+    [
+      { path: pathsRouter.products, element: <ProductPage /> },
+      { path: "*", element: <div>Другая страница</div> },
+    ],
     { initialEntries: [pathsRouter.products] },
   );
 
-  return render(
+  const screen = await render(
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
     </QueryClientProvider>,
   );
+
+  return Object.assign(screen, { requests, router });
 };

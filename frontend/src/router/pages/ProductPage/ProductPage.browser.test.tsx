@@ -83,3 +83,19 @@ test("item card links to the item page", async () => {
       generatePath(pathsRouter.productItem, { id: "1" }),
     );
 });
+
+test("list card delete sends DELETE for the item", async () => {
+  const requests = stubRoutes(pageRoutes(productFixtures));
+  const screen = await renderPage(requests);
+
+  await screen.getByRole("button", { name: "Удалить" }).first().click();
+  await screen.getByRole("button", { name: "Да" }).click();
+
+  await expect
+    .poll(() =>
+      requests.some(
+        (row) => row.method === "DELETE" && row.path === "/api/product/items/1",
+      ),
+    )
+    .toBe(true);
+});

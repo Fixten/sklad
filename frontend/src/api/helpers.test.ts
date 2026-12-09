@@ -307,7 +307,7 @@ describe("fetchApi", () => {
       fetchApi<Blob>(url, "GET", undefined, { binaryResponse: true }),
     ).rejects.toMatchObject({
       name: "ApiError",
-      message: "Item was not found",
+      message: "Запись не найдена.",
       status: 404,
     });
   });
