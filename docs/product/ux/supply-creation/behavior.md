@@ -18,7 +18,8 @@ The user records purchases of one or more Material Variants in one go so that th
    - The user selects the Material Variant being purchased. They can search across the whole catalog, or choose the Type, Material, and Variant fields in order.
    - Once the Variant is selected, the row shows its photo.
    - Only existing catalog entries can be chosen. The form does not create any.
-   - The user enters the quantity and the total purchase price for that quantity. For a square-meter variant, the user enters two dimensions — «Длина» and «Ширина» — in meters instead; the application shows the resulting quantity in m².
+   - The user enters the quantity and chooses how to enter the price: the total for that quantity, or the price for one unit. For a square-meter variant, the user enters two dimensions — «Длина» and «Ширина» — in meters instead; the application shows the resulting quantity in m² and uses it as the quantity in either price mode.
+   - If the user chooses the price per unit, that field is prefilled from the row's current total and quantity when both are known, and the total is shown as read-only context. The user can switch back to the total at any time.
    - Optionally, the user adds a link.
 5. The user adds or removes rows as needed. At least one row must remain.
 6. The user saves the supply batch.
@@ -28,7 +29,7 @@ The user records purchases of one or more Material Variants in one go so that th
 
 - The form creates multiple independent Supplies in one action. Each row becomes a separate Supply record.
 - Supplier and description are shared across the batch. The same supplier and description are applied to every Supply created by the save.
-- Material Variant, quantity, total purchase price, and link are set per row.
+- Material Variant, quantity, total purchase price, and link are set per row. The total purchase price is the value that is saved, whether it was entered directly or derived from a price per unit.
 - The Material Variant is required for each row.
 - Type, Material, Variant, and Supplier are chosen from existing records only. The form never creates catalog entities or suppliers.
 - Hidden Types and Materials are offered and marked «(скрыт)». Hidden Variants are not offered.
@@ -44,11 +45,17 @@ The user records purchases of one or more Material Variants in one go so that th
 - Each dimension must be positive with up to three decimal places. When both are filled, the application shows the resulting m² quantity as read-only context, rounded to three decimal places; that is the quantity used for the row.
 - If only one dimension is filled, saving is blocked and the error points at the missing dimension.
 - Dimensions are input context only: saving keeps the resulting quantity, not the dimensions. The in-progress draft keeps dimension entries like other fields.
-- Purchase price is the total for the entered quantity in that row. It may be zero but not negative. The unit purchase cost is calculated from quantity and price, using the resulting quantity for square-meter rows.
+- The total purchase price is for the entered quantity in that row. It may be zero but not negative. The price per unit follows the same rule. The unit purchase cost is calculated from the total price and quantity, using the resulting quantity for square-meter rows.
+- Each row offers two price modes: the total for the entered quantity (the default) and the price for one unit of the selected Material Variant — one piece, meter, or square meter. The mode is chosen per row.
+- In total mode, the user enters the total and the application shows the derived price per unit as read-only context.
+- In per-unit mode, the user enters the price per unit and the application shows the resulting total as read-only context, rounded down to kopecks — the amount that will be saved. The per-unit input is required in that mode; an empty value blocks saving just as an empty total does.
+- When the user switches to per-unit mode, the input is prefilled from the row's current total divided by its quantity when both are known. Changing the per-unit value updates the displayed total; changing the quantity or dimensions keeps the per-unit value and recalculates the total.
+- Switching back to total mode makes the total editable with the current recalculated value and restores the read-only price-per-unit line. Switching never clears a value the user entered.
+- The price per unit is an input aid only: it is not saved with the Supply, and only the resulting total purchase price is recorded.
 - Supplier, description, and link are optional.
 - The same Material Variant may appear in more than one row.
 - Saving with missing or invalid values shows the problem on the affected row(s) and does not create any Supplies.
-- While the user works, the entered batch is auto-saved as a draft.
+- While the user works, the entered batch is auto-saved as a draft, including each row's chosen price mode and per-unit value.
 - If the user tries to leave with unsaved data, the form offers three choices: save the draft and leave, leave and reset the form, or stay.
 - A draft from a previous visit can be restored manually from the form header action. The restore action appears only for a previous-session draft (not for a draft saved by the current editing session).
 - Restore is manual. It restores only into an empty form; if the form is already prefilled or has user edits, the draft is not overwritten and the user is told to open an empty supply form to restore it.
@@ -73,6 +80,10 @@ The user records purchases of one or more Material Variants in one go so that th
 - One or more rows are invalid: the user sees the problems on the affected rows, fixes them, and saves again. No Supplies are created until all rows are valid.
 - The user closes the form with unsaved rows: the form offers to save the draft and leave, leave and reset the form, or stay.
 - A draft exists from a previous visit: the user can restore it into an empty supply form. If the form already has prefill or edits, the user must open an empty form to restore.
+- The user knows the price per unit rather than the total: they choose that mode in the row and see the resulting total before saving.
+- The user entered a total and then switches to per-unit mode: the input is prefilled from the entered total and quantity, and the total remains visible read-only.
+- The quantity or dimensions change in per-unit mode: the per-unit price stays and the displayed total changes.
+- The user switches back to total after editing the per-unit price: the edited amount appears in the editable total and no entered value is lost.
 - Optional fields are left empty: the Supplies are still created.
 
 ## Out of scope
@@ -84,3 +95,4 @@ The user records purchases of one or more Material Variants in one go so that th
 - Stock levels and their correction.
 - Adding, replacing, or removing a Variant photo; that is covered by material catalog management.
 - Photos in Variant choice lists.
+- Changing how prices are shown after creation; supply cards, the supplies list, and product cost keep their current presentation.

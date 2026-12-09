@@ -54,6 +54,8 @@ A Material Variant uses one unit consistently. Unit conversion is not required.
 
 The unit is selected when a Supply is created. The application calculates the unit purchase cost from the purchase price and quantity.
 
+The user may enter the purchase price either as the total for the whole quantity or as the price for one unit (one piece, meter, or square meter). When the price per unit is entered, the application calculates the total purchase price from it and the quantity, using the resulting quantity for square-meter supplies. The price per unit is an input aid only: the Supply records the total purchase price, and the unit purchase cost remains calculated from that total and the quantity. This choice is available when creating a Supply and when editing one.
+
 The user can create, view, edit, correct, and delete Supplies, including Supplies that have already been consumed by Product Items.
 
 Correcting or deleting a Supply does not change the historical quantity consumed by Product Items. Product Items that used a deleted Supply remain unaffected.

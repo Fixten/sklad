@@ -27,12 +27,17 @@ The user reviews recorded material purchases, checks what remains available, and
 
 - A supply page shows its full details and its Material Variant, Material, and Type as context.
 - Editing happens on the supply's page, not in the list. Saving keeps the user on the page.
-- The user can change quantity (through dimensions for square-meter variants), total purchase price, supplier, description, link, and Material Variant.
+- The user can change quantity (through dimensions for square-meter variants), purchase price, supplier, description, link, and Material Variant. The price can be entered as a total or as the price for one unit of the Material Variant; the application always saves the resulting total.
 - Quantity must be greater than zero. Pieces are whole numbers; meters and square meters allow up to three decimal places.
 - When the supply's variant uses square meters, the saved quantity is shown read-only as the current value beside two empty dimension fields, «Длина» and «Ширина», in meters.
 - Filling both dimensions shows the resulting m² quantity as read-only context, rounded to three decimal places, and replaces the saved quantity on save. Leaving both empty keeps the saved quantity unchanged, so other details can be corrected on their own. Each dimension must be positive with up to three decimal places; filling only one blocks the save.
 - Dimensions are input context only and are never stored on the supply.
-- Purchase price is the total for the supplied quantity. It may be zero but not negative. The unit purchase cost is calculated from quantity and price.
+- The total purchase price is for the supplied quantity. It may be zero but not negative, and the same applies to the price per unit. The unit purchase cost is calculated from the total price and quantity.
+- The supply page offers the same two price modes as creation: the total for the supplied quantity (the default) and the price for one unit of the Material Variant — one piece, meter, or square meter.
+- In total mode, the total is editable and the derived price per unit is shown as read-only context.
+- Switching to per-unit mode prefills the input with the supply's current total divided by its quantity; the resulting total stays visible as read-only context, rounded down to kopecks. The per-unit input is required in that mode; an empty value prevents saving. Editing the per-unit value updates the displayed total; changing the quantity or dimensions keeps the per-unit value and recalculates the total.
+- Switching back to total mode makes the total editable again with the current recalculated value and restores the read-only price-per-unit line. No entered value is cleared.
+- The price per unit is an input aid only and is not saved on the Supply; only the total purchase price is stored.
 - The unit comes from the selected Material Variant and cannot be edited on the supply.
 - Quantity cannot be reduced below the amount already consumed. An invalid correction explains the problem on the page and is not saved.
 - Changing the Material Variant keeps the user on the supply's page and clearly states that it was moved to the new variant. On the next reload of the supplies, it appears only in the new variant's supplies.
@@ -65,6 +70,8 @@ The user reviews recorded material purchases, checks what remains available, and
 - A quantity or price was recorded incorrectly: the user corrects it on the supply's page.
 - A square-meter quantity needs correcting: the user enters two dimensions and sees the calculated value before saving; the dimensions are not kept, and leaving them empty keeps the saved quantity.
 - A supply was recorded against the wrong variant: the user changes its variant and sees where it was moved.
+- The user wants to correct a price but thinks in per-unit prices: they switch modes, adjust the prefilled per-unit value, check the resulting total, and save; the page stays open.
+- The quantity is corrected in per-unit mode: the per-unit value stays and the total updates before saving.
 - A correction would invalidate recorded consumption: it is rejected with an explanation.
 - A supply is no longer needed and unreferenced: it is deleted permanently after confirmation.
 - A referenced supply is deleted: it is hidden and can be restored later.
@@ -77,3 +84,4 @@ The user reviews recorded material purchases, checks what remains available, and
 - Managing suppliers themselves (covered by supplier management).
 - Viewing consumption or usage history.
 - Editing stock directly; stock changes only through supplies and consumption.
+- Changing how prices are shown on the supplies list or supply cards; only the editing form changes.

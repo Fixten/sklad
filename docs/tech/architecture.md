@@ -570,6 +570,8 @@ Client-side validation improves usability, but all important business rules must
 
 Form state, client validation, submission, and workflow failure handling have separate owners with one explicit path from field input to submission. Forms are built from reusable controls that also work outside a form, while client-side validation remains a usability layer rather than a business-rule source of truth.
 
+A form may offer an alternative input that derives the value submitted in an existing field — for example, a price per unit that derives the total purchase price. That derivation belongs to the form's input layer: it adds no field to the API contract and leaves backend validation, persistence, and cost calculation unchanged.
+
 ---
 
 ## 16. Configuration
