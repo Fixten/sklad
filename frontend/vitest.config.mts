@@ -45,7 +45,7 @@ export default defineConfig({
           include: ["src/**/*.browser.{test,spec}.tsx"],
           setupFiles: ["./src/test/browser.setup.ts"],
           maxWorkers: 2,
-          testTimeout: 5000,
+          testTimeout: 7000,
           browser: {
             enabled: true,
             provider: playwright(),

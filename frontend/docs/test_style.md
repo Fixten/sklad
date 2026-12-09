@@ -39,3 +39,9 @@
 ## Heavy runs
 
 - Run browser, VRT, and e2e one at a time, standalone. Unit, lint, and typecheck may batch together, but never during a heavy run. Check that no orphan servers are left afterwards.
+
+## Tests failing under load
+
+- Investigate before changing the timeout: is the test too heavy, is its setup heavy, does it duplicate another test, does it provide real value, does it do too many things, or can it be moved to another layer (unit, snapshot, VRT, browser, e2e)?
+- If a refactor is possible, present the problem and the proposed solution to the user before implementing it.
+- If no refactor is possible, or it would significantly downgrade test quality, notify the user and explain why. Do not silently add time, retries, or waits.
