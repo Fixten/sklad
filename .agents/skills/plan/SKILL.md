@@ -90,13 +90,14 @@ Include this block, adapted only when necessary:
 Include this flow:
 
 1. Main agent describes phase scope/blockers, asks important questions, waits for resolution.
-2. Main agent dispatches one coding subagent with the plan (resolved decisions, phase scope, exit criteria), all applicable docs and AGENTS/frontend guides, and the standing rules.
-3. Main agent dispatches a separate review subagent with `ponytail-review`, the plan and exit criteria, all applicable docs and AGENTS/frontend guides, the standing rules, and the changed files. This automated review does not replace user review.
-4. Review checks the plan and exit criteria, and verifies the work against every guide that applies to the phase: root `AGENTS.md`, touched package AGENTS, binding PRD/tech/data-model docs and relevant UX behavior docs, and for frontend work `frontend/docs/code_style.md`, `frontend/docs/test_style.md`, `frontend/DESIGN.md`, plus `frontend/docs/form_conventions.md` when forms are involved. It also checks TDD order (failing test before implementation) and that the phase's `ponytail`/`impeccable` rules were followed.
-5. Main agent verifies every finding against actual code; all valid findings, however small, are presented/fixed before verification is complete.
-6. After exit criteria pass and no must-fix findings remain, main agent stops and reports scope delivered, files changed, test counts, review outcome, and risks. Main agent presents the changes to the user for code review. No next phase starts and no commit is made at this point.
-7. The user always performs code review of the changes. The agent never commits on its own. Only if, after that review, the user explicitly tells the agent to commit does the agent commit the current phase. Subagents never commit, under any circumstances.
-8. Next phase starts only after explicit user signoff and a commit of the current phase — and that commit happens only on the user's explicit instruction from step 7. Record commit hash/status in the plan before dispatching next phase.
+2. At the start of every phase, before any implementation, main agent runs `git rebase master` using the local `master` branch only — no fetch, no `origin/master`. Resolve all conflicts by preserving upstream changes; ask the user when it is unclear how to resolve a conflict.
+3. Main agent dispatches one coding subagent with the plan (resolved decisions, phase scope, exit criteria), all applicable docs and AGENTS/frontend guides, and the standing rules.
+4. Main agent dispatches a separate review subagent with `ponytail-review`, the plan and exit criteria, all applicable docs and AGENTS/frontend guides, the standing rules, and the changed files. This automated review does not replace user review.
+5. Review checks the plan and exit criteria, and verifies the work against every guide that applies to the phase: root `AGENTS.md`, touched package AGENTS, binding PRD/tech/data-model docs and relevant UX behavior docs, and for frontend work `frontend/docs/code_style.md`, `frontend/docs/test_style.md`, `frontend/DESIGN.md`, plus `frontend/docs/form_conventions.md` when forms are involved. It also checks TDD order (failing test before implementation) and that the phase's `ponytail`/`impeccable` rules were followed.
+6. Main agent verifies every finding against actual code; all valid findings, however small, are presented/fixed before verification is complete.
+7. After exit criteria pass and no must-fix findings remain, main agent stops and reports scope delivered, files changed, test counts, review outcome, and risks. Main agent presents the changes to the user for code review. No next phase starts and no commit is made at this point.
+8. The user always performs code review of the changes. The agent never commits on its own. Only if, after that review, the user explicitly tells the agent to commit does the agent commit the current phase. Subagents never commit, under any circumstances.
+9. Next phase starts only after explicit user signoff and a commit of the current phase — and that commit happens only on the user's explicit instruction from step 8. Record commit hash/status in the plan before dispatching next phase.
 
 ### Plan body
 
