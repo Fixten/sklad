@@ -133,7 +133,7 @@ export const quantityFromInput = (values: QuantityValues) => {
  */
 export function unitCostPreview(
   values: UnitCostValues,
-  unit: Unit,
+  unit?: Unit,
 ): UnitCostPreview | undefined {
   const quantity = parseAmount(values.quantity);
   const price = parseAmount(values.price);
@@ -142,15 +142,15 @@ export function unitCostPreview(
 
   return {
     value: price / quantity,
-    formula: `${formatAmount(price)} ₽ ÷ ${formatAmount(quantity)} ${UnitShortLabels[unit]}`,
+    formula: `${formatAmount(price)} ₽ ÷ ${formatAmount(quantity)}${unit ? ` ${UnitShortLabels[unit]}` : ""}`,
   };
 }
 
 /**
- * Formats a price-per-unit value with the unit's short label.
+ * Formats a price-per-unit value, adding the unit's short label when known.
  */
-export const formatUnitCost = (value: number, unit: Unit) =>
-  `${formatAmount(value)} ₽ / ${UnitShortLabels[unit]}`;
+export const formatUnitCost = (value: number, unit?: Unit) =>
+  `${formatAmount(value)} ₽${unit ? ` / ${UnitShortLabels[unit]}` : ""}`;
 
 export const PRICE_MODES = ["total", "per_unit"] as const;
 export type PriceMode = (typeof PRICE_MODES)[number];
@@ -209,6 +209,41 @@ export function purchasePriceFromInput(values: PriceValues): number {
   }
 
   return parseAmount(values.price) ?? 0;
+}
+
+export interface PriceCalculation {
+  label: string;
+  value: string;
+  formula: string;
+}
+
+export function priceCalculation(
+  mode: PriceMode,
+  values: Pick<PriceValues, "price" | "pricePerUnit" | "quantity">,
+  unit?: Unit,
+): PriceCalculation | undefined {
+  if (mode === "per_unit") {
+    const total = totalFromPerUnit(values, unit);
+    if (!total) return undefined;
+
+    return {
+      label: "Цена закупки, всего",
+      value: `${formatAmount(total.value)} ₽`,
+      formula: total.formula,
+    };
+  }
+
+  const unitCost = unitCostPreview(
+    { price: values.price, quantity: values.quantity },
+    unit,
+  );
+  if (!unitCost) return undefined;
+
+  return {
+    label: "Цена за единицу",
+    value: formatUnitCost(unitCost.value, unit),
+    formula: unitCost.formula,
+  };
 }
 
 export function validateActivePrice(

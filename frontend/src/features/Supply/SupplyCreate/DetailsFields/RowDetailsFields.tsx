@@ -46,7 +46,7 @@ export default function RowDetailsFields({ rowId }: Props) {
     const row = form.getValues().rows[rowId];
     if (!row) return;
 
-    const write = { shouldDirty: true, shouldValidate: true };
+    const write = { shouldDirty: true };
     applyPriceMode(
       value as PriceMode,
       { ...row, quantity: effectiveQuantity },

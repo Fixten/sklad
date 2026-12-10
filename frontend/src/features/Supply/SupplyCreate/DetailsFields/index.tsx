@@ -39,7 +39,7 @@ export default function DetailsFields() {
       : { min: "0.001", step: "0.001" };
 
   function handleModeChange(value: string) {
-    const write = { shouldDirty: true, shouldValidate: true };
+    const write = { shouldDirty: true };
     applyPriceMode(
       value as PriceMode,
       { ...form.getValues(), quantity: effectiveQuantity },

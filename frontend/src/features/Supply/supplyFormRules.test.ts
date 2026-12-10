@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   perUnitFromTotal,
+  priceCalculation,
   purchasePriceFromInput,
   totalFromPerUnit,
   truncateToKopecks,
@@ -42,6 +43,36 @@ describe("perUnitFromTotal", () => {
 
   it("returns undefined when the quantity is not positive", () => {
     expect(perUnitFromTotal({ price: "10", quantity: "" })).toBeUndefined();
+  });
+});
+
+describe("priceCalculation", () => {
+  it("derives the unit cost without a selected unit", () => {
+    expect(
+      priceCalculation("total", {
+        price: "500",
+        pricePerUnit: "",
+        quantity: "2",
+      }),
+    ).toEqual({
+      label: "Цена за единицу",
+      value: "250 ₽",
+      formula: "500 ₽ ÷ 2",
+    });
+  });
+
+  it("derives the total in per-unit mode", () => {
+    expect(
+      priceCalculation(
+        "per_unit",
+        { price: "", pricePerUnit: "250", quantity: "2" },
+        "meters",
+      ),
+    ).toEqual({
+      label: "Цена закупки, всего",
+      value: "500 ₽",
+      formula: "250 ₽ × 2 м",
+    });
   });
 });
 

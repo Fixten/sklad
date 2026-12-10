@@ -1,14 +1,9 @@
 import { useWatch } from "react-hook-form";
 import type { Control, FieldPath, FieldValues } from "react-hook-form";
 
-import {
-  formatUnitCost,
-  totalFromPerUnit,
-  unitCostPreview,
-} from "@/features/Supply/supplyFormRules";
+import { priceCalculation } from "@/features/Supply/supplyFormRules";
 import { PRICE_MODE_OPTIONS } from "@/features/Supply/supplyPriceMode";
 import { UnitShortLabels, type Unit } from "@/features/units";
-import { formatAmount } from "@/lib/amount";
 import { FormInputField } from "@ui/InputField";
 import { FieldGroup } from "@ui/InputFieldGroup";
 import { FormRadioGroup } from "@ui/RadioGroup";
@@ -33,6 +28,17 @@ interface Props<
   onModeChange: (mode: string) => void;
 }
 
+function activeField(mode: string, names: Names, unit: "" | Unit) {
+  if (mode === "per_unit") {
+    return {
+      name: names.pricePerUnit,
+      label: `Цена за единицу${unit ? `, ${UnitShortLabels[unit]}` : ""}`,
+    };
+  }
+
+  return { name: names.price, label: "Цена закупки, всего" };
+}
+
 export default function PriceFields<
   TFieldValues extends FieldValues,
   TContext = unknown,
@@ -51,40 +57,25 @@ export default function PriceFields<
     name: props.names.priceMode as FieldPath<TFieldValues>,
   });
 
-  const unitCost =
-    props.unit !== ""
-      ? unitCostPreview({ quantity: props.quantity, price }, props.unit)
-      : undefined;
-  const derivedTotal = totalFromPerUnit(
-    { pricePerUnit, quantity: props.quantity },
+  const calculation = priceCalculation(
+    priceMode,
+    { price, pricePerUnit, quantity: props.quantity },
     props.unit || undefined,
   );
+  const field = activeField(priceMode, props.names, props.unit);
 
   return (
     <FieldGroup className="gap-5">
-      {priceMode === "per_unit" ? (
-        <FormInputField
-          control={props.control}
-          name={props.names.pricePerUnit as FieldPath<TFieldValues>}
-          label={`Цена за единицу${props.unit ? `, ${UnitShortLabels[props.unit]}` : ""}`}
-          type="number"
-          inputMode="decimal"
-          min="0"
-          step="any"
-          unit="₽"
-        />
-      ) : (
-        <FormInputField
-          control={props.control}
-          name={props.names.price as FieldPath<TFieldValues>}
-          label="Цена закупки, всего"
-          type="number"
-          inputMode="decimal"
-          min="0"
-          step="any"
-          unit="₽"
-        />
-      )}
+      <FormInputField
+        control={props.control}
+        name={field.name as FieldPath<TFieldValues>}
+        label={field.label}
+        type="number"
+        inputMode="decimal"
+        min="0"
+        step="any"
+        unit="₽"
+      />
 
       <FieldGroup className="gap-4">
         <FormRadioGroup
@@ -95,21 +86,7 @@ export default function PriceFields<
           onValueChange={props.onModeChange}
         />
 
-        {priceMode === "per_unit" && derivedTotal ? (
-          <Calculations
-            label="Цена закупки, всего"
-            value={`${formatAmount(derivedTotal.value)} ₽`}
-            formula={derivedTotal.formula}
-          />
-        ) : null}
-
-        {priceMode === "total" && props.unit !== "" && unitCost ? (
-          <Calculations
-            label="Цена за единицу"
-            value={formatUnitCost(unitCost.value, props.unit)}
-            formula={unitCost.formula}
-          />
-        ) : null}
+        {calculation ? <Calculations {...calculation} /> : null}
       </FieldGroup>
     </FieldGroup>
   );

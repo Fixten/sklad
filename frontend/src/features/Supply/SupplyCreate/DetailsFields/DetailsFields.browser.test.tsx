@@ -14,6 +14,38 @@ test("shows the unit cost for a row", async () => {
   await expect.element(screen.getByText("625 ₽ / м")).toBeInTheDocument();
 });
 
+test("does not invalidate an empty price when switching to per-unit mode", async () => {
+  const screen = await renderSupply(<RowDetailsFields rowId={0} />);
+
+  await screen.getByRole("radio", { name: "За единицу" }).click();
+
+  await expect
+    .element(screen.getByText("Укажите цену закупки"))
+    .not.toBeInTheDocument();
+});
+
+test("shows the unit cost without a selected unit", async () => {
+  const screen = await renderSupply(<RowDetailsFields rowId={0} />, {
+    rowDefaults: { quantity: "2", price: "500" },
+  });
+
+  await expect.element(screen.getByText("Цена за единицу")).toBeInTheDocument();
+});
+
+test("restores the calculation line when switching back to total mode", async () => {
+  const screen = await renderSupply(<RowDetailsFields rowId={0} />, {
+    rowDefaults: { unit: "meters", quantity: "2", price: "500" },
+  });
+
+  await screen.getByRole("radio", { name: "За единицу" }).click();
+  await expect
+    .element(screen.getByText("Цена закупки, всего"))
+    .toBeInTheDocument();
+
+  await screen.getByRole("radio", { name: "Всего" }).click();
+  await expect.element(screen.getByText("Цена за единицу")).toBeInTheDocument();
+});
+
 test("shows a read-only photo for the selected variant", async () => {
   const screen = await renderSupply(<RowDetailsFields rowId={0} />, {
     rowDefaults: { variantId: "103" },
