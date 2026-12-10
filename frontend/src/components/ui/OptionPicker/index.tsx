@@ -33,6 +33,7 @@ function FormOptionPicker<
         <OptionPicker
           {...props}
           name={field.name}
+          ref={field.ref}
           value={field.value}
           error={fieldState.error?.message}
           onSelect={(option) => {

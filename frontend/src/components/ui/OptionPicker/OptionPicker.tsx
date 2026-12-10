@@ -1,5 +1,5 @@
 import type { ComboboxRootChangeEventDetails } from "@base-ui/react";
-import { useId, useState } from "react";
+import { forwardRef, useId, useState, type Ref } from "react";
 
 import {
   Combobox,
@@ -55,7 +55,7 @@ function getSelectedOption(options: OptionPickerOption[], value?: string) {
   else return options.find((v) => v.value === value) ?? null;
 }
 
-export default function OptionPicker(props: OptionPickerProps) {
+function OptionPicker(props: OptionPickerProps, ref: Ref<HTMLInputElement>) {
   const fieldId = useId();
   const hintId = useId();
   const errorId = useId();
@@ -100,6 +100,7 @@ export default function OptionPicker(props: OptionPickerProps) {
     <Field>
       <FieldLabel htmlFor={fieldId}>{props.label}</FieldLabel>
       <Combobox
+        autoHighlight
         value={selectedOption}
         onValueChange={onSelect}
         onInputValueChange={onQuery}
@@ -109,6 +110,7 @@ export default function OptionPicker(props: OptionPickerProps) {
         filter={onFilter}
       >
         <ComboboxInput
+          ref={ref}
           id={fieldId}
           placeholder={props.placeholder}
           aria-describedby={describedBy}
@@ -138,3 +140,7 @@ export default function OptionPicker(props: OptionPickerProps) {
     </Field>
   );
 }
+
+const OptionPickerWithRef = forwardRef(OptionPicker);
+
+export default OptionPickerWithRef;

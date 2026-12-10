@@ -387,7 +387,7 @@ test("keeps user input when variant data arrives late", async () => {
   resolveVariants(catalogFixtures.variants);
 
   await expect
-    .element(screen.getByRole("status", { name: "Loading" }).first())
+    .element(screen.getByRole("status", { name: "Загрузка" }).first())
     .not.toBeInTheDocument();
 
   await expect.element(screen.getByLabelText("Количество")).toHaveValue(5);

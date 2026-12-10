@@ -223,6 +223,62 @@ test("registers with react-hook-form", async () => {
     .toHaveBeenCalledWith({ material: "101" }, expect.anything());
 });
 
+test("selects the filtered option with Enter without submitting", async () => {
+  const onSelect = vi.fn<(value: string) => void>();
+  const onSubmit = vi.fn();
+
+  const screen = await render(
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSubmit();
+      }}
+    >
+      <OptionPicker
+        label="Материал"
+        value=""
+        onSelect={onSelect}
+        options={options}
+      />
+      <button type="submit">Отправить</button>
+    </form>,
+  );
+
+  const input = screen.getByRole("combobox");
+  await userEvent.click(input);
+  await userEvent.fill(input, "Брусок");
+  await userEvent.keyboard("{Enter}");
+
+  await expect.poll(() => onSelect).toHaveBeenCalledWith("101");
+  expect(onSubmit).not.toHaveBeenCalled();
+});
+
+test("focuses the picker on validation error", async () => {
+  const schema = zod.object({ material: zod.string().min(1) });
+
+  function Harness() {
+    const form = useZodForm({ schema, defaultValues: { material: "" } });
+
+    return (
+      <Form form={form} onSubmit={vi.fn()}>
+        <FormOptionPicker
+          control={form.control}
+          name="material"
+          label="Материал"
+          options={options}
+        />
+        <button type="submit">Отправить</button>
+      </Form>
+    );
+  }
+
+  const screen = await render(<Harness />);
+
+  await userEvent.click(screen.getByRole("button", { name: "Отправить" }));
+
+  await expect.element(screen.getByRole("combobox")).toHaveFocus();
+});
+
 test("selects an option with the keyboard", async () => {
   const onSelect = vi.fn<(value: string) => void>();
   const screen = await render(

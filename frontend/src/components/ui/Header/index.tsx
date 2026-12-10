@@ -26,7 +26,7 @@ export default function Header(props: Props) {
         </Link>
       </Typography>
       <nav>
-        <ul className="flex gap-4 sm:gap-8">
+        <ul className="flex flex-wrap gap-4 sm:gap-8">
           {props.navItems.map(({ link, name }) => (
             <li key={link}>
               <NavLink to={link}>{name}</NavLink>
