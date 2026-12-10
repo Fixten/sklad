@@ -19,3 +19,4 @@ storybook-static
 !.agents/skills/reason/
 !.agents/skills/ux-design/
 !.agents/skills/plan/
+!.agents/skills/design-audit/
