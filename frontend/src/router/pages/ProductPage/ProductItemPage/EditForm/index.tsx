@@ -64,7 +64,6 @@ export default function ProductItemEditForm(props: Props) {
         variantMap={props.variantMap}
         materialMap={props.materialMap}
         supplies={props.supplies}
-        mode={recordedExisting ? "record-existing" : "produce"}
       />
 
       <FieldGroup className="gap-6">

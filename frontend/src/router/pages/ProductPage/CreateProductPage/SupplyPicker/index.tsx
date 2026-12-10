@@ -1,14 +1,16 @@
 import type { SupplyModel } from "@/features/Supply/Supply.model";
-import { ChevronDown, ChevronUp, Trash2 } from "@ui/Icon";
-import IconButton from "@ui/IconButton";
 import OptionPicker from "@ui/OptionPicker";
 import type { OptionPickerOption } from "@ui/OptionPicker/OptionPicker";
 import Typography from "@ui/Typography";
+
+import { remainingLabel, supplyLabel } from "./labels";
+import SelectedSupply from "./SelectedSupply";
 
 interface Props {
   supplies: SupplyModel[];
   selectedIds: string[];
   onChange: (ids: string[]) => void;
+  takes?: ReadonlyMap<number, number>;
 }
 
 function switchItems(items: string[], from: number, to: number) {
@@ -20,22 +22,24 @@ function switchItems(items: string[], from: number, to: number) {
   return next;
 }
 
-function supplyLabel(supply: SupplyModel) {
-  const description = supply.description?.trim();
-  if (description) return description;
-  return `Поставка #${String(supply.id)}`;
-}
-
 export default function SupplyPicker(props: Props) {
   const options: OptionPickerOption[] = props.supplies
+    .filter((supply) => !props.selectedIds.includes(String(supply.id)))
     .map((supply) => ({
       value: String(supply.id),
-      label: supplyLabel(supply),
-    }))
-    .filter((option) => !props.selectedIds.includes(option.value));
-  const labels = new Map(
-    props.supplies.map((supply) => [String(supply.id), supplyLabel(supply)]),
+      label: `${supplyLabel(supply)} · ${remainingLabel(supply)}`,
+    }));
+  const supplyById = new Map(
+    props.supplies.map((supply) => [String(supply.id), supply]),
   );
+
+  function move(from: number, to: number) {
+    props.onChange(switchItems(props.selectedIds, from, to));
+  }
+
+  function remove(id: string) {
+    props.onChange(props.selectedIds.filter((value) => value !== id));
+  }
 
   return (
     <div className="flex flex-col gap-3">
@@ -50,42 +54,17 @@ export default function SupplyPicker(props: Props) {
         }}
       />
       {props.selectedIds.map((id, index) => (
-        <div key={id} className="flex items-center gap-2">
-          <Typography variant="caption" className="flex-1">
-            {index + 1}. {labels.get(id) ?? `Поставка #${id}`}
-          </Typography>
-          {index > 0 ? (
-            <IconButton
-              variant="ghost"
-              aria-label={`Переместить поставку ${String(index + 1)} выше`}
-              onClick={() =>
-                props.onChange(switchItems(props.selectedIds, index, index - 1))
-              }
-            >
-              <ChevronUp aria-hidden="true" />
-            </IconButton>
-          ) : null}
-          {index < props.selectedIds.length - 1 ? (
-            <IconButton
-              variant="ghost"
-              aria-label={`Переместить поставку ${String(index + 1)} ниже`}
-              onClick={() =>
-                props.onChange(switchItems(props.selectedIds, index, index + 1))
-              }
-            >
-              <ChevronDown aria-hidden="true" />
-            </IconButton>
-          ) : null}
-          <IconButton
-            variant="ghost"
-            aria-label={`Убрать поставку ${String(index + 1)}`}
-            onClick={() =>
-              props.onChange(props.selectedIds.filter((value) => value !== id))
-            }
-          >
-            <Trash2 aria-hidden="true" />
-          </IconButton>
-        </div>
+        <SelectedSupply
+          key={id}
+          id={id}
+          supply={supplyById.get(id)}
+          index={index}
+          total={props.selectedIds.length}
+          take={props.takes?.get(Number(id))}
+          onMoveUp={() => move(index, index - 1)}
+          onMoveDown={() => move(index, index + 1)}
+          onRemove={() => remove(id)}
+        />
       ))}
       {props.selectedIds.length === 0 ? (
         <Typography variant="caption" className="text-muted-foreground">

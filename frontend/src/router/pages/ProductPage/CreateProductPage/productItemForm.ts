@@ -5,6 +5,52 @@ import { decimalPlaces } from "@/features/Supply/supplyFormRules";
 import type { Unit } from "@/features/units";
 import { parseAmount } from "@/lib/amount";
 
+export interface SupplyAllocationRow {
+  needed: number;
+  covered: number;
+  shortfall: number;
+  takes: ReadonlyMap<number, number>;
+}
+
+export function supplyAllocation(
+  rows: { quantity: number; supplyIds: number[] }[],
+  remainingById: ReadonlyMap<number, number>,
+  count: number,
+): SupplyAllocationRow[] {
+  const remaining = new Map(remainingById);
+
+  return rows.map((row) => {
+    const needed = row.quantity * count;
+    let leftToCover = needed;
+    const takes = new Map<number, number>();
+
+    for (const supplyId of row.supplyIds) {
+      if (leftToCover <= 0) break;
+      const available = remaining.get(supplyId) ?? 0;
+      const amount = Math.min(available, leftToCover);
+      if (amount <= 0) continue;
+      takes.set(supplyId, amount);
+      remaining.set(supplyId, available - amount);
+      leftToCover -= amount;
+    }
+
+    return {
+      needed,
+      covered: needed - leftToCover,
+      shortfall: leftToCover,
+      takes,
+    };
+  });
+}
+
+export const isValidBatchCount = (count: number) =>
+  Number.isInteger(count) && count >= 1 && count <= 100;
+
+export function batchCount(batch: boolean, raw: string): number {
+  const count = Number(raw);
+  return batch && isValidBatchCount(count) ? count : 1;
+}
+
 export const createProductItemFormSchema = (
   getUnit: (variantId: number) => Unit | undefined,
 ) =>
@@ -59,9 +105,9 @@ export const createProductItemFormSchema = (
         });
       }
 
-      if (values.batch) {
+      if (values.batch && values.mode === "produce") {
         const count = Number(values.count);
-        if (!Number.isInteger(count) || count < 1 || count > 100) {
+        if (!isValidBatchCount(count)) {
           context.addIssue({
             code: "custom",
             path: ["count"],

@@ -29,7 +29,7 @@ test("renders record-existing form", async () => {
   });
 
   await expect
-    .element(page.getByRole("combobox", { name: "Способ создания" }))
+    .element(page.getByRole("radio", { name: "Записать существующее" }))
     .toBeInTheDocument();
   await expect(viewport()).toMatchScreenshot();
 });

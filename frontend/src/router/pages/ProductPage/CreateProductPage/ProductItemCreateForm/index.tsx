@@ -15,7 +15,7 @@ import InlineError from "@ui/InlineError";
 import { FormInputField } from "@ui/InputField";
 import { FieldGroup } from "@ui/InputFieldGroup";
 import { FormOptionPicker } from "@ui/OptionPicker";
-import { FormSelectField } from "@ui/SelectField";
+import { FormRadioGroup } from "@ui/RadioGroup";
 import { toastSuccess } from "@ui/Toast";
 
 import MaterialRows from "../MaterialRows";
@@ -37,8 +37,16 @@ interface Props {
 }
 
 const modeOptions = [
-  { value: "produce", label: "Произвести" },
-  { value: "record-existing", label: "Записать существующее" },
+  {
+    value: "produce",
+    label: "Произвести",
+    description: "Спишет материалы с поставок, стоимость рассчитается",
+  },
+  {
+    value: "record-existing",
+    label: "Записать существующее",
+    description: "Запасы не изменятся, стоимость не рассчитается",
+  },
 ];
 
 export default function ProductItemCreateForm(props: Props) {
@@ -101,14 +109,11 @@ export default function ProductItemCreateForm(props: Props) {
   return (
     <Form form={form} onSubmit={onSubmit} className="flex flex-col gap-6">
       <FieldGroup className="gap-6">
-        <FormSelectField
+        <FormRadioGroup
           control={form.control}
           name="mode"
           label="Способ создания"
           options={modeOptions}
-          onValueChange={(value) => {
-            if (value !== "produce") form.setValue("batch", false);
-          }}
         />
         <FormOptionPicker
           control={form.control}
@@ -149,7 +154,7 @@ export default function ProductItemCreateForm(props: Props) {
         variantMap={props.variantMap}
         materialMap={props.materialMap}
         supplies={props.supplies}
-        mode={mode}
+        showAllocation
       />
 
       <FieldGroup className="gap-6">

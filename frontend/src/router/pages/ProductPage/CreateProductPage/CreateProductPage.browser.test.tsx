@@ -19,7 +19,7 @@ const selectTemplate = async (screen: Screen) => {
 
 const chooseSupply = async (screen: Screen, name: string) => {
   await screen.getByLabelText("Поставка").click();
-  await screen.getByRole("option", { name }).click();
+  await screen.getByRole("option", { name: new RegExp(name) }).click();
 };
 
 test("selecting a template fills material rows and hours", async () => {
@@ -33,20 +33,26 @@ test("selecting a template fills material rows and hours", async () => {
     .toHaveValue(2.5);
 });
 
-test("switching mode hides and shows supply selection", async () => {
+test("switching mode hides and shows supply selection, batch is restored", async () => {
   const screen = await renderCreatePage();
   await selectTemplate(screen);
+  await screen.getByRole("button", { name: "Партия" }).click();
+  await screen.getByLabelText("Количество изделий").fill("3");
 
   await expect.element(screen.getByLabelText("Поставка")).toBeInTheDocument();
-  await screen.getByRole("combobox", { name: "Способ создания" }).click();
-  await screen.getByRole("option", { name: "Записать существующее" }).click();
+  await screen.getByRole("radio", { name: "Записать существующее" }).click();
   await expect
     .element(screen.getByLabelText("Поставка"))
     .not.toBeInTheDocument();
+  await expect
+    .element(screen.getByLabelText("Количество изделий"))
+    .not.toBeInTheDocument();
 
-  await screen.getByRole("combobox", { name: "Способ создания" }).click();
-  await screen.getByRole("option", { name: "Произвести" }).click();
+  await screen.getByRole("radio", { name: "Произвести" }).click();
   await expect.element(screen.getByLabelText("Поставка")).toBeInTheDocument();
+  await expect
+    .element(screen.getByLabelText("Количество изделий"))
+    .toHaveValue(3);
 });
 
 test("selected supply order reaches the create request", async () => {
@@ -131,10 +137,10 @@ test("soft-deleted supplies are not offered", async () => {
   await screen.getByLabelText("Поставка").click();
 
   await expect
-    .element(screen.getByRole("option", { name: "Поставка #200" }))
+    .element(screen.getByRole("option", { name: /Поставка #200/ }))
     .toBeInTheDocument();
   await expect
-    .element(screen.getByRole("option", { name: "Поставка #203" }))
+    .element(screen.getByRole("option", { name: /Поставка #203/ }))
     .not.toBeInTheDocument();
 });
 
@@ -142,8 +148,7 @@ test("record-existing after batch does not create a batch", async () => {
   const screen = await renderCreatePage({
     initialValues: initialValuesFor("produce", true),
   });
-  await screen.getByRole("combobox", { name: "Способ создания" }).click();
-  await screen.getByRole("option", { name: "Записать существующее" }).click();
+  await screen.getByRole("radio", { name: "Записать существующее" }).click();
   await screen.getByRole("button", { name: "Сохранить" }).click();
 
   await expect

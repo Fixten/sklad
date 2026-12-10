@@ -6,6 +6,7 @@ import type { Unit } from "@/features/units";
 import {
   createProductItemFormSchema,
   emptyProductItemFormValues,
+  supplyAllocation,
   templateToFormValues,
   type ProductItemFormValues,
 } from "./productItemForm";
@@ -144,4 +145,18 @@ test("trims optional text in the validated draft", () => {
     notes: "заметка",
     modifications: undefined,
   });
+});
+
+test("allocation shares one supply pool across rows", () => {
+  const allocation = supplyAllocation(
+    [
+      { quantity: 3, supplyIds: [1] },
+      { quantity: 3, supplyIds: [1] },
+    ],
+    new Map([[1, 5]]),
+    1,
+  );
+
+  expect(allocation.map((row) => row.shortfall)).toEqual([0, 1]);
+  expect(allocation[1]?.takes).toEqual(new Map([[1, 2]]));
 });

@@ -1,12 +1,13 @@
 import { Controller } from "react-hook-form";
 import type { Control, FieldPath, FieldValues } from "react-hook-form";
 
-import { Field, FieldTitle } from "@base/field";
+import { Field, FieldDescription, FieldTitle } from "@base/field";
 import { RadioGroup, RadioGroupItem } from "@base/radio-group";
 
 interface Option {
   value: string;
   label: string;
+  description?: string;
 }
 
 interface Props {
@@ -28,7 +29,14 @@ export default function RadioGroupField(props: Props) {
         {props.options.map((option) => (
           <Field key={option.value} orientation="horizontal" className="w-auto">
             <RadioGroupItem value={option.value} aria-label={option.label} />
-            <FieldTitle>{option.label}</FieldTitle>
+            {option.description ? (
+              <div className="flex flex-col gap-1">
+                <FieldTitle>{option.label}</FieldTitle>
+                <FieldDescription>{option.description}</FieldDescription>
+              </div>
+            ) : (
+              <FieldTitle>{option.label}</FieldTitle>
+            )}
           </Field>
         ))}
       </RadioGroup>
