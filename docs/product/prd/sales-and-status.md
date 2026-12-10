@@ -1,6 +1,6 @@
 # Product Status and Sales
 
-A Product Item can have one of the following statuses:
+A Unit can have one of the following statuses:
 
 - In stock.
 - Sold.
@@ -15,7 +15,7 @@ Each status other than **In stock** can have status-specific information:
 - **Repair** — free-text notes.
 - **Reserved** — free-text notes.
 
-When a Product Item is changed to **Sold**, the user records:
+When a Unit is changed to **Sold**, the user records:
 
 - **Sale date** — the date on which the product was sold.
 - **Sale price** — the amount for which the product was sold.
@@ -25,4 +25,4 @@ When a Product Item is changed to **Sold**, the user records:
 
 Customer and sales-channel information remains flexible free-text information; they are not separate business entities.
 
-A Product Item can later be returned to **In stock**. Previous status information, including sale information, is retained, but it is no longer treated as the Product Item's current state information. The UI should make this distinction clear.
+A Unit can later be returned to **In stock**. Previous status information, including sale information, is retained, but it is no longer treated as the Unit's current state information. The UI should make this distinction clear.

@@ -27,7 +27,7 @@ A Supply uses one unit selected when the Supply is created:
 
 A Material Variant uses one unit consistently. Unit conversion is not required.
 
-Editing or deleting a Supply does not change the historical material consumption recorded on Product Items.
+Editing or deleting a Supply does not change the historical material consumption recorded on Units.
 
 ## Enables
 

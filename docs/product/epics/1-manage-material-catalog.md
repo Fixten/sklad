@@ -21,8 +21,8 @@ Material Variants are the concrete variants used elsewhere in the application. A
 This epic establishes the material definitions required for:
 
 - Material Supplies
-- Product Templates
-- Product production
+- Products
+- Product Unit production
 
 ## User Stories
 

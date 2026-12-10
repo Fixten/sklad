@@ -2,11 +2,11 @@
 
 ## Goal
 
-Allow the user to manage the lifecycle state of individual Product Items.
+Allow the user to manage the lifecycle state of individual Units.
 
 ## Scope
 
-A Product Item can have one of the following statuses:
+A Unit can have one of the following statuses:
 
 - In stock
 - Sold
@@ -21,7 +21,7 @@ Each non-default state can contain state-specific information:
 - **Repair** — free-text notes.
 - **Reserved** — free-text notes.
 
-Recording a sale is part of this epic. When changing a Product Item to `Sold`, the user records:
+Recording a sale is part of this epic. When changing a Unit to `Sold`, the user records:
 
 - Sale date
 - Sale price
@@ -31,9 +31,9 @@ Recording a sale is part of this epic. When changing a Product Item to `Sold`, t
 
 The customer and sales-channel values remain flexible/free-text information rather than separate business entities.
 
-A Product Item can subsequently be returned to `In stock`. Previous state information, including sale information, is retained at the data level, while the UI makes clear that the Product Item is no longer in that state.
+A Unit can subsequently be returned to `In stock`. Previous state information, including sale information, is retained at the data level, while the UI makes clear that the Unit is no longer in that state.
 
-Changing a Product Item's status determines whether it is currently included in product inventory.
+Changing a Unit's status determines whether it is currently included in product inventory.
 
 ## Enables
 

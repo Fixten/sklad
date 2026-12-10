@@ -94,7 +94,7 @@ The user maintains the material catalog — Material Types, Materials, and Mater
 - The user needs a supply and the catalog is incomplete: add a Type, add its Material, open it, add a Variant, then "Добавить поставку".
 - An entity is in the wrong place: the user reassigns it from its page — a Variant to another Material, a Material to another Type — without deleting anything.
 - The entity is no longer needed and unreferenced: the user deletes it from the list or its page, after confirming.
-- The entity is referenced by supplies, production, or templates: deletion hides it; restore brings it back.
+- The entity is referenced by supplies, production, or products: deletion hides it; restore brings it back.
 - Creating an entity whose name is held by a hidden entity is rejected with a message that points at the hidden entity; the user restores it (via the hidden toggle) or renames it and creates the new entity.
 - A variant has historical usage: its unit is locked; changing it requires creating a different variant.
 - A Variant has no supplies: its card shows zero stock and no last supply date; "Добавить поставку" is the way to add one.
@@ -111,7 +111,7 @@ The user maintains the material catalog — Material Types, Materials, and Mater
 
 - Creating, editing, correcting, or deleting Supplies; stock correction. Starting supply creation is covered by supply creation.
 - Supplier management.
-- Product Templates.
+- Products.
 - Viewing material consumption or usage history.
 - Stock display beyond a Variant's total and last supply date.
 - Photos on Material Types or Materials.

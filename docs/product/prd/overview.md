@@ -5,7 +5,7 @@ Sklad is a small-business management application for managing materials, product
 The application is used to:
 
 - Track purchased materials and available material stock.
-- Maintain reusable product templates.
+- Maintain a product catalog.
 - Record individual physical product items.
 - Track production and material consumption.
 - Track product status and sales.
@@ -24,7 +24,7 @@ The main working-day flow is:
 2. Review products currently in stock.
 3. Record products that have been sold.
 4. Record newly purchased materials.
-5. Record newly produced or existing physical product items.
+5. Record newly produced or existing product units.
 6. Check product costs.
 
 These operations should be accessible without requiring the user to navigate through unrelated configuration or technical functionality.

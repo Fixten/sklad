@@ -58,13 +58,13 @@ The unit is selected when a Supply is created. The application calculates the un
 
 The user may enter the purchase price either as the total for the whole quantity or as the price for one unit (one piece, meter, or square meter). When the price per unit is entered, the application calculates the total purchase price from it and the quantity, using the resulting quantity for square-meter supplies. The price per unit is an input aid only: the Supply records the total purchase price, and the unit purchase cost remains calculated from that total and the quantity. This choice is available when creating a Supply and when editing one.
 
-The user can create, view, edit, correct, and delete Supplies, including Supplies that have already been consumed by Product Items.
+The user can create, view, edit, correct, and delete Supplies, including Supplies that have already been consumed by Units.
 
-Correcting or deleting a Supply does not change the historical quantity consumed by Product Items. Product Items that used a deleted Supply remain unaffected.
+Correcting or deleting a Supply does not change the historical quantity consumed by Units. Units that used a deleted Supply remain unaffected.
 
 ## Square meter quantities
 
-For a Material Variant whose unit is square meters, the user can describe a quantity with two dimensions: length and width in meters. The application calculates the quantity in square meters from these dimensions and uses that result wherever a quantity for the variant is entered — when recording or correcting a Supply and when setting a Product Template's required quantity.
+For a Material Variant whose unit is square meters, the user can describe a quantity with two dimensions: length and width in meters. The application calculates the quantity in square meters from these dimensions and uses that result wherever a quantity for the variant is entered — when recording or correcting a Supply and when setting a Product's required quantity.
 
 The dimensions are an input aid only. The application does not keep them; only the resulting square-meter quantity is recorded.
 
@@ -76,4 +76,4 @@ When the user edits a value that already has a saved square-meter quantity, that
 
 Available stock for a Material Variant is the sum of the remaining quantities of its Supplies.
 
-The user must not edit Material stock directly. Stock changes through new, edited, or corrected Supply quantities and through material consumption during Product Item production.
+The user must not edit Material stock directly. Stock changes through new, edited, or corrected Supply quantities and through material consumption during Unit production.

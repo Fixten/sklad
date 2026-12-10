@@ -2,7 +2,7 @@
 
 ## Goal
 
-Allow the user to configure the hourly labor cost used for Product Item cost calculations.
+Allow the user to configure the hourly labor cost used for Unit cost calculations.
 
 ## Scope
 
@@ -10,13 +10,13 @@ The application has one configured hourly labor cost.
 
 The user can view and change this value through application settings. In the settings UI, the user enters the hourly labor cost as a whole number of rubles per hour.
 
-The configured value is used together with actual production work hours when calculating Product Item cost.
+The configured value is used together with actual production work hours when calculating Unit cost.
 
-Changes to the configured labor cost affect future Product Items and Product Items that are still in stock. Sold Product Items are not recalculated from later labor-cost changes.
+Changes to the configured labor cost affect future Units and Units that are still in stock. Sold Units are not recalculated from later labor-cost changes.
 
 ## Enables
 
-This provides the labor-cost input required when creating and calculating Product Items.
+This provides the labor-cost input required when creating and calculating Units.
 
 ## User Stories
 

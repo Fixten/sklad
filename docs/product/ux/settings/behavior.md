@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The user sets the hourly labor cost used to calculate the cost of future Product Items and Product Items that are still in stock. Sold Product Items keep their historical cost.
+The user sets the hourly labor cost used to calculate the cost of future Units and Units that are still in stock. Sold Units keep their historical cost.
 
 Labor cost is calculated as actual production work hours multiplied by the configured hourly labor cost.
 
@@ -59,8 +59,8 @@ Labor cost is calculated as actual production work hours multiplied by the confi
 ## Out of scope
 
 - Labor-rate history.
-- Product Item cost recalculation UI.
-- Displaying Product Item costs.
+- Unit cost recalculation UI.
+- Displaying Unit costs.
 - Other application settings.
 - Authentication and roles.
 - Hourly labor cost formats other than whole rubles per hour.
