@@ -17,6 +17,11 @@ this package. `AGENTS.md` requires reading it before doing that work.
   migration. A migration without a data change reuses the nearest earlier seed.
 - Do not reimplement seed lookup in call sites. `src/db/migrationSeeds.ts` resolves seeds through
   journal order: `getLatestSeedSql()` for dev, `getPreviousSeedSql()` for validation.
+- Seed SQL writes raw values, so Drizzle column modes apply unseen: `timestamp`-mode columns
+  (`created_at`, `updated_at`, `deleted_at`, `started_at`, `ended_at`) are unix **seconds**, not
+  milliseconds. Drizzle reads them back as `value × 1000`, so a `Date.now()`-style millisecond
+  literal lands in year ~55840 and fails `dateZ` response validation at runtime. (The `0006` seed
+  originally shipped milliseconds; corrected to seconds in place as the latest seed.)
 - Do not move foreign-key handling into a migration file. `applyMigrations()` disables FK
   enforcement on the connection before drizzle's `BEGIN`, restores it afterwards, and fails on
   `PRAGMA foreign_key_check` violations. SQLite ignores `PRAGMA foreign_keys` inside a transaction.
