@@ -50,6 +50,17 @@ test("shows empty state when no items are recorded", async () => {
     .toBeInTheDocument();
 });
 
+test("offers adding a template from the command palette", async () => {
+  stubPageApi(productFixtures);
+  const screen = await renderPage();
+
+  await screen.getByPlaceholder("Начать работу").click();
+
+  await expect
+    .element(screen.getByRole("option", { name: "Добавить шаблон" }))
+    .toBeInTheDocument();
+});
+
 test("shows loading state while items load", async () => {
   stubRoutes({
     ...pageRoutes(productFixtures),
