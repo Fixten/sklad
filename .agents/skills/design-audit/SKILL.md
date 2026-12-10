@@ -5,7 +5,7 @@ description: Do not load.
 
 # Design audit
 
-Audit and improve UI with the `impeccable` `audit` command against the scope and criteria supplied by the caller. Accept that input from anywhere — a user request, a plan, or an agent brief — and do not assume a particular workflow or document type.
+Audit and improve UI with the `impeccable` `critique` command against the scope and criteria supplied by the caller. Accept that input from anywhere — a user request, a plan, or an agent brief — and do not assume a particular workflow or document type.
 
 ## Input
 
@@ -13,7 +13,7 @@ Use the supplied scope (surfaces, files, routes, or components) and criteria. As
 
 ## Work
 
-Run `impeccable` `audit` against the supplied scope and criteria, then make the changes it calls for inside that scope. The audit playbook owns how the work is done.
+Run `impeccable` `critique` against the supplied scope and criteria, then make the changes it calls for inside that scope. The critique playbook owns how the work is done.
 
 ## Applicable guidance
 
@@ -21,6 +21,6 @@ Follow the docs that govern the scope: `docs/INDEX.md` (doc authority), any rele
 
 ## Exit criteria
 
-- `impeccable` `audit` ran against the supplied scope and criteria.
+- `impeccable` `critique` ran against the supplied scope and criteria.
 - Resulting changes stay inside that scope and follow the applicable guidance above.
 - Findings and any unresolved questions are reported.
