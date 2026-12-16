@@ -58,22 +58,14 @@ Only after Pass 1 is complete (all in-scope docs approved and written, or the pa
 
 ## Stage 3 — Implementation plan
 
-Only after all in-scope docs are approved and written:
+Only after every in-scope doc from Pass 1 and Pass 2 is approved and written:
 
-1. Base the plan on the approved docs, the decision log, and the repository's actual conventions (`AGENTS.md`, existing feature layouts, test commands). Code is evidence for the plan, not a source of new requirements.
-2. Ask the user about plan choices that affect its shape — test layers, filename — if they have not already been stated. Do not ask about things already decided in the docs or conversation.
-3. Write the plan to `/home/fixten/.opencode/plan/<feature-slug>.md`. Do not write it into the repository.
-4. Use this shape: plain-language design, structure tree (created/rewritten/deleted files and state ownership), itemized additions list with one-sentence justifications, requirements trace with doc citations, execution phases with review checkpoints, tests, and verification commands.
-5. Run an adversarial second pass: for every addition, name the cited requirement or library behavior that needs it; remove or merge machinery that no requirement needs.
-6. Present the plan path and a short summary. Do not begin implementation.
+1. Load the `plan` skill with the skill tool and follow it.
+2. Build the input by condensing what was approved and documented, summarize the change (scope, user-visible behavior, data/contract decisions, and what was rejected or left out). Pass that summary and the paths of the written docs to the plan skill.
+3. The stage is finished only with a complete plan: drafted, quality-checked, presented, corrected per user feedback, and saved if the user asks. Do not start implementation.
+
+**Conflict guard:** if planning surfaces a decision that contradicts an approved doc, quote the conflict and ask the user. Do not edit docs or code in this stage.
 
 ## Finish
 
-Report:
-
-- files changed in each stage;
-- decisions recorded and where they came from;
-- open questions left for implementation;
-- that nothing was committed and no implementation code was touched.
-
-If the user asks to implement, tell them this skill ends at the plan and a separate implementation step is needed.
+Report files changed in each stage and the final plan path.

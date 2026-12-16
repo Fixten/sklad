@@ -1,4 +1,4 @@
-import { useFormContext } from "react-hook-form";
+import { useFormContext, useWatch } from "react-hook-form";
 
 import useVariantsCatalog, {
   type CatalogItemWithName,
@@ -14,23 +14,31 @@ interface Props {
   rowId: number;
 }
 
-export default function SearchField({ rowId }: Props) {
+export default function SearchField(props: Props) {
   const { isLoading, getCatalogWithNames } = useVariantsCatalog();
-  const { setValue } = useFormContext<SupplyBatchFormValues>();
+  const { control, setValue } = useFormContext<SupplyBatchFormValues>();
+  const variantId = useWatch({
+    control,
+    name: rowField(props.rowId, "variantId"),
+  });
 
   function applyTarget(row: CatalogItemWithName) {
-    setValue(rowField(rowId, "typeId"), String(row.type.id), writeOptions);
     setValue(
-      rowField(rowId, "materialId"),
+      rowField(props.rowId, "typeId"),
+      String(row.type.id),
+      writeOptions,
+    );
+    setValue(
+      rowField(props.rowId, "materialId"),
       String(row.material.id),
       writeOptions,
     );
     setValue(
-      rowField(rowId, "variantId"),
+      rowField(props.rowId, "variantId"),
       String(row.variant.id),
       writeOptions,
     );
-    setValue(rowField(rowId, "unit"), row.unit, writeOptions);
+    setValue(rowField(props.rowId, "unit"), row.unit, writeOptions);
   }
 
   const catalog = getCatalogWithNames();
@@ -40,9 +48,12 @@ export default function SearchField({ rowId }: Props) {
     keywords: [item.type.name, item.material.name],
   }));
 
-  function onSelect(value: string | number) {
-    const variant = catalog.find((v) => v.variant.id === Number(value));
-    if (variant) applyTarget(variant);
+  function onSelect(value: string) {
+    const row = catalog.find((item) => item.variant.id === Number(value));
+
+    if (row) {
+      applyTarget(row);
+    }
   }
 
   return (
@@ -52,6 +63,7 @@ export default function SearchField({ rowId }: Props) {
       placeholder="Название, тип или вариант"
       loading={isLoading}
       options={options}
+      value={variantId}
       onSelect={onSelect}
     />
   );

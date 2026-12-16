@@ -176,6 +176,39 @@ test("prefills variant from query params", async () => {
   await expect
     .element(screen.getByLabelText("Вариант"))
     .toHaveValue("Доска 40 мм");
+  await expect
+    .element(screen.getByLabelText("Поиск"))
+    .toHaveValue("Дуб - Доска 40 мм");
+});
+
+test("mirrors a variant picked in the variant field into the search field", async () => {
+  localStorage.clear();
+  const screen = await renderSupply(<SupplyCreateStory />, { form: false });
+
+  await screen.getByLabelText("Тип").click();
+  await screen.getByRole("option", { name: "Пиломатериал" }).click();
+  await screen.getByLabelText("Материал").click();
+  await screen.getByRole("option", { name: "Дуб" }).click();
+  await screen.getByLabelText("Вариант").click();
+  await screen.getByRole("option", { name: "Доска 40 мм" }).click();
+
+  await expect
+    .element(screen.getByLabelText("Поиск"))
+    .toHaveValue("Дуб - Доска 40 мм");
+});
+
+test("clears the search field when the variant is cleared", async () => {
+  localStorage.clear();
+  const screen = await renderSupply(<SupplyCreateStory />, { form: false });
+
+  await selectDoska(screen);
+  await expect
+    .element(screen.getByLabelText("Поиск"))
+    .toHaveValue("Дуб - Доска 40 мм");
+
+  await screen.getByLabelText("Вариант").fill("");
+
+  await expect.element(screen.getByLabelText("Поиск")).toHaveValue("");
 });
 
 test("prefills supplier from query params", async () => {

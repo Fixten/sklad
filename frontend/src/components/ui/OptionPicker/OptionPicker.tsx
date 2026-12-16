@@ -65,7 +65,7 @@ function OptionPicker(props: OptionPickerProps, ref: Ref<HTMLInputElement>) {
   const optionsWithNewItem = props.canCreate
     ? getOptionsWithNewItem(props.options, query)
     : props.options;
-  const options = props.value ? [] : optionsWithNewItem;
+  const options = props.value && query === "" ? [] : optionsWithNewItem;
   const selectedOption = getSelectedOption(optionsWithNewItem, props.value);
 
   function onQuery(v: string, event: ComboboxRootChangeEventDetails) {
@@ -93,6 +93,9 @@ function OptionPicker(props: OptionPickerProps, ref: Ref<HTMLInputElement>) {
       .join(" ") || undefined;
 
   function onSelect(option: OptionPickerOption | null) {
+    if (!option?.newItemLabel) {
+      setQuery("");
+    }
     props.onSelect(option?.value ?? "");
   }
 

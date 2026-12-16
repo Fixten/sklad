@@ -43,3 +43,18 @@ test("starts a new search when the selected field is edited", async () => {
     .element(screen.getByRole("option", { name: "Дуб - Брусок 60 × 60" }))
     .toBeInTheDocument();
 });
+
+test("shows the row's current variant in the search field", async () => {
+  const screen = await renderSupply(<SearchField rowId={0} />, {
+    rowDefaults: {
+      typeId: "1",
+      materialId: "10",
+      variantId: "100",
+      unit: "meters",
+    },
+  });
+
+  await expect
+    .element(screen.getByLabelText("Поиск"))
+    .toHaveValue("Дуб - Доска 40 мм");
+});

@@ -34,6 +34,7 @@ The user records purchases of one or more Material Variants in one go so that th
 - Type, Material, Variant, and Supplier are chosen from existing records only. The form never creates catalog entities or suppliers.
 - Hidden Types and Materials are offered and marked «(скрыт)». Hidden Variants are not offered.
 - The overall search finds existing Variants and fills the Type, Material, and Variant fields for that row. It cannot create anything.
+- The search field mirrors the row's current Variant. Selecting a Variant — through the automatic prefill, a search result, or the Type, Material, and Variant fields — shows it in the search field; clearing the Variant clears the search field.
 - Prefilled values can still be changed before saving.
 - The unit is shown from the selected Material Variant. The user does not choose a unit.
 - The selected Variant's photo is shown in its row as a recognition aid; it is read-only here and cannot be added, replaced, or removed from the supply form.
@@ -64,7 +65,7 @@ The user records purchases of one or more Material Variants in one go so that th
 
 ## Important cases
 
-- The exact Material Variant is known and exists: the user starts from its card, fills that row's purchase details, adds more rows if needed, and saves.
+- The exact Material Variant is known and exists: the user starts from its card, sees that Variant already shown in the row's search field, fills that row's purchase details, adds more rows if needed, and saves.
 - Two Variants have similar names: the photo shown in the row helps the user confirm the right one before saving.
 - The selected Variant has no photo: no image area appears in the row and the rest of the row is unchanged.
 - The user changes or clears the Variant in a row: the photo follows the new choice or disappears.
