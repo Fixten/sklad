@@ -1,6 +1,5 @@
 import { generatePath, useNavigate } from "react-router";
 
-import { ApiError } from "@/api/api-error";
 import type { ProductTemplateModel } from "@/features/ProductTemplate/ProductTemplate.model";
 import { useProductTemplateMutations } from "@/features/ProductTemplate/useProductTemplate";
 import useVariantData from "@/features/Variant/useVariant";
@@ -13,6 +12,7 @@ import { FieldGroup } from "@ui/InputFieldGroup";
 import { toastSuccess } from "@ui/Toast";
 
 import MaterialsSection from "./MaterialsSection";
+import { productSaveErrorMessage } from "./saveError";
 import {
   createTemplateFormSchema,
   templateFormDefaults,
@@ -58,10 +58,14 @@ export default function FullTemplateForm(props: TemplateFormProps) {
   const { addMutation, updateMutation } = useProductTemplateMutations();
   const isEdit = Boolean(props.template) && !props.duplicate;
   const template = props.template;
+  const variantMap = variants.getMap();
 
-  const schema = createTemplateFormSchema(
-    (variantId) => variants.getMap().get(variantId)?.unit,
-  );
+  const schema = createTemplateFormSchema((variantId) => {
+    const variant = variantMap.get(variantId);
+    if (!variant) return undefined;
+
+    return { unit: variant.unit, hidden: Boolean(variant.deleted_at) };
+  });
   const form = useZodForm({
     schema,
     defaultValues: template
@@ -78,11 +82,11 @@ export default function FullTemplateForm(props: TemplateFormProps) {
           id: template.id,
           dto: draft,
         });
-        toastSuccess("Шаблон сохранён");
+        toastSuccess("Изделие сохранено");
         props.onDone();
       } else {
         const created = await addMutation.mutateAsync(draft);
-        toastSuccess("Шаблон создан");
+        toastSuccess("Изделие создано");
         void navigate(
           generatePath(pathsRouter.product, {
             id: String(created.id),
@@ -90,9 +94,7 @@ export default function FullTemplateForm(props: TemplateFormProps) {
         );
       }
     } catch (error) {
-      form.rootError.set(
-        error instanceof ApiError ? error.message : "Не удалось сохранить",
-      );
+      form.rootError.set(productSaveErrorMessage(error));
     }
   }
 

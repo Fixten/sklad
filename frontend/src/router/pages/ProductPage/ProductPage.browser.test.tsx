@@ -505,7 +505,9 @@ test("renames hidden template with name-only save", async () => {
   await screen.getByLabelText("Название").fill("Новое имя");
   await screen.getByRole("button", { name: "Сохранить" }).click();
 
-  await expect.element(screen.getByText("Шаблон сохранён")).toBeInTheDocument();
+  await expect
+    .element(screen.getByText("Изделие сохранено"))
+    .toBeInTheDocument();
   const patch = requests.find(
     (request) =>
       request.method === "PATCH" && request.path === "/api/product/templates/3",

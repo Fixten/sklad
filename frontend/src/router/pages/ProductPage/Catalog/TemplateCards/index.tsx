@@ -157,7 +157,8 @@ export default function TemplateCards(props: Props) {
               id: String(template.id),
             })}
             description={template.description ?? undefined}
-            archived={archived}
+            hidden={archived}
+            hiddenLabel="Архив"
             actions={
               archived ? (
                 <EntityActions

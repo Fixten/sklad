@@ -38,6 +38,7 @@ describe("getServerError", () => {
       message: ErrorMessages.NAME_RESERVED_BY_HIDDEN,
     });
     expect(error.message).toBe("Скрыто, восстановите, чтобы продолжить.");
+    expect(error.serverMessage).toBe(ErrorMessages.NAME_RESERVED_BY_HIDDEN);
   });
 
   it("maps an active name conflict to user copy", () => {

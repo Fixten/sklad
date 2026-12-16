@@ -15,8 +15,13 @@ const hoursValue = (value: string) => {
   return parseAmount(trimmed);
 };
 
+export interface MaterialVariantRule {
+  unit: Unit;
+  hidden: boolean;
+}
+
 export const createTemplateFormSchema = (
-  getUnit: (variantId: number) => Unit | undefined,
+  getVariant: (variantId: number) => MaterialVariantRule | undefined,
 ) =>
   zod
     .object({
@@ -68,6 +73,7 @@ export const createTemplateFormSchema = (
       values.materials.forEach((row, index) => {
         const variantId = Number(row.variantId);
         const hasVariant = row.variantId !== "" && Number.isFinite(variantId);
+        const variant = hasVariant ? getVariant(variantId) : undefined;
 
         if (!hasVariant) {
           context.addIssue({
@@ -85,9 +91,17 @@ export const createTemplateFormSchema = (
           seen.add(variantId);
         }
 
+        if (variant?.hidden) {
+          context.addIssue({
+            code: "custom",
+            path: ["materials", index, "variantId"],
+            message: "Скрыто, восстановите, чтобы продолжить.",
+          });
+        }
+
         validateQuantity(
           {
-            unit: getUnit(variantId) ?? "",
+            unit: variant?.unit ?? "",
             quantity: row.quantity,
             length: row.length,
             width: row.width,
@@ -109,7 +123,7 @@ export const createTemplateFormSchema = (
       materials: values.materials.map((row) => ({
         material_variant_id: Number(row.variantId),
         quantity: quantityFromInput({
-          unit: getUnit(Number(row.variantId)) ?? "",
+          unit: getVariant(Number(row.variantId))?.unit ?? "",
           quantity: row.quantity,
           length: row.length,
           width: row.width,

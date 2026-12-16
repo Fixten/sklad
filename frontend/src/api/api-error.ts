@@ -4,11 +4,13 @@ import { userMessage } from "./api-error-message";
 
 export class ApiError extends Error {
   readonly status: number;
+  readonly serverMessage?: string;
 
-  constructor(message: string, status: number) {
+  constructor(message: string, status: number, serverMessage?: string) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.serverMessage = serverMessage;
   }
 }
 
@@ -26,7 +28,7 @@ export const getServerError = (status: number, body: unknown) => {
   if (typeof body === "object" && body !== null && "message" in body) {
     const { message } = body;
     if (typeof message === "string")
-      return new ApiError(userMessage(message), status);
+      return new ApiError(userMessage(message), status, message);
   }
   return new ApiError(ErrorMessages.FAILED_REQUEST, status);
 };

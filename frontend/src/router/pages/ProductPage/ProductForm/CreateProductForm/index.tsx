@@ -17,7 +17,7 @@ export default function CreateProductForm() {
   const duplicateFrom = state?.duplicateFrom;
 
   return (
-    <PageLayout title="Добавить шаблон">
+    <PageLayout title="Добавить изделие">
       <TemplateForm
         template={duplicateFrom}
         duplicate={Boolean(duplicateFrom)}

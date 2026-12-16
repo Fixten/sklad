@@ -1,4 +1,3 @@
-import { ApiError } from "@/api/api-error";
 import type { ProductTemplateModel } from "@/features/ProductTemplate/ProductTemplate.model";
 import { useProductTemplateMutations } from "@/features/ProductTemplate/useProductTemplate";
 import { Button } from "@ui/Button";
@@ -8,6 +7,7 @@ import { FormInputField } from "@ui/InputField";
 import { FieldGroup } from "@ui/InputFieldGroup";
 import { toastSuccess } from "@ui/Toast";
 
+import { productSaveErrorMessage } from "./saveError";
 import { templateRenameSchema, type TemplateRenameValues } from "./schema";
 
 interface Props {
@@ -30,12 +30,10 @@ export default function RenameTemplateForm(props: Props) {
         id: props.template.id,
         dto: { name: values.name },
       });
-      toastSuccess("Шаблон сохранён");
+      toastSuccess("Изделие сохранено");
       props.onDone();
     } catch (error) {
-      form.rootError.set(
-        error instanceof ApiError ? error.message : "Не удалось сохранить",
-      );
+      form.rootError.set(productSaveErrorMessage(error));
     }
   }
 

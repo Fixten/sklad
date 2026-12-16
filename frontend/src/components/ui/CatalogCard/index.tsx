@@ -6,7 +6,8 @@ export interface CatalogCardProps {
   description?: string;
   content: React.ReactNode;
   actions?: React.ReactNode;
-  archived?: boolean;
+  hidden?: boolean;
+  hiddenLabel?: string;
 }
 
 export default function CatalogCard(props: CatalogCardProps) {
@@ -16,8 +17,8 @@ export default function CatalogCard(props: CatalogCardProps) {
       titleTo={props.to}
       description={props.description}
       action={props.actions}
-      hidden={props.archived}
-      hiddenLabel="Архив"
+      hidden={props.hidden}
+      hiddenLabel={props.hiddenLabel}
     >
       <div className="flex flex-col gap-2">{props.content}</div>
     </Card>
