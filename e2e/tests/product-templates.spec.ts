@@ -69,7 +69,7 @@ async function createTemplate(
 ) {
   const { piecesName, metersName } = await seedCatalog(request);
 
-  await page.goto("/products/templates");
+  await page.goto("/products");
   await openCommandPaletteAction(page, "Добавить шаблон");
   await page.getByLabel("Название").fill(name);
   await addMaterialRow(page, 0, piecesName, "5");
@@ -97,7 +97,7 @@ test("duplicates a product template into a new prefilled form", async ({
 
   await page.getByRole("button", { name: "Дублировать" }).click();
 
-  await expect(page).toHaveURL("/products/templates/new");
+  await expect(page).toHaveURL("/products/new");
   await expect(page.getByLabel("Название")).toHaveValue(`${name} (копия)`);
 });
 
@@ -107,13 +107,13 @@ test("duplicates a product template from its card", async ({
 }) => {
   const { name } = await createTemplate(page, request);
 
-  await page.goto("/products/templates");
+  await page.goto("/products");
   const card = page
     .locator('[data-slot="card"]')
     .filter({ has: page.getByRole("link", { name }) });
   await card.getByRole("button", { name: "Дублировать" }).click();
 
-  await expect(page).toHaveURL("/products/templates/new");
+  await expect(page).toHaveURL("/products/new");
   await expect(page.getByLabel("Название")).toHaveValue(`${name} (копия)`);
 });
 
@@ -146,7 +146,7 @@ test("deletes an unreferenced product template", async ({ page, request }) => {
 test("search filters templates by name", async ({ page, request }) => {
   const { name } = await createTemplate(page, request);
 
-  await page.goto("/products/templates");
+  await page.goto("/products");
   await page.getByLabel("Поиск").fill(name);
   await expect(page.getByRole("link", { name })).toBeVisible();
 });
@@ -158,7 +158,7 @@ test("opens a template detail page directly under the migrated path", async ({
   const name = uid("Template");
   const template = await postRow(request, "product/templates", { name });
 
-  await page.goto(`/products/templates/${String(template.id)}`);
+  await page.goto(`/products/${String(template.id)}`);
 
   await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
 });

@@ -33,18 +33,13 @@ const SupplyPage = lazy(() => import("./pages/MaterialPage/SupplyPage"));
 const TypePage = lazy(() => import("./pages/MaterialPage/TypePage"));
 const VariantPage = lazy(() => import("./pages/MaterialPage/VariantPage"));
 const ProductPage = lazy(() => import("./pages/ProductPage"));
-const CreateProductPage = lazy(
-  () => import("./pages/ProductPage/CreateProductPage"),
+const CreateProductForm = lazy(
+  () => import("./pages/ProductPage/ProductForm/CreateProductForm"),
 );
-const ProductItemPage = lazy(
-  () => import("./pages/ProductPage/ProductItemPage"),
-);
-const ProductTemplatePage = lazy(() => import("./pages/ProductTemplatePage"));
-const CreateProductTemplatePage = lazy(
-  () => import("./pages/ProductTemplatePage/CreateProductTemplatePage"),
-);
-const TemplateCardPage = lazy(
-  () => import("./pages/ProductTemplatePage/TemplateCardPage"),
+const UnitFormPage = lazy(() => import("./pages/ProductPage/UnitForm"));
+const UnitPage = lazy(() => import("./pages/ProductPage/UnitPage"));
+const ProductCardPage = lazy(
+  () => import("./pages/ProductPage/ProductCardPage"),
 );
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 
@@ -104,23 +99,19 @@ const router = createBrowserRouter([
             },
             {
               path: pathsRouter.productNew,
-              Component: CreateProductPage,
+              Component: CreateProductForm,
             },
             {
-              path: pathsRouter.productTemplates,
-              Component: ProductTemplatePage,
+              path: pathsRouter.productUnitNew,
+              Component: UnitFormPage,
             },
             {
-              path: pathsRouter.productTemplateNew,
-              Component: CreateProductTemplatePage,
+              path: pathsRouter.productUnit,
+              Component: UnitPage,
             },
             {
-              path: pathsRouter.productTemplate,
-              Component: TemplateCardPage,
-            },
-            {
-              path: pathsRouter.productItem,
-              Component: ProductItemPage,
+              path: pathsRouter.product,
+              Component: ProductCardPage,
             },
           ]
         : []),

@@ -73,58 +73,15 @@ async function stockQuantity(request: APIRequestContext, variantId: number) {
   return ((await response.json()) as { quantity: number }).quantity;
 }
 
-test("products list shows the empty state when no items are recorded", async ({
-  page,
-  request,
-}) => {
-  for (const item of await getItems(request)) {
-    const response = await request.delete(
-      `${api}/product/items/${String(item.id)}`,
-    );
-    expect(response.ok()).toBeTruthy();
-  }
-
-  await page.goto("/products");
-
-  await expect(
-    page.getByRole("heading", { name: "Изделия", level: 1 }),
-  ).toBeVisible();
-  await expect(page.getByText("Изделий пока нет")).toBeVisible();
-});
-
-test("products list shows a recorded item with its status", async ({
-  page,
-  request,
-}) => {
-  const { templateId, templateName, variantId } = await seedFixture(request);
-  await post<IdRow>(request, "product/items", {
-    mode: "record-existing",
-    product_template_id: templateId,
-    actual_production_work_hours: 2,
-    additional_cost: 0,
-    materials: [{ material_variant_id: variantId, actual_quantity: 3 }],
-  });
-
-  await page.goto("/products");
-
-  const card = page
-    .locator('[data-slot="card"]')
-    .filter({ has: page.getByRole("link", { name: templateName }) });
-  await expect(card).toBeVisible();
-  await expect(card.getByText("In stock")).toBeVisible();
-});
-
 test("creating a produced item from the UI reduces supply stock", async ({
   page,
   request,
 }) => {
-  const { templateName, variantId } = await seedFixture(request);
+  const { templateId, templateName, variantId } = await seedFixture(request);
   const supply = await seedSupply(request, variantId, 10);
   const before = await stockQuantity(request, variantId);
 
-  await page.goto("/products/new");
-  await page.getByLabel("Шаблон").click();
-  await page.getByRole("option", { name: templateName }).click();
+  await page.goto(`/products/new/${String(templateId)}`);
   await page.getByLabel("Поставка").click();
   await page.getByRole("option", { name: supply.description }).click();
   await page.getByRole("button", { name: "Сохранить" }).click();
@@ -139,15 +96,13 @@ test("recording an existing item from the UI leaves stock and cost unchanged", a
   page,
   request,
 }) => {
-  const { templateName, variantId } = await seedFixture(request);
+  const { templateId, variantId } = await seedFixture(request);
   await seedSupply(request, variantId, 10);
   const before = await stockQuantity(request, variantId);
 
-  await page.goto("/products/new");
+  await page.goto(`/products/new/${String(templateId)}`);
   await page.getByRole("combobox", { name: "Способ создания" }).click();
   await page.getByRole("option", { name: "Записать существующее" }).click();
-  await page.getByLabel("Шаблон").click();
-  await page.getByRole("option", { name: templateName }).click();
   await page.getByRole("button", { name: "Сохранить" }).click();
 
   await expect(page.getByText("Стоимость не рассчитана")).toBeVisible();
@@ -158,14 +113,12 @@ test("batch create makes independent items from one shared supply pool", async (
   page,
   request,
 }) => {
-  const { templateName, variantId } = await seedFixture(request);
+  const { templateId, variantId } = await seedFixture(request);
   const supply = await seedSupply(request, variantId, 10);
   const before = await getItems(request);
   const stockBefore = await stockQuantity(request, variantId);
 
-  await page.goto("/products/new");
-  await page.getByLabel("Шаблон").click();
-  await page.getByRole("option", { name: templateName }).click();
+  await page.goto(`/products/new/${String(templateId)}`);
   await page.getByRole("button", { name: "Партия" }).click();
   await page.getByLabel("Количество изделий").fill("3");
   await page.getByLabel("Поставка").click();
@@ -174,7 +127,7 @@ test("batch create makes independent items from one shared supply pool", async (
 
   await expect(page.getByText("Создано изделий: 3")).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Изделия", level: 1 }),
+    page.getByRole("heading", { name: "Шаблоны изделий", level: 1 }),
   ).toBeVisible();
   const beforeIds = new Set(before.map((item) => item.id));
   const created = (await getItems(request)).filter(
@@ -207,7 +160,7 @@ test("edits a produced item from its detail page", async ({
     ],
   });
 
-  await page.goto(`/products/${String(item.id)}`);
+  await page.goto(`/products/units/${String(item.id)}`);
   await page.getByRole("button", { name: "Редактировать" }).click();
   await page.getByLabel("Количество", { exact: true }).fill("5");
   await page.getByRole("button", { name: "Сохранить" }).click();
@@ -220,7 +173,7 @@ test("deletes a recorded item with material rows after confirmation", async ({
   page,
   request,
 }) => {
-  const { templateId, templateName, variantId } = await seedFixture(request);
+  const { templateId, variantId } = await seedFixture(request);
   const item = await post<IdRow>(request, "product/items", {
     mode: "record-existing",
     product_template_id: templateId,
@@ -232,7 +185,7 @@ test("deletes a recorded item with material rows after confirmation", async ({
   expect(created?.materials).toHaveLength(1);
   expect(created?.materials[0]?.consumptions).toEqual([]);
 
-  await page.goto(`/products/${String(item.id)}`);
+  await page.goto(`/products/units/${String(item.id)}`);
   await page
     .getByTestId("page-actions")
     .getByRole("button", { name: "Удалить" })
@@ -245,7 +198,6 @@ test("deletes a recorded item with material rows after confirmation", async ({
   await page.getByRole("button", { name: "Да", exact: true }).click();
 
   await expect(
-    page.getByRole("heading", { name: "Изделия", level: 1 }),
+    page.getByRole("heading", { name: "Шаблоны изделий", level: 1 }),
   ).toBeVisible();
-  await expect(page.getByRole("link", { name: templateName })).toHaveCount(0);
 });

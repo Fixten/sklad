@@ -16,8 +16,7 @@ export default {
   materialVariant: "/materials/variant/:id",
   products: "/products",
   productNew: "/products/new",
-  productItem: "/products/:id",
-  productTemplates: "/products/templates",
-  productTemplateNew: "/products/templates/new",
-  productTemplate: "/products/templates/:id",
+  productUnitNew: "/products/new/:id",
+  productUnit: "/products/units/:unitId",
+  product: "/products/:id",
 };
