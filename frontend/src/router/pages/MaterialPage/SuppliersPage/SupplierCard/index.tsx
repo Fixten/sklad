@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 
 import type { SupplierModel } from "@/features/Supplier/Supplier.model";
-import CatalogCard from "@/router/pages/MaterialPage/Catalog/CatalogCard";
+import CatalogCard from "@ui/CatalogCard";
+import Fact from "@ui/Fact";
 import { ExternalLink } from "@ui/Link";
-import Typography from "@ui/Typography";
 
 interface Props {
   supplier: SupplierModel;
@@ -22,12 +22,13 @@ export default function SupplierCard(props: Props) {
       content={
         <>
           {props.supplier.contact ? (
-            <Typography variant="caption">
-              {`Контакт: ${props.supplier.contact}`}
-            </Typography>
+            <Fact label="Контакт" value={props.supplier.contact} />
           ) : null}
           {props.supplier.url ? (
-            <ExternalLink href={props.supplier.url} className="type-caption">
+            <ExternalLink
+              href={props.supplier.url}
+              className="type-caption self-start"
+            >
               Ссылка
             </ExternalLink>
           ) : null}

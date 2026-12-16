@@ -624,6 +624,13 @@ typography and by the surface a value sits in (e.g. a `MaterialTypeLabel` in
   `CardDescription` → `CardContent` → `CardFooter`. `CardTitle` is `type-title`;
   descriptions are `type-body` in `--muted-foreground`. `Separator` (`bg-border`,
   `h-px`) divides, it does not outline.
+- **Card content voice:** facts render as `Fact` rows — `type-label` in
+  `--muted-foreground` beside a `type-data` value in `--card-foreground`, stacked
+  at `gap-2`. Context lines and enumerations (breadcrumbs, summaries) are
+  `type-caption` in `--muted-foreground`; a missing value stays a plain muted
+  caption, never a zeroed fact. Card title links keep `type-title` styling and
+  reveal the link voice (brass underline + `--primary` text) on hover only;
+  hidden cards dim to `opacity-60`.
 
 ### Inputs / Fields
 

@@ -18,9 +18,7 @@ export default function CatalogCard(props: CatalogCardProps) {
       action={props.actions}
       hidden={props.hidden}
     >
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2">{props.content}</div>
-      </div>
+      <div className="flex flex-col gap-2">{props.content}</div>
     </Card>
   );
 }

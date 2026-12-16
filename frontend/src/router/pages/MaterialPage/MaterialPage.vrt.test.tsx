@@ -54,7 +54,7 @@ test("renders the material card page", async () => {
       page.getByRole("heading", { name: "Материал Доска сосна", level: 1 }),
     )
     .toBeInTheDocument();
-  await expect.element(page.getByText("Остаток: 7 м")).toBeInTheDocument();
+  await expect.element(page.getByText("7 м")).toBeInTheDocument();
   await expect(viewport()).toMatchScreenshot();
 });
 
@@ -67,9 +67,7 @@ test("renders the variant card page", async () => {
       page.getByRole("heading", { name: "Вариант Доска 100x20", level: 1 }),
     )
     .toBeInTheDocument();
-  await expect
-    .element(page.getByText("Количество: 2.5 м · Остаток: 2.5 м"))
-    .toBeInTheDocument();
+  await expect.element(page.getByText("2.5 м").first()).toBeInTheDocument();
   await expect(viewport()).toMatchScreenshot();
 });
 

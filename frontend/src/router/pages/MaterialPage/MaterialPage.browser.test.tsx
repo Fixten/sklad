@@ -160,7 +160,7 @@ test("rounds stock to three decimals on the card", async () => {
   const screen = await renderPage();
   await switchLevel(screen, "Варианты");
 
-  await expect.element(screen.getByText("Остаток: 0.3 м")).toBeInTheDocument();
+  await expect.element(screen.getByText("0.3 м")).toBeInTheDocument();
 });
 
 test("reports rejected supplies with an error toast", async () => {
@@ -180,9 +180,6 @@ test("reports rejected supplies with an error toast", async () => {
     .element(screen.getByText("Не удалось загрузить данные"))
     .toBeVisible();
   expect(screen.getByText("Не удалось загрузить данные").all()).toHaveLength(1);
-  await expect
-    .element(screen.getByText("Остаток: нет данных").first())
-    .not.toBeInTheDocument();
 });
 
 test("filters materials by own name", async () => {
@@ -289,7 +286,7 @@ test("hides supply cards and buttons on the variant page when supply is disabled
     )
     .toBeInTheDocument();
   await expect
-    .element(screen.getByText("Количество: 4.5 м · Остаток: 4.5 м"))
+    .element(screen.getByText("Доска для пола"))
     .not.toBeInTheDocument();
   await expect
     .element(screen.getByRole("button", { name: "Поставки" }))
@@ -327,7 +324,7 @@ test("says there are no active supplies when all variant supplies are hidden", a
     .element(screen.getByText("Нет активных поставок"))
     .toBeInTheDocument();
   await expect
-    .element(screen.getByText("Количество: 4.5 м · Остаток: 4.5 м"))
+    .element(screen.getByText("Доска для пола"))
     .not.toBeInTheDocument();
 });
 

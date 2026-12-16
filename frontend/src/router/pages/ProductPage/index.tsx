@@ -5,9 +5,10 @@ import useProductTemplateData from "@/features/ProductTemplate/useProductTemplat
 import PageLayout from "@/layout/PageLayout";
 import { formatAmount } from "@/lib/amount";
 import CardGrid from "@/router/pages/ProductTemplatePage/Catalog/CardGrid";
-import CatalogCard from "@/router/pages/ProductTemplatePage/Catalog/CatalogCard";
 import pathsRouter from "@/router/paths.router";
+import CatalogCard from "@ui/CatalogCard";
 import CommandPalette from "@ui/CommandPalette";
+import Fact from "@ui/Fact";
 import Typography from "@ui/Typography";
 
 import ProductCardActions from "./ProductCardActions";
@@ -63,16 +64,18 @@ export default function ProductPage() {
               actions={<ProductCardActions id={item.id} />}
               content={
                 <>
-                  <Typography variant="caption">
-                    {item.created_at.slice(0, 10)}
-                  </Typography>
-                  <Typography variant="caption">{item.status}</Typography>
+                  <Fact label="Дата" value={item.created_at.slice(0, 10)} />
+                  <Fact label="Статус" value={item.status} />
                   {item.cost ? (
-                    <Typography variant="caption">
-                      Стоимость: {formatAmount(item.cost.total_cost)} ₽
-                    </Typography>
+                    <Fact
+                      label="Стоимость"
+                      value={`${formatAmount(item.cost.total_cost)} ₽`}
+                    />
                   ) : (
-                    <Typography variant="caption">
+                    <Typography
+                      variant="caption"
+                      className="text-muted-foreground"
+                    >
                       Стоимость не рассчитана
                     </Typography>
                   )}

@@ -8,11 +8,11 @@ import useMaterialData, {
 import useMaterialTypeData from "@/features/MaterialType/useMaterialType";
 import useVariantData from "@/features/Variant/useVariant";
 import pathsRouter from "@/router/paths.router";
+import CatalogCard from "@ui/CatalogCard";
 import EntityActions from "@ui/EntityActions";
 import { toastSuccess } from "@ui/Toast";
 
 import CardGrid from "../CardGrid";
-import CatalogCard from "../CatalogCard";
 import MaterialCardContent from "../CatalogCard/MaterialCardContent";
 
 interface Props {

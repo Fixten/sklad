@@ -94,12 +94,13 @@ test("renders template cards with summary and hours", async () => {
     .element(screen.getByText("Доска сосна - Доска 100x20, Болт - Саморез 35"))
     .toBeInTheDocument();
   await expect
-    .element(screen.getByText("Ожидаемые часы: 2.5"))
+    .element(screen.getByText("Ожидаемые часы").first())
     .toBeInTheDocument();
+  await expect.element(screen.getByText("2.5").first()).toBeInTheDocument();
 
   await expect.element(screen.getByText("Полка")).toBeInTheDocument();
   await expect
-    .element(screen.getByText("Ожидаемые часы: не указано"))
+    .element(screen.getByText("не указано").first())
     .toBeInTheDocument();
 });
 

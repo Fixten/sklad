@@ -11,14 +11,15 @@ import useProductTemplateData, {
 import useVariantData from "@/features/Variant/useVariant";
 import summarizeNames from "@/lib/summarizeNames";
 import pathsRouter from "@/router/paths.router";
+import CatalogCard from "@ui/CatalogCard";
 import EntityActions from "@ui/EntityActions";
+import Fact from "@ui/Fact";
 import { CopyIcon } from "@ui/Icon";
 import IconButton from "@ui/IconButton";
 import { toastError, toastSuccess } from "@ui/Toast";
 import Typography from "@ui/Typography";
 
 import CardGrid from "../CardGrid";
-import CatalogCard from "../CatalogCard";
 
 interface Props {
   query: string;
@@ -187,11 +188,14 @@ export default function TemplateCards(props: Props) {
             content={
               <>
                 {summary ? (
-                  <Typography variant="caption">{summary}</Typography>
+                  <Typography
+                    variant="caption"
+                    className="text-muted-foreground"
+                  >
+                    {summary}
+                  </Typography>
                 ) : null}
-                <Typography variant="caption">
-                  Ожидаемые часы: {hours ?? "не указано"}
-                </Typography>
+                <Fact label="Ожидаемые часы" value={hours ?? "не указано"} />
               </>
             }
           />

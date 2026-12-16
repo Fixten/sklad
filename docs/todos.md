@@ -15,7 +15,7 @@
 - [x] make ui for square meteres that allows to enter dementions but saves resulting value
 - [x] make optional ui that will allow enter price per piece on supply creation form
 - [x] show supply cards on variant page
-- [] update cards layouts, make it more readable, add visual hierchy. Make it visually navigatable using fonts\colors\spacing.
+- [x] update cards layouts, make it more readable, add visual hierchy. Make it visually navigatable using fonts\colors\spacing.
 - [] on create supply page when its auto filled and material variant is filled make search field filled with the same variant too.
 - [] supply create page gave false positive error on price field, client side.
 - [] add url upload for variant image

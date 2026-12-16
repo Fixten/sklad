@@ -22,16 +22,18 @@ test("renders every supply with its context, quantity, cost, supplier, url and d
     .toBeInTheDocument();
   await expect.element(screen.getByText("Доска для пола")).toBeInTheDocument();
   await expect
-    .element(screen.getByText("Количество: 4.5 м · Остаток: 4.5 м"))
+    .element(screen.getByText("Количество").first())
+    .toBeInTheDocument();
+  await expect.element(screen.getByText("4.5 м").first()).toBeInTheDocument();
+  await expect.element(screen.getByText("Остаток").first()).toBeInTheDocument();
+  await expect
+    .element(screen.getByText("100 ₽ / м").first())
     .toBeInTheDocument();
   await expect
-    .element(screen.getByText("Цена за единицу: 100 ₽ / м"))
+    .element(screen.getByText("Столярный двор").first())
     .toBeInTheDocument();
   await expect
-    .element(screen.getByText("Поставщик: Столярный двор"))
-    .toBeInTheDocument();
-  await expect
-    .element(screen.getByText("Дата: 2026-02-01"))
+    .element(screen.getByText("2026-02-01").first())
     .toBeInTheDocument();
 
   const link = screen.getByRole("link", { name: "Ссылка" });
@@ -43,17 +45,16 @@ test("renders every supply with its context, quantity, cost, supplier, url and d
   await expect
     .element(screen.getByText("Металл · Болт · Саморез 35"))
     .toBeInTheDocument();
+  await expect.element(screen.getByText("10 шт").first()).toBeInTheDocument();
+  await expect.element(screen.getByText("8 шт").first()).toBeInTheDocument();
   await expect
-    .element(screen.getByText("Количество: 10 шт · Остаток: 8 шт"))
+    .element(screen.getByText("10 ₽ / шт").first())
     .toBeInTheDocument();
   await expect
-    .element(screen.getByText("Цена за единицу: 10 ₽ / шт"))
+    .element(screen.getByText("Лесная база").first())
     .toBeInTheDocument();
   await expect
-    .element(screen.getByText("Поставщик: Лесная база"))
-    .toBeInTheDocument();
-  await expect
-    .element(screen.getByText("Дата: 2026-03-15"))
+    .element(screen.getByText("2026-03-15").first())
     .toBeInTheDocument();
   await expect
     .element(screen.getByRole("link", { name: "Доска 100x20" }).first())
@@ -67,7 +68,7 @@ test("filters to one variant with its title, stock and a clear-control", async (
   await expect
     .element(screen.getByRole("heading", { name: "Поставки — Доска 100x20" }))
     .toBeInTheDocument();
-  await expect.element(screen.getByText("Остаток: 7 м")).toBeInTheDocument();
+  await expect.element(screen.getByText("7 м").first()).toBeInTheDocument();
   await expect.element(screen.getByText("Доска для пола")).toBeInTheDocument();
   await expect
     .element(screen.getByRole("link", { name: "Доска 100x20" }).first())
@@ -130,7 +131,7 @@ test("searches supplies by supplier name", async () => {
   await userEvent.type(screen.getByLabelText("Поиск"), "лесная");
 
   await expect
-    .element(screen.getByText("Цена за единицу: 10 ₽ / шт"))
+    .element(screen.getByText("10 ₽ / шт").first())
     .toBeInTheDocument();
   await expect
     .element(screen.getByText("Доска для пола"))
@@ -194,7 +195,7 @@ test("keeps the variant in the create link from an empty filtered list", async (
   const screen = await renderPage(`${pathsRouter.supplies}?variant=101`);
 
   await expect.element(screen.getByText("Поставок нет")).toBeInTheDocument();
-  await expect.element(screen.getByText("Остаток: 0 шт")).toBeInTheDocument();
+  await expect.element(screen.getByText("0 шт").first()).toBeInTheDocument();
   await expect
     .element(screen.getByRole("link", { name: "Добавить поставку" }))
     .toHaveAttribute("href", `${pathsRouter.supply}?variant=101`);

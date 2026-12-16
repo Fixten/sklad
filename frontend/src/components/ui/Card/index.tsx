@@ -20,7 +20,7 @@ interface Props {
 
 export default function Card(props: Props) {
   return (
-    <BaseCard>
+    <BaseCard className={props.hidden ? "opacity-60" : undefined}>
       <CardHeader>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <Typography variant="title">
@@ -28,7 +28,7 @@ export default function Card(props: Props) {
               <Link
                 to={props.titleTo}
                 unstyled
-                className="focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="hover:text-primary hover:decoration-primary hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 {props.title}
               </Link>

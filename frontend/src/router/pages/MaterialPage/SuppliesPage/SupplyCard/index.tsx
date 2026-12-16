@@ -5,7 +5,8 @@ import { formatUnitCost } from "@/features/Supply/supplyFormRules";
 import { UnitShortLabels } from "@/features/units";
 import { formatAmount } from "@/lib/amount";
 import { formatLocalDate } from "@/lib/date";
-import CatalogCard from "@/router/pages/MaterialPage/Catalog/CatalogCard";
+import CatalogCard from "@ui/CatalogCard";
+import Fact from "@ui/Fact";
 import { ExternalLink } from "@ui/Link";
 import Typography from "@ui/Typography";
 
@@ -38,32 +39,43 @@ export default function SupplyCard(props: Props) {
       content={
         <>
           {contextNames ? (
-            <Typography variant="caption">{contextNames}</Typography>
-          ) : null}
-          <Typography variant="caption">
-            {`Количество: ${String(props.supply.quantity)} ${UnitShortLabels[props.context.unit]} · Остаток: ${String(props.supply.remaining_quantity)} ${UnitShortLabels[props.context.unit]}`}
-          </Typography>
-          <Typography variant="caption">
-            {`Цена за единицу: ${formatUnitCost(props.supply.unit_purchase_cost, props.context.unit)}`}
-          </Typography>
-          {props.showPurchasePrice ? (
-            <Typography variant="caption">
-              {`Цена закупки, всего: ${formatAmount(props.supply.purchase_price)} ₽`}
+            <Typography variant="caption" className="text-muted-foreground">
+              {contextNames}
             </Typography>
+          ) : null}
+          <Fact
+            label="Количество"
+            value={`${String(props.supply.quantity)} ${UnitShortLabels[props.context.unit]}`}
+          />
+          <Fact
+            label="Остаток"
+            value={`${String(props.supply.remaining_quantity)} ${UnitShortLabels[props.context.unit]}`}
+          />
+          <Fact
+            label="Цена за единицу"
+            value={formatUnitCost(
+              props.supply.unit_purchase_cost,
+              props.context.unit,
+            )}
+          />
+          {props.showPurchasePrice ? (
+            <Fact
+              label="Цена закупки, всего"
+              value={`${formatAmount(props.supply.purchase_price)} ₽`}
+            />
           ) : null}
           {props.context.supplier ? (
-            <Typography variant="caption">
-              {`Поставщик: ${props.context.supplier.name}`}
-            </Typography>
+            <Fact label="Поставщик" value={props.context.supplier.name} />
           ) : null}
           {props.supply.url ? (
-            <ExternalLink href={props.supply.url} className="type-caption">
+            <ExternalLink
+              href={props.supply.url}
+              className="type-caption self-start"
+            >
               Ссылка
             </ExternalLink>
           ) : null}
-          <Typography variant="caption">
-            {`Дата: ${formatLocalDate(props.supply.created_at)}`}
-          </Typography>
+          <Fact label="Дата" value={formatLocalDate(props.supply.created_at)} />
         </>
       }
     />

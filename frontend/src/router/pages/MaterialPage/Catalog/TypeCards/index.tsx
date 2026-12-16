@@ -7,11 +7,11 @@ import useMaterialTypeData, {
   useMaterialTypesMutations,
 } from "@/features/MaterialType/useMaterialType";
 import pathsRouter from "@/router/paths.router";
+import CatalogCard from "@ui/CatalogCard";
 import EntityActions from "@ui/EntityActions";
 import { toastSuccess } from "@ui/Toast";
 
 import CardGrid from "../CardGrid";
-import CatalogCard from "../CatalogCard";
 import TypeCardContent from "../CatalogCard/TypeCardContent";
 
 interface Props {

@@ -7,6 +7,7 @@ import { UnitShortLabels } from "@/features/units";
 import type { VariantModel } from "@/features/Variant/Variant.model";
 import { formatLocalDate } from "@/lib/date";
 import { AddSupplyActionButton, SuppliesActionButton } from "@ui/ActionButtons";
+import Fact from "@ui/Fact";
 import Typography from "@ui/Typography";
 import VariantPhoto from "@ui/VariantPhoto";
 
@@ -38,15 +39,19 @@ export default function VariantCardContent(props: Props) {
         />
         <div className="flex flex-col gap-2">
           {context ? (
-            <Typography variant="caption">{context}</Typography>
-          ) : null}
-          <Typography variant="caption">
-            Остаток: {stock} {UnitShortLabels[props.variant.unit]}
-          </Typography>
-          {props.lastSupply ? (
-            <Typography variant="caption">
-              {`Последняя поставка: ${formatLocalDate(props.lastSupply)}`}
+            <Typography variant="caption" className="text-muted-foreground">
+              {context}
             </Typography>
+          ) : null}
+          <Fact
+            label="Остаток"
+            value={`${String(stock)} ${UnitShortLabels[props.variant.unit]}`}
+          />
+          {props.lastSupply ? (
+            <Fact
+              label="Последняя поставка"
+              value={formatLocalDate(props.lastSupply)}
+            />
           ) : null}
         </div>
       </div>

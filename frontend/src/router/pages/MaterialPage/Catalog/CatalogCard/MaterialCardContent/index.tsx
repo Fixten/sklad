@@ -1,6 +1,7 @@
 import type { MaterialTypeModel } from "@/features/MaterialType/MaterialType.model";
 import type { VariantModel } from "@/features/Variant/Variant.model";
 import summarizeNames from "@/lib/summarizeNames";
+import Fact from "@ui/Fact";
 import Typography from "@ui/Typography";
 
 interface Props {
@@ -15,12 +16,16 @@ export default function MaterialCardContent(props: Props) {
   return (
     <>
       {props.type ? (
-        <Typography variant="caption">{props.type.name}</Typography>
+        <Typography variant="caption" className="text-muted-foreground">
+          {props.type.name}
+        </Typography>
       ) : null}
-      <Typography variant="caption">
-        Варианты: {props.variants.length}
-      </Typography>
-      {summary ? <Typography variant="caption">{summary}</Typography> : null}
+      <Fact label="Варианты" value={props.variants.length} />
+      {summary ? (
+        <Typography variant="caption" className="text-muted-foreground">
+          {summary}
+        </Typography>
+      ) : null}
     </>
   );
 }
