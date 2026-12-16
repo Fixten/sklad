@@ -14,6 +14,11 @@ const openMaterial = async () => {
   await userEvent.click(screen.getByRole("link", { name: "Доска сосна" }));
 };
 
+const switchLevel = async (level: string) => {
+  await userEvent.click(screen.getByRole("combobox", { name: "Уровень" }));
+  await userEvent.click(screen.getByRole("option", { name: level }));
+};
+
 const meta = {
   component: MaterialPage,
   decorators: [
@@ -50,6 +55,14 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+export const Variants: Story = {
+  play: () => switchLevel("Варианты"),
+};
+
+export const Types: Story = {
+  play: () => switchLevel("Типы"),
+};
 
 export const CardPage: Story = {
   play: openMaterial,
