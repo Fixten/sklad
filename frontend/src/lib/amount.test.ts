@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseAmount } from "./amount";
+import { formatQuantity, parseAmount } from "./amount";
 
 describe("parseAmount", () => {
   it("parses plain numbers", () => {
@@ -37,5 +37,12 @@ describe("parseAmount", () => {
 
   it("keeps the sign", () => {
     expect(parseAmount("-1,5")).toBe(-1.5);
+  });
+});
+
+describe("formatQuantity", () => {
+  it("keeps up to three fraction digits for quantities", () => {
+    expect(formatQuantity(1.234)).toBe("1,234");
+    expect(formatQuantity(2)).toBe("2");
   });
 });

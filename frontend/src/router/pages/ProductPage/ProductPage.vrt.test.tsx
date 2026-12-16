@@ -3,6 +3,7 @@ import { page } from "vitest/browser";
 
 import pathsRouter from "@/router/paths.router";
 
+import { productItem } from "./catalogFixtures";
 import ProductCardPage from "./ProductCardPage";
 import CreateProductForm from "./ProductForm/CreateProductForm";
 import { catalogFixtures, renderPage, stubPageApi } from "./testHarness";
@@ -37,7 +38,7 @@ test("renders the product list with no search matches", async () => {
   await expect(viewport()).toMatchScreenshot();
 });
 
-test("renders template detail with materials", async () => {
+test("renders product detail with units", async () => {
   stubPageApi(catalogFixtures);
   await renderPage(
     <ProductCardPage />,
@@ -48,13 +49,29 @@ test("renders template detail with materials", async () => {
   await expect
     .element(page.getByRole("heading", { name: "Табурет", level: 1 }))
     .toBeInTheDocument();
+  await expect.element(page.getByText("Доска 100x20")).toBeInTheDocument();
+  await expect.element(page.getByText("2026-01-05")).toBeInTheDocument();
+  await expect(viewport()).toMatchScreenshot();
+});
+
+test("renders product detail without units", async () => {
+  stubPageApi(catalogFixtures);
+  await renderPage(
+    <ProductCardPage />,
+    pathsRouter.product,
+    `${pathsRouter.products}/2`,
+  );
+
   await expect
-    .element(page.getByText("Доска сосна - Доска 100x20"))
+    .element(page.getByRole("heading", { name: "Полка", level: 1 }))
+    .toBeInTheDocument();
+  await expect
+    .element(page.getByText("Экземпляров пока нет"))
     .toBeInTheDocument();
   await expect(viewport()).toMatchScreenshot();
 });
 
-test("renders template detail with hidden-deleted variant", async () => {
+test("renders product detail with hidden-deleted variant", async () => {
   stubPageApi({
     ...catalogFixtures,
     templates: [
@@ -81,12 +98,54 @@ test("renders template detail with hidden-deleted variant", async () => {
     .element(page.getByRole("heading", { name: "Стул", level: 1 }))
     .toBeInTheDocument();
   await expect
-    .element(page.getByText("Доска сосна - Скрытый вариант (Скрыто)"))
+    .element(page.getByText("Скрытый вариант (Скрыто)"))
     .toBeInTheDocument();
   await expect(viewport()).toMatchScreenshot();
 });
 
-test("renders template not found", async () => {
+test("renders archived product detail with readable units", async () => {
+  stubPageApi({
+    ...catalogFixtures,
+    templates: [
+      ...catalogFixtures.templates,
+      {
+        id: 4,
+        name: "Архивный стенд",
+        description: "Архивное изделие",
+        production_instructions: null,
+        drawing_description: null,
+        expected_production_work_hours: 1,
+        development_work_hours: null,
+        materials: [],
+        created_at: "2026-01-01T00:00:00.000Z",
+        deleted_at: "2026-01-02T00:00:00.000Z",
+      },
+    ],
+    items: [
+      ...catalogFixtures.items,
+      productItem(5, 4, "In stock", "2026-02-01T12:00:00.000Z"),
+    ],
+  });
+  await renderPage(
+    <ProductCardPage />,
+    pathsRouter.product,
+    `${pathsRouter.products}/4`,
+  );
+
+  await expect
+    .element(page.getByRole("heading", { name: "Архивный стенд", level: 1 }))
+    .toBeInTheDocument();
+  await expect
+    .element(page.getByRole("button", { name: "Переименовать" }))
+    .toBeInTheDocument();
+  await expect
+    .element(page.getByRole("button", { name: "Восстановить" }))
+    .toBeInTheDocument();
+  await expect.element(page.getByText("2026-02-01")).toBeInTheDocument();
+  await expect(viewport()).toMatchScreenshot();
+});
+
+test("renders product not found", async () => {
   stubPageApi(catalogFixtures);
   await renderPage(
     <ProductCardPage />,

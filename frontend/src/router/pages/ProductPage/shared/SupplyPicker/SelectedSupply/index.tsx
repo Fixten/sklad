@@ -1,6 +1,6 @@
 import type { SupplyModel } from "@/features/Supply/Supply.model";
 import { UnitShortLabels } from "@/features/units";
-import { formatAmount } from "@/lib/amount";
+import { formatQuantity } from "@/lib/amount";
 import { ChevronDown, ChevronUp, Trash2 } from "@ui/Icon";
 import IconButton from "@ui/IconButton";
 import Typography from "@ui/Typography";
@@ -24,7 +24,7 @@ export default function SelectedSupply(props: Props) {
     : `Поставка #${props.id}`;
   const takeLabel =
     props.supply && props.take !== undefined
-      ? ` — спишется ${formatAmount(props.take)} из ${formatAmount(props.supply.remaining_quantity)} ${UnitShortLabels[props.supply.unit]}`
+      ? ` — спишется ${formatQuantity(props.take)} из ${formatQuantity(props.supply.remaining_quantity)} ${UnitShortLabels[props.supply.unit]}`
       : "";
   const position = props.index + 1;
 

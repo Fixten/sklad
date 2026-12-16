@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 import pathsRouter from "@/router/paths.router";
 import { errorResponse, stubRoutes } from "@/test/apiStub.vitest";
 
+import { productItem } from "./catalogFixtures";
 import ProductCardPage from "./ProductCardPage";
 import {
   catalogFixtures,
@@ -184,7 +185,7 @@ test("search shows empty result message", async () => {
     .toBeInTheDocument();
 });
 
-test("template page shows all fields and materials", async () => {
+test("product page shows stock, hours and recipe rows", async () => {
   stubPageApi(catalogFixtures);
   const screen = await renderPage(
     <ProductCardPage />,
@@ -195,24 +196,77 @@ test("template page shows all fields and materials", async () => {
   await expect
     .element(screen.getByRole("heading", { name: "Табурет" }))
     .toBeInTheDocument();
+  await expect.element(screen.getByText("В наличии: 2")).toBeInTheDocument();
   await expect.element(screen.getByText("Простой табурет")).toBeInTheDocument();
   await expect
     .element(screen.getByText("Собрать по инструкции"))
     .toBeInTheDocument();
   await expect.element(screen.getByText("Чертёж 1")).toBeInTheDocument();
   await expect.element(screen.getByText("2.5")).toBeInTheDocument();
-  await expect.element(screen.getByText("1")).toBeInTheDocument();
   await expect
-    .element(screen.getByText("Доска сосна - Доска 100x20"))
+    .element(screen.getByText(/Часы разработки информационные/))
     .toBeInTheDocument();
+  await expect.element(screen.getByText("Доска 100x20")).toBeInTheDocument();
+  await expect.element(screen.getByText("Доска сосна")).toBeInTheDocument();
   await expect.element(screen.getByText("2 м")).toBeInTheDocument();
-  await expect
-    .element(screen.getByText("Болт - Саморез 35"))
-    .toBeInTheDocument();
+  await expect.element(screen.getByText("Саморез 35")).toBeInTheDocument();
+  await expect.element(screen.getByText("Болт")).toBeInTheDocument();
   await expect.element(screen.getByText("4 шт")).toBeInTheDocument();
 });
 
-test("template page shows absent hours and no materials", async () => {
+test("product page lists units newest first with origin, status and cost", async () => {
+  stubPageApi(catalogFixtures);
+  const screen = await renderPage(
+    <ProductCardPage />,
+    pathsRouter.product,
+    `${pathsRouter.products}/1`,
+  );
+
+  await expect.element(screen.getByText("30 ₽")).toBeInTheDocument();
+  await expect
+    .element(screen.getByText("Произведён").first())
+    .toBeInTheDocument();
+  await expect.element(screen.getByText("Существующий")).toBeInTheDocument();
+  await expect
+    .element(screen.getByText("In stock").first())
+    .toBeInTheDocument();
+  expect(
+    screen
+      .getByTestId("unit-date")
+      .elements()
+      .map((element) => element.textContent),
+  ).toEqual(["2026-01-05", "2026-01-03", "2026-01-01"]);
+  await expect
+    .element(screen.getByRole("link", { name: /2026-01-05/ }))
+    .toHaveAttribute("href", `${pathsRouter.products}/units/1`);
+});
+
+test("product page links to making and recording a unit", async () => {
+  stubPageApi(catalogFixtures);
+  const screen = await renderPage(
+    <ProductCardPage />,
+    pathsRouter.product,
+    `${pathsRouter.products}/1`,
+  );
+
+  await expect
+    .element(screen.getByRole("link", { name: "Сделать" }))
+    .toHaveAttribute("href", `${pathsRouter.products}/new/1`);
+  await expect
+    .element(screen.getByRole("link", { name: "Добавить существующее" }))
+    .toHaveAttribute("href", `${pathsRouter.products}/new/1`);
+  await expect
+    .element(screen.getByRole("button", { name: "Редактировать" }))
+    .toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("button", { name: "Дублировать" }))
+    .toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("button", { name: "Удалить" }))
+    .toBeInTheDocument();
+});
+
+test("product page shows absent hours and no materials or units", async () => {
   stubPageApi(catalogFixtures);
   const screen = await renderPage(
     <ProductCardPage />,
@@ -223,14 +277,18 @@ test("template page shows absent hours and no materials", async () => {
   await expect
     .element(screen.getByRole("heading", { name: "Полка" }))
     .toBeInTheDocument();
+  await expect.element(screen.getByText("В наличии: 0")).toBeInTheDocument();
   const notSpecified = screen.getByText("не указано");
   await expect.element(notSpecified.first()).toBeInTheDocument();
   await expect
     .element(screen.getByText("Материалы не добавлены"))
     .toBeInTheDocument();
+  await expect
+    .element(screen.getByText("Экземпляров пока нет"))
+    .toBeInTheDocument();
 });
 
-test("template page shows deleted variant by name", async () => {
+test("product page shows deleted variant by name", async () => {
   stubPageApi({
     ...catalogFixtures,
     templates: [
@@ -254,12 +312,12 @@ test("template page shows deleted variant by name", async () => {
   );
 
   await expect
-    .element(screen.getByText("Доска сосна - Скрытый вариант (Скрыто)"))
+    .element(screen.getByText("Скрытый вариант (Скрыто)"))
     .toBeInTheDocument();
   await expect.element(screen.getByText("2 шт")).toBeInTheDocument();
 });
 
-test("unknown template shows not found", async () => {
+test("unknown product shows not found", async () => {
   stubPageApi(catalogFixtures);
   const screen = await renderPage(
     <ProductCardPage />,
@@ -270,6 +328,23 @@ test("unknown template shows not found", async () => {
   await expect
     .element(screen.getByRole("heading", { name: "Запись не найдена" }))
     .toBeInTheDocument();
+});
+
+test("deletes product from its page and returns to the list", async () => {
+  stubPageApi(catalogFixtures);
+  const screen = await renderPage(
+    <ProductCardPage />,
+    pathsRouter.product,
+    `${pathsRouter.products}/2`,
+  );
+
+  await screen.getByRole("button", { name: "Удалить" }).click();
+  await screen.getByRole("button", { name: "Да" }).click();
+
+  await expect.element(screen.getByText("Удалено")).toBeInTheDocument();
+  await expect
+    .poll(() => screen.router.state.location.pathname)
+    .toBe(pathsRouter.products);
 });
 
 test("deletes product from card and shows removed toast", async () => {
@@ -344,7 +419,7 @@ test("reveals archived products and restores from card", async () => {
   await expect.element(screen.getByText("Восстановлено")).toBeInTheDocument();
 });
 
-test("hidden template page offers rename and restore only", async () => {
+test("hidden product page offers rename and restore only and keeps units readable", async () => {
   stubPageApi({
     ...catalogFixtures,
     templates: [
@@ -361,6 +436,7 @@ test("hidden template page offers rename and restore only", async () => {
         deleted_at: "2026-01-02T00:00:00.000Z",
       },
     ],
+    items: [productItem(5, 3, "In stock", "2026-02-01T12:00:00.000Z")],
   });
   const screen = await renderPage(
     <ProductCardPage />,
@@ -371,6 +447,7 @@ test("hidden template page offers rename and restore only", async () => {
   await expect
     .element(screen.getByRole("heading", { name: "Скрытый шаблон" }))
     .toBeInTheDocument();
+  await expect.element(screen.getByText("2026-02-01")).toBeInTheDocument();
   await expect
     .element(screen.getByRole("button", { name: "Переименовать" }))
     .toBeInTheDocument();
@@ -379,6 +456,12 @@ test("hidden template page offers rename and restore only", async () => {
     .toBeInTheDocument();
   await expect
     .element(screen.getByRole("button", { name: "Редактировать" }))
+    .not.toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("link", { name: "Сделать" }))
+    .not.toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("link", { name: "Добавить существующее" }))
     .not.toBeInTheDocument();
   await expect
     .element(screen.getByRole("button", { name: "Дублировать" }))

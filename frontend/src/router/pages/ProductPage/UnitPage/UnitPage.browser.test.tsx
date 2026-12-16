@@ -1,6 +1,5 @@
 import { expect, test } from "vitest";
 
-import pathsRouter from "@/router/paths.router";
 import { errorResponse, stubRoutes } from "@/test/apiStub.vitest";
 
 import { recordExistingItem } from "./detailFixtures";
@@ -33,6 +32,49 @@ test("shows no calculated cost for a recorded existing item", async () => {
   await expect
     .element(screen.getByText("Стоимость не рассчитана"))
     .toBeInTheDocument();
+  await expect
+    .element(screen.getByText("Стоимость материалов: 0 ₽"))
+    .not.toBeInTheDocument();
+  await expect.element(screen.getByText("Итого: 0 ₽")).not.toBeInTheDocument();
+});
+
+test("shows recorded inputs, origin and status for a produced unit", async () => {
+  stubDetailPageApi();
+  const screen = await renderDetailPage();
+
+  await expect
+    .element(screen.getByRole("heading", { name: "Табурет" }))
+    .toBeInTheDocument();
+  await expect.element(screen.getByText("2026-01-02")).toBeInTheDocument();
+  await expect.element(screen.getByText("Произведён")).toBeInTheDocument();
+  await expect.element(screen.getByText("In stock")).toBeInTheDocument();
+  expect(screen.getByRole("combobox").elements()).toHaveLength(0);
+  await expect.element(screen.getByText("Заметка")).toBeInTheDocument();
+  await expect.element(screen.getByText("Замена ножек")).toBeInTheDocument();
+  await expect
+    .element(screen.getByText("Доска сосна - Доска 100x20"))
+    .toBeInTheDocument();
+  await expect.element(screen.getByText("2 м")).toBeInTheDocument();
+});
+
+test("shows consumed supplies for each produced material row", async () => {
+  stubDetailPageApi();
+  const screen = await renderDetailPage();
+
+  await expect
+    .element(screen.getByText("Поставка #200: 1,5 м"))
+    .toBeInTheDocument();
+  await expect
+    .element(screen.getByText("Поставка #201: 0,5 м"))
+    .toBeInTheDocument();
+});
+
+test("shows no supplies for a recorded existing unit", async () => {
+  stubDetailPageApi({ item: recordExistingItem });
+  const screen = await renderDetailPage(2);
+
+  await expect.element(screen.getByText("Существующий")).toBeInTheDocument();
+  await expect.element(screen.getByText(/Поставка/)).not.toBeInTheDocument();
   await expect.element(screen.getByText("Итого: 0 ₽")).not.toBeInTheDocument();
 });
 
@@ -68,7 +110,7 @@ test("produce edit posts the changed material quantity", async () => {
   const request = requests.find((row) => row.method === "PATCH");
   expect(request?.body).toEqual({
     materials: [
-      { material_variant_id: 100, actual_quantity: 3, supply_ids: [200] },
+      { material_variant_id: 100, actual_quantity: 3, supply_ids: [200, 201] },
     ],
   });
 });
@@ -138,12 +180,12 @@ test("delete failure keeps the item on its page", async () => {
   await screen.getByRole("button", { name: "Да" }).click();
 
   await expect
-    .element(screen.getByText("Не удалось удалить изделие"))
+    .element(screen.getByText("Не удалось удалить экземпляр"))
     .toBeInTheDocument();
-  expect(screen.router.state.location.pathname).not.toBe(pathsRouter.products);
+  expect(screen.router.state.location.pathname).toBe("/products/units/1");
 });
 
-test("confirmed delete sends DELETE and returns to the product list", async () => {
+test("confirmed delete sends DELETE and returns to the product page", async () => {
   const requests = stubDetailPageApi();
   const screen = await renderDetailPage(1, requests);
 
@@ -152,7 +194,7 @@ test("confirmed delete sends DELETE and returns to the product list", async () =
 
   await expect
     .poll(() => screen.router.state.location.pathname)
-    .toBe(pathsRouter.products);
+    .toBe("/products/10");
   expect(
     requests.some(
       (row) => row.method === "DELETE" && row.path === "/api/product/items/1",

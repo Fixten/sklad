@@ -9,13 +9,16 @@ import useSupplyData from "@/features/Supply/useSupply";
 import { UnitShortLabels } from "@/features/units";
 import useVariantData from "@/features/Variant/useVariant";
 import PageLayout from "@/layout/PageLayout";
-import { formatAmount } from "@/lib/amount";
+import { formatAmount, formatQuantity } from "@/lib/amount";
 import { formatLocalDate } from "@/lib/date";
 import { EditActionButton } from "@ui/ActionButtons";
 import EntityActions from "@ui/EntityActions";
 import InlineError from "@ui/InlineError";
 import { Spinner } from "@ui/Spinner";
 import Typography from "@ui/Typography";
+
+import { supplyLabel } from "../shared/SupplyPicker/labels";
+import { unitOriginLabel } from "../shared/unitLabels";
 
 import ProductItemEditForm from "./EditForm";
 import Field from "./Field";
@@ -31,7 +34,10 @@ export default function UnitPage() {
   const materials = useMaterialData();
   const variants = useVariantData();
   const supplies = useSupplyData({});
-  const deleteItem = useDeleteProductItem(itemId);
+  const deleteItem = useDeleteProductItem(
+    itemId,
+    detail.data?.product_template_id,
+  );
   const [editing, setEditing] = useState(false);
   const notFound =
     detail.error instanceof ApiError && detail.error.status === 404;
@@ -64,9 +70,12 @@ export default function UnitPage() {
   const item = detail.data;
   const template =
     templates.getMap().get(item.product_template_id)?.name ??
-    `Шаблон #${String(item.product_template_id)}`;
+    `Изделие #${String(item.product_template_id)}`;
   const variantMap = variants.getMap();
   const materialMap = materials.getMap();
+  const supplyMap = new Map(
+    supplies.getAllData().map((supply) => [supply.id, supply]),
+  );
 
   if (editing) {
     return (
@@ -99,6 +108,7 @@ export default function UnitPage() {
       }
     >
       <Field label="Дата создания" value={formatLocalDate(item.created_at)} />
+      <Field label="Происхождение" value={unitOriginLabel(item)} />
       <Field label="Статус" value={item.status} />
       <Field
         label="Часы производства"
@@ -132,14 +142,32 @@ export default function UnitPage() {
                   `Вариант #${String(row.material_variant_id)}`);
 
             return (
-              <div
-                key={row.id}
-                className="flex items-baseline justify-between gap-4"
-              >
-                <Typography>{name}</Typography>
-                <Typography variant="data">
-                  {`${String(row.actual_quantity)} ${UnitShortLabels[row.unit]}`}
-                </Typography>
+              <div key={row.id} className="flex flex-col gap-1">
+                <div className="flex items-baseline justify-between gap-4">
+                  <Typography>{name}</Typography>
+                  <Typography variant="data">
+                    {`${String(row.actual_quantity)} ${UnitShortLabels[row.unit]}`}
+                  </Typography>
+                </div>
+                {item.is_recorded_existing
+                  ? null
+                  : row.consumptions.map((consumption) => {
+                      const supply = supplyMap.get(consumption.supply_id);
+                      const label = supply
+                        ? supplyLabel(supply)
+                        : `Поставка #${String(consumption.supply_id)}`;
+                      const quantity = `${formatQuantity(consumption.consumed_quantity)} ${UnitShortLabels[row.unit]}`;
+
+                      return (
+                        <Typography
+                          key={consumption.id}
+                          variant="caption"
+                          className="text-muted-foreground"
+                        >
+                          {`${label}: ${quantity}`}
+                        </Typography>
+                      );
+                    })}
               </div>
             );
           })
@@ -150,7 +178,7 @@ export default function UnitPage() {
         <Typography variant="caption" className="text-muted-foreground">
           Стоимость
         </Typography>
-        {item.cost ? (
+        {!item.is_recorded_existing && item.cost ? (
           <>
             <Typography variant="data">
               {`Стоимость материалов: ${formatAmount(item.cost.material_cost)} ₽`}

@@ -27,16 +27,22 @@ export const renderPage = async (
     defaultOptions: { queries: { retry: false, gcTime: 0 } },
   });
 
-  const router = createMemoryRouter([{ path, element }], {
-    initialEntries: [initialEntry],
-  });
+  const router = createMemoryRouter(
+    [
+      { path, element },
+      { path: "*", element: <div>Другая страница</div> },
+    ],
+    { initialEntries: [initialEntry] },
+  );
 
-  return render(
+  const screen = await render(
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
       <Toaster />
     </QueryClientProvider>,
   );
+
+  return Object.assign(screen, { router });
 };
 
 export type Page = Awaited<ReturnType<typeof renderPage>>;

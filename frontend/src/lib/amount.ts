@@ -2,6 +2,10 @@ const amountFormat = new Intl.NumberFormat("ru-RU", {
   maximumFractionDigits: 2,
 });
 
+const quantityFormat = new Intl.NumberFormat("ru-RU", {
+  maximumFractionDigits: 3,
+});
+
 const whitespace = /[\s\u00a0\u202f]/g;
 const separators = /[.,]/g;
 
@@ -32,3 +36,6 @@ export const parseAmount = (raw: string): number | null => {
 
 export const formatAmount = (value: number) =>
   amountFormat.format(value).replace(/[\u00a0\u202f]/g, " ");
+
+export const formatQuantity = (value: number) =>
+  quantityFormat.format(value).replace(/[\u00a0\u202f]/g, " ");

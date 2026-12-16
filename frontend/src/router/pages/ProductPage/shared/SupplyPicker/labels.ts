@@ -1,6 +1,6 @@
 import type { SupplyModel } from "@/features/Supply/Supply.model";
 import { UnitShortLabels } from "@/features/units";
-import { formatAmount } from "@/lib/amount";
+import { formatQuantity } from "@/lib/amount";
 
 export function supplyLabel(supply: SupplyModel) {
   const description = supply.description?.trim();
@@ -9,5 +9,5 @@ export function supplyLabel(supply: SupplyModel) {
 }
 
 export function remainingLabel(supply: SupplyModel) {
-  return `остаток ${formatAmount(supply.remaining_quantity)} ${UnitShortLabels[supply.unit]}`;
+  return `остаток ${formatQuantity(supply.remaining_quantity)} ${UnitShortLabels[supply.unit]}`;
 }

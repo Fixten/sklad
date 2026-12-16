@@ -16,7 +16,7 @@ it("maps a produced item to edit form values", () => {
       {
         materialVariantId: "100",
         actualQuantity: "2",
-        supplyIds: ["200"],
+        supplyIds: ["200", "201"],
       },
     ],
   });

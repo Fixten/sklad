@@ -23,7 +23,10 @@ export const produceItem: ProductItemDetailModel = {
       material_variant_id: 100,
       unit: "meters",
       actual_quantity: 2,
-      consumptions: [{ id: 1, supply_id: 200, consumed_quantity: 2 }],
+      consumptions: [
+        { id: 1, supply_id: 200, consumed_quantity: 1.5 },
+        { id: 2, supply_id: 201, consumed_quantity: 0.5 },
+      ],
     },
   ],
 };
@@ -39,14 +42,19 @@ export const recordExistingItem: ProductItemDetailModel = {
   additional_cost: 0,
   created_at: "2026-01-03T10:00:00.000Z",
   updated_at: null,
-  cost: null,
+  cost: {
+    material_cost: 0,
+    labor_cost: 0,
+    additional_cost: 0,
+    total_cost: 0,
+  },
   materials: [
     {
       id: 2,
       material_variant_id: 100,
       unit: "meters",
       actual_quantity: 1.5,
-      consumptions: [],
+      consumptions: [{ id: 3, supply_id: 200, consumed_quantity: 1 }],
     },
   ],
 };

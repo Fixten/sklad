@@ -14,10 +14,11 @@ export interface PageFixtures {
   referencedTemplateIds?: number[];
 }
 
-const productItem = (
+export const productItem = (
   id: number,
   productTemplateId: number,
   status: ProductItemModel["status"],
+  createdAt = "2026-01-01T00:00:00.000Z",
 ): ProductItemModel => ({
   id,
   product_template_id: productTemplateId,
@@ -27,7 +28,7 @@ const productItem = (
   modifications: null,
   actual_production_work_hours: 1,
   additional_cost: 0,
-  created_at: "2026-01-01T00:00:00.000Z",
+  created_at: createdAt,
   updated_at: null,
   cost: null,
   materials: [],
@@ -115,10 +116,20 @@ export const catalogFixtures = {
     },
   ],
   items: [
-    productItem(1, 1, "In stock"),
-    productItem(2, 1, "In stock"),
-    productItem(3, 1, "Sold"),
-    productItem(4, 2, "Reserved"),
+    {
+      ...productItem(1, 1, "In stock", "2026-01-05T12:00:00.000Z"),
+      cost: {
+        material_cost: 10,
+        labor_cost: 20,
+        additional_cost: 0,
+        total_cost: 30,
+      },
+    },
+    productItem(2, 1, "In stock", "2026-01-03T12:00:00.000Z"),
+    {
+      ...productItem(3, 1, "Sold", "2026-01-01T12:00:00.000Z"),
+      is_recorded_existing: true,
+    },
   ],
 } satisfies PageFixtures;
 
