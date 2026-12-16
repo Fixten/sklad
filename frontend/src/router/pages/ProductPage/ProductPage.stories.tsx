@@ -52,7 +52,13 @@ export const Empty: Story = {
   beforeEach: () => stubCatalogApi({ ...catalogFixtures, templates: [] }),
 };
 
-export const HiddenList: Story = {
+export const FilteredEmpty: Story = {
+  play: async () => {
+    await userEvent.type(screen.getByLabelText("Поиск"), "нет такого");
+  },
+};
+
+export const ArchivedList: Story = {
   beforeEach: () =>
     stubCatalogApi({
       ...catalogFixtures,
@@ -60,8 +66,8 @@ export const HiddenList: Story = {
         ...catalogFixtures.templates,
         {
           id: 3,
-          name: "Скрытый шаблон",
-          description: "Скрытый",
+          name: "Архивный стенд",
+          description: "Архивный",
           production_instructions: null,
           drawing_description: null,
           expected_production_work_hours: 1,
@@ -74,7 +80,7 @@ export const HiddenList: Story = {
     }),
   play: async () => {
     await userEvent.click(
-      screen.getByRole("button", { name: "Показать скрытые" }),
+      screen.getByRole("button", { name: "Показать архивные" }),
     );
   },
 };

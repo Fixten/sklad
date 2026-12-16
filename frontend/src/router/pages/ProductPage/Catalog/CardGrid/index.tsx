@@ -35,14 +35,14 @@ export default function CardGrid(props: Props) {
             variant="caption"
             className="text-muted-foreground col-span-full py-8 text-center"
           >
-            Шаблонов пока нет
+            Изделий пока нет
           </Typography>
         ))
       : undefined;
 
   return (
     <div
-      data-testid="template-catalog-list"
+      data-testid="product-catalog-list"
       className="grid grid-cols-1 gap-4 sm:grid-cols-2"
     >
       {loadingState ?? errorState ?? emptyState ?? props.children}

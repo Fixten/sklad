@@ -4,6 +4,7 @@ import { generatePath, useNavigate } from "react-router";
 
 import useMaterialData from "@/features/Material/useMaterial";
 import useMaterialTypeData from "@/features/MaterialType/useMaterialType";
+import useProductItemData from "@/features/ProductItem/useProductItem";
 import useProductTemplateData, {
   productTemplateQueryKey,
   useProductTemplateMutations,
@@ -19,18 +20,20 @@ import IconButton from "@ui/IconButton";
 import { toastError, toastSuccess } from "@ui/Toast";
 import Typography from "@ui/Typography";
 
+import productStock, { stockOf } from "../../shared/productStock";
 import CardGrid from "../CardGrid";
 
 interface Props {
   query: string;
-  showHidden: boolean;
-  setHasHidden: (value: boolean) => void;
+  showArchived: boolean;
+  setHasArchived: (value: boolean) => void;
 }
 
 export default function TemplateCards(props: Props) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const templates = useProductTemplateData();
+  const items = useProductItemData();
   const materials = useMaterialData();
   const types = useMaterialTypeData();
   const variants = useVariantData();
@@ -39,6 +42,7 @@ export default function TemplateCards(props: Props) {
   const materialMap = materials.getMap();
   const typeMap = types.getMap();
   const variantMap = variants.getMap();
+  const stock = productStock(items.getAllData());
 
   const query = props.query.trim().toLowerCase();
 
@@ -74,14 +78,19 @@ export default function TemplateCards(props: Props) {
   const matching = templates
     .getAllData()
     .filter((template) => templateSearchText(template).includes(query));
-  const visible = props.showHidden
+  const visible = props.showArchived
     ? matching
     : matching.filter((template) => !template.deleted_at);
 
-  const { setHasHidden } = props;
+  const { setHasArchived } = props;
   useEffect(() => {
-    setHasHidden(matching.some((template) => !!template.deleted_at));
-  }, [matching, setHasHidden]);
+    setHasArchived(matching.some((template) => !!template.deleted_at));
+  }, [matching, setHasArchived]);
+
+  const emptyMessage =
+    templates.getAllData().length === 0 && !query
+      ? "Изделий пока нет"
+      : "Ничего не найдено";
 
   const handleDelete = async (id: number) => {
     try {
@@ -94,24 +103,26 @@ export default function TemplateCards(props: Props) {
       }
       toastSuccess("Удалено");
     } catch {
-      toastError("Не удалось удалить шаблон");
+      toastError("Не удалось удалить изделие");
     }
   };
 
   const handleRestore = (id: number) => {
     restoreMutation.mutate(id, {
       onSuccess: () => toastSuccess("Восстановлено"),
-      onError: () => toastError("Не удалось восстановить шаблон"),
+      onError: () => toastError("Не удалось восстановить изделие"),
     });
   };
 
   const isLoading =
     templates.query.isLoading ||
+    items.query.isLoading ||
     materials.query.isLoading ||
     types.query.isLoading ||
     variants.query.isLoading;
   const isError =
     templates.query.isError ||
+    items.query.isError ||
     materials.query.isError ||
     types.query.isError ||
     variants.query.isError;
@@ -126,24 +137,17 @@ export default function TemplateCards(props: Props) {
           variant="caption"
           className="text-muted-foreground col-span-full py-8 text-center"
         >
-          {query ? "Ничего не найдено" : "Шаблонов пока нет"}
+          {emptyMessage}
         </Typography>
       }
     >
       {visible.map((template) => {
         const names = template.materials
-          .map((row) => {
-            const label = variantLabel(row.material_variant_id);
-            if (!label) return undefined;
-            if (label.materialName) {
-              return `${label.materialName} - ${label.name}`;
-            }
-            return label.name;
-          })
+          .map((row) => variantLabel(row.material_variant_id)?.name)
           .filter((name): name is string => !!name);
         const summary = summarizeNames(names);
         const hours = template.expected_production_work_hours;
-        const hidden = Boolean(template.deleted_at);
+        const archived = Boolean(template.deleted_at);
 
         return (
           <CatalogCard
@@ -153,9 +157,9 @@ export default function TemplateCards(props: Props) {
               id: String(template.id),
             })}
             description={template.description ?? undefined}
-            hidden={hidden}
+            archived={archived}
             actions={
-              hidden ? (
+              archived ? (
                 <EntityActions
                   isHidden
                   onDelete={() => undefined}
@@ -180,7 +184,7 @@ export default function TemplateCards(props: Props) {
                     onDelete={() => handleDelete(template.id)}
                     onRestore={() => undefined}
                     deleteBusy={removeMutation.isPending}
-                    deleteCaption="Если шаблон используется изделиями, он будет скрыт, а не удалён."
+                    deleteCaption="Если у изделия есть экземпляры, оно будет перемещено в архив, а не удалено."
                   />
                 </div>
               )
@@ -196,6 +200,9 @@ export default function TemplateCards(props: Props) {
                   </Typography>
                 ) : null}
                 <Fact label="Ожидаемые часы" value={hours ?? "не указано"} />
+                <Typography variant="caption">
+                  В наличии: {stockOf(stock, template.id)}
+                </Typography>
               </>
             }
           />

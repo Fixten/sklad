@@ -1,16 +1,37 @@
 import type { MaterialModel } from "@/features/Material/Material.model";
 import type { MaterialTypeModel } from "@/features/MaterialType/MaterialType.model";
+import type { ProductItemModel } from "@/features/ProductItem/ProductItem.model";
 import type { ProductTemplateModel } from "@/features/ProductTemplate/ProductTemplate.model";
 import type { VariantModel } from "@/features/Variant/Variant.model";
 import { createApiStub, errorResponse } from "@/test/apiStub";
 
 export interface PageFixtures {
   templates?: ProductTemplateModel[];
+  items?: ProductItemModel[];
   materials?: MaterialModel[];
   types?: MaterialTypeModel[];
   variants?: VariantModel[];
   referencedTemplateIds?: number[];
 }
+
+const productItem = (
+  id: number,
+  productTemplateId: number,
+  status: ProductItemModel["status"],
+): ProductItemModel => ({
+  id,
+  product_template_id: productTemplateId,
+  is_recorded_existing: false,
+  status,
+  notes: null,
+  modifications: null,
+  actual_production_work_hours: 1,
+  additional_cost: 0,
+  created_at: "2026-01-01T00:00:00.000Z",
+  updated_at: null,
+  cost: null,
+  materials: [],
+});
 
 export const catalogFixtures = {
   types: [
@@ -93,10 +114,17 @@ export const catalogFixtures = {
       created_at: "2026-01-01T00:00:00.000Z",
     },
   ],
+  items: [
+    productItem(1, 1, "In stock"),
+    productItem(2, 1, "In stock"),
+    productItem(3, 1, "Sold"),
+    productItem(4, 2, "Reserved"),
+  ],
 } satisfies PageFixtures;
 
 export const pageRoutes = (fixtures: PageFixtures = {}) => {
   const templates = (fixtures.templates ?? []).map((row) => ({ ...row }));
+  const items = (fixtures.items ?? []).map((row) => ({ ...row }));
   const materials = (fixtures.materials ?? []).map((row) => ({ ...row }));
   const types = (fixtures.types ?? []).map((row) => ({ ...row }));
   const variants = (fixtures.variants ?? []).map((row) => ({ ...row }));
@@ -185,6 +213,7 @@ export const pageRoutes = (fixtures: PageFixtures = {}) => {
     "/api/material": { get: list(materials) },
     "/api/material-type": { get: list(types) },
     "/api/material-variant": { get: list(variants) },
+    "/api/product/items": { get: () => items },
   };
 };
 

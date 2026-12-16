@@ -16,6 +16,7 @@ interface Props {
   action?: ReactNode;
   children?: ReactNode;
   hidden?: boolean;
+  hiddenLabel?: string;
 }
 
 export default function Card(props: Props) {
@@ -38,7 +39,7 @@ export default function Card(props: Props) {
           </Typography>
           {props.hidden ? (
             <Typography variant="caption" className="text-muted-foreground">
-              Скрыто
+              {props.hiddenLabel ?? "Скрыто"}
             </Typography>
           ) : null}
         </div>

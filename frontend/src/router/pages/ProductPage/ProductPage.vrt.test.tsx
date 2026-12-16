@@ -11,19 +11,29 @@ import ProductPage from "./index";
 
 const viewport = () => page.elementLocator(document.body);
 
-test("renders the template list", async () => {
+test("renders the product list with stock", async () => {
   stubPageApi(catalogFixtures);
   await renderPage(<ProductPage />, pathsRouter.products);
 
   await expect.element(page.getByText("Табурет")).toBeInTheDocument();
+  await expect.element(page.getByText("В наличии: 2")).toBeInTheDocument();
   await expect(viewport()).toMatchScreenshot();
 });
 
-test("renders the empty template list", async () => {
+test("renders the empty product list", async () => {
   stubPageApi({ ...catalogFixtures, templates: [] });
   await renderPage(<ProductPage />, pathsRouter.products);
 
-  await expect.element(page.getByText("Шаблонов пока нет")).toBeInTheDocument();
+  await expect.element(page.getByText("Изделий пока нет")).toBeInTheDocument();
+  await expect(viewport()).toMatchScreenshot();
+});
+
+test("renders the product list with no search matches", async () => {
+  stubPageApi(catalogFixtures);
+  const screen = await renderPage(<ProductPage />, pathsRouter.products);
+
+  await screen.getByLabelText("Поиск").fill("нет такого");
+  await expect.element(page.getByText("Ничего не найдено")).toBeInTheDocument();
   await expect(viewport()).toMatchScreenshot();
 });
 
@@ -90,15 +100,15 @@ test("renders template not found", async () => {
   await expect(viewport()).toMatchScreenshot();
 });
 
-test("renders the template list with hidden templates revealed", async () => {
+test("renders the product list with archived products revealed", async () => {
   stubPageApi({
     ...catalogFixtures,
     templates: [
       ...catalogFixtures.templates,
       {
         id: 3,
-        name: "Скрытый шаблон",
-        description: "Скрытый",
+        name: "Архивный стенд",
+        description: "Архивный",
         production_instructions: null,
         drawing_description: null,
         expected_production_work_hours: 1,
@@ -111,8 +121,8 @@ test("renders the template list with hidden templates revealed", async () => {
   });
   const screen = await renderPage(<ProductPage />, pathsRouter.products);
 
-  await screen.getByRole("button", { name: "Показать скрытые" }).click();
-  await expect.element(page.getByText("Скрытый шаблон")).toBeInTheDocument();
+  await screen.getByRole("button", { name: "Показать архивные" }).click();
+  await expect.element(page.getByText("Архивный стенд")).toBeInTheDocument();
   await expect(viewport()).toMatchScreenshot();
 });
 

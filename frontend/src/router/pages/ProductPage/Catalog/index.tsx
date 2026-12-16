@@ -7,28 +7,28 @@ import TemplateCards from "./TemplateCards";
 
 export default function TemplateCatalog() {
   const [query, setQuery] = useState("");
-  const [showHidden, setShowHidden] = useState(false);
-  const [hasHidden, setHasHidden] = useState(false);
-  const effectiveShowHidden = hasHidden && showHidden;
+  const [showArchived, setShowArchived] = useState(false);
+  const [hasArchived, setHasArchived] = useState(false);
+  const effectiveShowArchived = hasArchived && showArchived;
 
   return (
     <div className="flex flex-col gap-4">
       <SearchField value={query} onChange={setQuery} />
-      {hasHidden && (
+      {hasArchived && (
         <div className="flex flex-wrap items-center justify-end gap-4">
           <Button
-            onClick={() => setShowHidden((value) => !value)}
-            aria-pressed={effectiveShowHidden}
+            onClick={() => setShowArchived((value) => !value)}
+            aria-pressed={effectiveShowArchived}
             variant="ghost"
           >
-            {effectiveShowHidden ? "Скрыть скрытые" : "Показать скрытые"}
+            {effectiveShowArchived ? "Скрыть архивные" : "Показать архивные"}
           </Button>
         </div>
       )}
       <TemplateCards
         query={query}
-        showHidden={effectiveShowHidden}
-        setHasHidden={setHasHidden}
+        showArchived={effectiveShowArchived}
+        setHasArchived={setHasArchived}
       />
     </div>
   );

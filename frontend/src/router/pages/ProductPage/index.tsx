@@ -10,14 +10,14 @@ export default function ProductPage() {
   const navigate = useNavigate();
 
   return (
-    <PageLayout title="Шаблоны изделий">
+    <PageLayout title="Изделия">
       <CommandPalette
         heading="Действия"
         emptyMessage="Ничего не нашлось"
         items={[
           {
-            value: "template-new",
-            label: "Добавить шаблон",
+            value: "product-new",
+            label: "Добавить изделие",
             onSelect: () => {
               void navigate(pathsRouter.productNew);
             },
