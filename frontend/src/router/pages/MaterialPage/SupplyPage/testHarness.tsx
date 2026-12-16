@@ -34,5 +34,3 @@ export const renderPage = async () => {
     </QueryClientProvider>,
   );
 };
-
-export type Page = Awaited<ReturnType<typeof renderPage>>;
