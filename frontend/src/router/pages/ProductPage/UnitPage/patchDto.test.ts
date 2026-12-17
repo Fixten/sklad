@@ -1,13 +1,11 @@
 import { expect, it } from "vitest";
 
-import type { ProductItemDraft } from "@/router/pages/ProductPage/shared/productItemForm";
+import type { UnitDraft } from "@/router/pages/ProductPage/shared/unitFormSchema";
 
 import { toPatchDto } from "./patchDto";
 
-const draft: ProductItemDraft = {
+const draft: UnitDraft = {
   mode: "produce",
-  batch: false,
-  templateId: 10,
   count: 1,
   actualProductionWorkHours: 3,
   additionalCost: 100,

@@ -1,35 +1,25 @@
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
 
-import { initialValuesFor, renderCreatePage } from "./testHarness";
+import { renderUnitForm } from "./testHarness";
 
 const viewport = () => page.elementLocator(document.body);
 
-test("renders produce form with template defaults", async () => {
-  await renderCreatePage({ initialValues: initialValuesFor("produce") });
-
-  await expect.element(page.getByLabelText("Поставка")).toBeInTheDocument();
-  await expect(viewport()).toMatchScreenshot();
-});
-
-test("renders batch form", async () => {
-  await renderCreatePage({
-    initialValues: initialValuesFor("produce", true),
-  });
+test("renders the produce form", async () => {
+  await renderUnitForm();
 
   await expect
-    .element(page.getByLabelText("Количество изделий"))
+    .element(page.getByLabelText("Поставка").nth(0))
     .toBeInTheDocument();
   await expect(viewport()).toMatchScreenshot();
 });
 
-test("renders record-existing form", async () => {
-  await renderCreatePage({
-    initialValues: initialValuesFor("record-existing"),
-  });
+test("renders the record-existing form", async () => {
+  await renderUnitForm();
+  await page.getByRole("radio", { name: "Записать существующее" }).click();
 
   await expect
-    .element(page.getByRole("radio", { name: "Записать существующее" }))
-    .toBeInTheDocument();
+    .element(page.getByLabelText("Поставка").nth(0))
+    .not.toBeInTheDocument();
   await expect(viewport()).toMatchScreenshot();
 });

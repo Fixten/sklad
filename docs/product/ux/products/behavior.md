@@ -8,10 +8,10 @@ The user maintains the product catalog and records the physical products the bus
 
 1. The user opens «Изделия». The list shows Products with their stock.
 2. The user opens a Product, or creates one with «Добавить изделие».
-3. On the Product page the user sees the recipe, instructions, and Units, and can choose «Сделать» or «Добавить существующее».
+3. On the Product page the user sees the recipe, instructions, and Units, and can choose «Сделать».
 4. «Сделать» asks for the quantity, material rows, Supplies when the user overrides them, hours, additional cost, and notes. Saving creates Units and reduces material stock.
-5. «Добавить существующее» asks for the same material rows, hours, additional cost, notes, and modifications. Saving records the Unit without consuming stock and without a calculated cost.
-6. A new Product is created from the list with «Добавить изделие»; both Unit actions require an existing Product.
+5. The Unit form also offers recording an already existing Unit: switching from «Произвести» to «Записать существующее» asks for the same material rows, hours, additional cost, notes, and modifications. Saving records the Unit without consuming stock and without a calculated cost.
+6. A new Product is created from the list with «Добавить изделие»; the Unit form requires an existing Product.
 7. The user edits the Product's recipe (which affects future Units only), duplicates it, or deletes/archives it.
 
 ## Behavior
@@ -36,7 +36,7 @@ The user maintains the product catalog and records the physical products the bus
 - Development hours are shown with a note that they are informational and are not included in Unit cost.
 - Absent expected production or development hours show «не указано».
 - A Product with no Material Variants shows that none have been added and offers «Добавить материал» in the editor.
-- A visible Product offers «Сделать», «Добавить существующее», «Редактировать», «Дублировать», and «Удалить».
+- A visible Product offers «Сделать», «Редактировать», «Дублировать», and «Удалить».
 - The Units section lists the Product's Units, newest first, each with its date, origin, status, and cost when calculated. A Unit opens its own view.
 - An archived Product offers only «Переименовать» and «Восстановить»; its Units stay visible and readable but no new Units can be created.
 - If a Product URL is unknown or the Product has been permanently deleted, the page shows «Запись не найдена».
@@ -121,7 +121,7 @@ The user maintains the product catalog and records the physical products the bus
 
 ### Adding an existing Unit
 
-- «Добавить существующее» starts from a Product, or from the list by picking a Product first. The Product must already exist.
+- Recording an existing Unit is a secondary mode inside the Unit form opened with «Сделать», selected with the «Записать существующее» switch; it is not a separate action on the Product page. The Product must already exist.
 - The user records the same material rows with their actual quantities, actual production hours, additional cost, notes, and modifications as for a produced Unit.
 - Each row keeps the Material Variant of its Product row; the user can change only the actual quantity. Pieces are whole numbers, meters allow up to three decimal places, and each row keeps the unit of its Material Variant. Square-meter rows accept the length and width input aid.
 - Hours cannot be negative and allow up to three decimal places. Additional cost cannot be negative. Notes and modifications are optional.

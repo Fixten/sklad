@@ -12,10 +12,8 @@ import useProductTemplateData, {
 import useVariantData from "@/features/Variant/useVariant";
 import PageLayout from "@/layout/PageLayout";
 import pathsRouter from "@/router/paths.router";
-import { EditActionButton } from "@ui/ActionButtons";
-import { buttonVariants } from "@ui/Button";
+import { CreateActionButton, EditActionButton } from "@ui/ActionButtons";
 import EntityActions from "@ui/EntityActions";
-import Link from "@ui/Link";
 import { toastError, toastSuccess } from "@ui/Toast";
 import Typography from "@ui/Typography";
 
@@ -120,20 +118,12 @@ export default function ProductCardPage() {
     </div>
   ) : (
     <div className="flex flex-wrap gap-2" data-testid="page-actions">
-      <Link
-        to={unitFormPath}
-        unstyled
-        className={buttonVariants({ variant: "outline" })}
-      >
-        Сделать
-      </Link>
-      <Link
-        to={unitFormPath}
-        unstyled
-        className={buttonVariants({ variant: "outline" })}
-      >
-        Добавить существующее
-      </Link>
+      <CreateActionButton
+        label="Сделать"
+        onClick={() => {
+          void navigate(unitFormPath);
+        }}
+      />
       <EditActionButton onClick={() => setEditingId(template.id)} />
       <DuplicateActionButton onClick={() => duplicate(template)} />
       <EntityActions

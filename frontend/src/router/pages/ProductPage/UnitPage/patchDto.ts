@@ -1,15 +1,13 @@
 import type { FieldNamesMarkedBoolean } from "react-hook-form";
 
 import type { UpdateProductItemDto } from "@/features/ProductItem/ProductItem.model";
-import type {
-  ProductItemDraft,
-  ProductItemFormValues,
-} from "@/router/pages/ProductPage/shared/productItemForm";
+import type { UnitDraft } from "@/router/pages/ProductPage/shared/unitFormSchema";
+import type { UnitFormValues } from "@/router/pages/ProductPage/shared/unitFormValues";
 
-type DirtyFields = Partial<FieldNamesMarkedBoolean<ProductItemFormValues>>;
+type DirtyFields = Partial<FieldNamesMarkedBoolean<UnitFormValues>>;
 
 export function toPatchDto(
-  draft: ProductItemDraft,
+  draft: UnitDraft,
   dirtyFields: DirtyFields,
   recordedExisting: boolean,
 ): UpdateProductItemDto {

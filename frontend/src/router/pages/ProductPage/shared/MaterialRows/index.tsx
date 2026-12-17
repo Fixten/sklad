@@ -6,8 +6,12 @@ import type { VariantModel } from "@/features/Variant/Variant.model";
 import InputFieldGroup from "@ui/InputFieldGroup";
 import Typography from "@ui/Typography";
 
-import { allocationForRows } from "../allocationPreview";
-import { batchCount, type ProductItemFormValues } from "../productItemForm";
+import { allocationForRows } from "../allocation";
+import {
+  materialRowQuantity,
+  unitCount,
+  type UnitFormValues,
+} from "../unitFormValues";
 
 import MaterialRow from "./MaterialRow";
 
@@ -19,21 +23,30 @@ interface Props {
 }
 
 export default function MaterialRows(props: Props) {
-  const { control } = useFormContext<ProductItemFormValues>();
+  const { control } = useFormContext<UnitFormValues>();
   const rows = useWatch({ control, name: "materials" });
   const mode = useWatch({ control, name: "mode" });
-  const batch = useWatch({ control, name: "batch" });
   const count = useWatch({ control, name: "count" });
   const allocation =
     props.showAllocation && mode === "produce"
-      ? allocationForRows(rows, props.supplies, batchCount(batch, count))
+      ? allocationForRows(
+          rows.map((row) => ({
+            quantity: materialRowQuantity(
+              row,
+              props.variantMap.get(Number(row.materialVariantId))?.unit,
+            ),
+            supplyIds: row.supplyIds.map(Number),
+          })),
+          props.supplies,
+          unitCount(count),
+        )
       : undefined;
 
   return (
     <InputFieldGroup label="Материалы">
       {rows.length === 0 ? (
         <Typography variant="caption" className="text-muted-foreground">
-          Выберите шаблон
+          У изделия нет материалов
         </Typography>
       ) : null}
       {rows.map((row, index) => (

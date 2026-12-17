@@ -16,12 +16,6 @@ import type { Routes } from "@/test/apiStub";
 import { stubRoutes } from "@/test/apiStub.vitest";
 import Toaster from "@ui/Toast";
 
-import {
-  emptyProductItemFormValues,
-  templateToFormValues,
-  type ProductItemFormValues,
-} from "../shared/productItemForm";
-
 import UnitForm from "./index";
 
 export interface PageFixtures {
@@ -51,12 +45,26 @@ export const createFixtures = {
     {
       id: 10,
       name: "Табурет",
-      description: null,
-      production_instructions: null,
+      description: "Деревянный табурет",
+      production_instructions: "Сначала распилить доску.",
       drawing_description: null,
       expected_production_work_hours: 2.5,
       development_work_hours: null,
-      materials: [{ material_variant_id: 100, quantity: 2 }],
+      materials: [
+        { material_variant_id: 100, quantity: 2 },
+        { material_variant_id: 101, quantity: 4 },
+      ],
+      created_at: "2026-01-01T00:00:00.000Z",
+    },
+    {
+      id: 11,
+      name: "Полка",
+      description: null,
+      production_instructions: null,
+      drawing_description: null,
+      expected_production_work_hours: null,
+      development_work_hours: null,
+      materials: [],
       created_at: "2026-01-01T00:00:00.000Z",
     },
   ],
@@ -88,21 +96,21 @@ export const createFixtures = {
   ],
   supplies: [
     {
-      id: 200,
-      material_variant_id: 100,
-      unit: "meters",
-      quantity: 5,
-      remaining_quantity: 5,
-      purchase_price: 100,
-      unit_purchase_cost: 100,
-      created_at: "2026-01-01T00:00:00.000Z",
-    },
-    {
       id: 201,
       material_variant_id: 100,
       unit: "meters",
       quantity: 3,
       remaining_quantity: 3,
+      purchase_price: 100,
+      unit_purchase_cost: 100,
+      created_at: "2026-02-01T00:00:00.000Z",
+    },
+    {
+      id: 200,
+      material_variant_id: 100,
+      unit: "meters",
+      quantity: 5,
+      remaining_quantity: 5,
       purchase_price: 100,
       unit_purchase_cost: 100,
       created_at: "2026-01-01T00:00:00.000Z",
@@ -125,8 +133,8 @@ export const createFixtures = {
       remaining_quantity: 9,
       purchase_price: 100,
       unit_purchase_cost: 100,
-      created_at: "2026-01-01T00:00:00.000Z",
-      deleted_at: "2026-01-02T00:00:00.000Z",
+      created_at: "2026-01-03T00:00:00.000Z",
+      deleted_at: "2026-01-04T00:00:00.000Z",
     },
   ],
 } satisfies PageFixtures;
@@ -166,34 +174,15 @@ export const createRoutes = (fixtures: PageFixtures = {}): Routes => ({
   },
 });
 
-export const stubCreatePageApi = (fixtures: PageFixtures = {}) =>
-  stubRoutes(createRoutes(fixtures));
-
-export function initialValuesFor(
-  mode: ProductItemFormValues["mode"],
-  batch = false,
-): ProductItemFormValues {
-  const template = createFixtures.templates[0];
-  if (!template) throw new Error("No template fixture");
-
-  return {
-    ...emptyProductItemFormValues,
-    ...templateToFormValues(template),
-    mode,
-    batch,
-  };
-}
-
 interface RenderOptions {
   fixtures?: PageFixtures;
   routes?: Routes;
-  initialValues?: ProductItemFormValues;
 }
 
-export const renderCreatePage = async (options: RenderOptions = {}) => {
+export const renderUnitForm = async (options: RenderOptions = {}) => {
   const requests = options.routes
     ? stubRoutes(options.routes)
-    : stubCreatePageApi(options.fixtures);
+    : stubRoutes(createRoutes(options.fixtures));
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 } },
   });
@@ -201,7 +190,7 @@ export const renderCreatePage = async (options: RenderOptions = {}) => {
     [
       {
         path: pathsRouter.productUnitNew,
-        element: <UnitForm initialValues={options.initialValues} />,
+        element: <UnitForm />,
       },
       { path: "*", element: <div>Другая страница</div> },
     ],

@@ -1,13 +1,11 @@
 import { expect, test } from "vitest";
 
-import type { ProductItemDraft } from "../shared/productItemForm";
+import type { UnitDraft } from "../shared/unitFormSchema";
 
-import { toBatchDto, toCreateDto } from "./productItemDto";
+import { toExistingDto, toProduceDto } from "./dto";
 
-const draft: ProductItemDraft = {
+const draft: UnitDraft = {
   mode: "produce",
-  batch: false,
-  templateId: 10,
   count: 1,
   actualProductionWorkHours: 2.5,
   additionalCost: 100,
@@ -23,9 +21,9 @@ const draft: ProductItemDraft = {
 };
 
 test("produce DTO keeps the chosen supply order", () => {
-  expect(toCreateDto(draft)).toEqual({
+  expect(toProduceDto(10, draft)).toEqual({
     product_template_id: 10,
-    mode: "produce",
+    count: 1,
     actual_production_work_hours: 2.5,
     additional_cost: 100,
     notes: "Заметка",
@@ -36,8 +34,8 @@ test("produce DTO keeps the chosen supply order", () => {
   });
 });
 
-test("record-existing DTO omits supply ids", () => {
-  expect(toCreateDto({ ...draft, mode: "record-existing" })).toEqual({
+test("existing DTO omits supply ids", () => {
+  expect(toExistingDto(10, { ...draft, mode: "record-existing" })).toEqual({
     product_template_id: 10,
     mode: "record-existing",
     actual_production_work_hours: 2.5,
@@ -48,22 +46,26 @@ test("record-existing DTO omits supply ids", () => {
   });
 });
 
-test("batch DTO carries count and shared supply order", () => {
-  expect(toBatchDto({ ...draft, batch: true, count: 3 })).toEqual({
-    product_template_id: 10,
+test("produce DTO carries the requested quantity", () => {
+  expect(toProduceDto(10, { ...draft, count: 3 })).toMatchObject({
     count: 3,
-    actual_production_work_hours: 2.5,
-    additional_cost: 100,
-    notes: "Заметка",
-    modifications: "Изменения",
-    materials: [
-      { material_variant_id: 100, actual_quantity: 2, supply_ids: [201, 200] },
-    ],
+    materials: [{ supply_ids: [201, 200] }],
   });
 });
 
+test("produce DTO keeps a zero-quantity row", () => {
+  const dto = toProduceDto(10, {
+    ...draft,
+    materials: [{ materialVariantId: 101, actualQuantity: 0, supplyIds: [] }],
+  });
+
+  expect(dto.materials).toEqual([
+    { material_variant_id: 101, actual_quantity: 0, supply_ids: [] },
+  ]);
+});
+
 test("empty optional text is absent from the DTO", () => {
-  const dto = toCreateDto({
+  const dto = toProduceDto(10, {
     ...draft,
     notes: undefined,
     modifications: undefined,

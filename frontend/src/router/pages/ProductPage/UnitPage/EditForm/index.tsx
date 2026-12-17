@@ -6,9 +6,10 @@ import type { SupplyModel } from "@/features/Supply/Supply.model";
 import type { VariantModel } from "@/features/Variant/Variant.model";
 import MaterialRows from "@/router/pages/ProductPage/shared/MaterialRows";
 import {
-  createProductItemFormSchema,
-  type ProductItemDraft,
-} from "@/router/pages/ProductPage/shared/productItemForm";
+  createUnitFormSchema,
+  variantRule,
+  type UnitDraft,
+} from "@/router/pages/ProductPage/shared/unitFormSchema";
 import { Button } from "@ui/Button";
 import { Form, useZodForm } from "@ui/Form";
 import InlineError from "@ui/InlineError";
@@ -30,8 +31,8 @@ interface Props {
 export default function ProductItemEditForm(props: Props) {
   const recordedExisting = props.item.is_recorded_existing;
   const { updateMutation } = useProductItemMutations();
-  const schema = createProductItemFormSchema(
-    (variantId) => props.variantMap.get(variantId)?.unit,
+  const schema = createUnitFormSchema((variantId) =>
+    variantRule(props.variantMap.get(variantId)),
   );
   const form = useZodForm({
     schema,
@@ -39,7 +40,7 @@ export default function ProductItemEditForm(props: Props) {
   });
   const dirtyFields = form.formState.dirtyFields;
 
-  async function onSubmit(values: ProductItemDraft) {
+  async function onSubmit(values: UnitDraft) {
     form.rootError.clear();
 
     try {

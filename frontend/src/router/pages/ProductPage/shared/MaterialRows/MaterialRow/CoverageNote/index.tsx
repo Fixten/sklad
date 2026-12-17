@@ -1,7 +1,7 @@
 import { formatQuantity } from "@/lib/amount";
 import Typography from "@ui/Typography";
 
-import type { SupplyAllocationRow } from "../../../productItemForm";
+import type { SupplyAllocationRow } from "../../../allocation";
 
 interface Props {
   allocation?: SupplyAllocationRow;

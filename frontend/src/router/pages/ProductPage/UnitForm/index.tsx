@@ -5,23 +5,15 @@ import useProductTemplateData from "@/features/ProductTemplate/useProductTemplat
 import useSupplyData from "@/features/Supply/useSupply";
 import useVariantData from "@/features/Variant/useVariant";
 import PageLayout from "@/layout/PageLayout";
+import pathsRouter from "@/router/paths.router";
 import InlineError from "@ui/InlineError";
+import Link from "@ui/Link";
 import { Spinner } from "@ui/Spinner";
 import Typography from "@ui/Typography";
 
-import {
-  emptyProductItemFormValues,
-  templateToFormValues,
-  type ProductItemFormValues,
-} from "../shared/productItemForm";
+import UnitCreateForm from "./UnitCreateForm";
 
-import ProductItemCreateForm from "./ProductItemCreateForm";
-
-interface Props {
-  initialValues?: ProductItemFormValues;
-}
-
-export default function UnitForm(props: Props) {
+export default function UnitForm() {
   const { id } = useParams();
   const templates = useProductTemplateData();
   const variants = useVariantData();
@@ -36,17 +28,18 @@ export default function UnitForm(props: Props) {
   const isLoading = queries.some((query) => query.isLoading);
   const isError = queries.some((query) => query.isError);
   const activeTemplates = templates.getActiveData();
+  const allTemplates = templates.getAllData();
   const ready = !isLoading && !isError;
-  const hasTemplates = activeTemplates.length > 0;
-  const routeTemplate = activeTemplates.find(
-    (template) => String(template.id) === id,
+  const template = activeTemplates.find((row) => String(row.id) === id);
+  const archivedTemplate = allTemplates.find(
+    (row) => String(row.id) === id && row.deleted_at,
   );
-  const routeInitialValues = routeTemplate
-    ? { ...emptyProductItemFormValues, ...templateToFormValues(routeTemplate) }
-    : undefined;
 
   return (
-    <PageLayout title="Добавить изделие">
+    <PageLayout
+      title="Новый экземпляр"
+      back={{ to: pathsRouter.products, label: "Изделия" }}
+    >
       {isLoading ? (
         <div className="flex items-center gap-3">
           <Spinner />
@@ -56,18 +49,30 @@ export default function UnitForm(props: Props) {
         </div>
       ) : null}
       {isError ? <InlineError message="Не удалось загрузить данные" /> : null}
-      {ready && !hasTemplates ? (
+      {ready && allTemplates.length === 0 ? (
+        <div className="flex flex-col items-start gap-2">
+          <Typography variant="caption" className="text-muted-foreground">
+            Изделий пока нет.
+          </Typography>
+          <Link to={pathsRouter.products}>Добавить изделие</Link>
+        </div>
+      ) : null}
+      {ready && archivedTemplate ? (
         <Typography variant="caption" className="text-muted-foreground">
-          Шаблонов пока нет. Создайте шаблон, затем добавляйте изделия.
+          Изделие в архиве. Восстановите его, чтобы добавить экземпляр.
         </Typography>
       ) : null}
-      {ready && hasTemplates ? (
-        <ProductItemCreateForm
-          templates={activeTemplates}
+      {ready && allTemplates.length > 0 && !template && !archivedTemplate ? (
+        <Typography variant="caption" className="text-muted-foreground">
+          Запись не найдена
+        </Typography>
+      ) : null}
+      {ready && template ? (
+        <UnitCreateForm
+          product={template}
           variantMap={variants.getMap()}
           materialMap={materials.getMap()}
           supplies={supplies.getActiveData()}
-          initialValues={props.initialValues ?? routeInitialValues}
         />
       ) : null}
     </PageLayout>

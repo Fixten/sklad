@@ -6,8 +6,7 @@ import { detailToFormValues } from "./detailForm";
 it("maps a produced item to edit form values", () => {
   expect(detailToFormValues(produceItem)).toMatchObject({
     mode: "produce",
-    batch: false,
-    templateId: "10",
+    count: "1",
     actualProductionWorkHours: "2",
     additionalCost: "100",
     notes: "Заметка",
@@ -16,6 +15,8 @@ it("maps a produced item to edit form values", () => {
       {
         materialVariantId: "100",
         actualQuantity: "2",
+        length: "",
+        width: "",
         supplyIds: ["200", "201"],
       },
     ],
@@ -25,6 +26,13 @@ it("maps a produced item to edit form values", () => {
 it("maps a recorded existing item without supply selections", () => {
   expect(detailToFormValues(recordExistingItem)).toMatchObject({
     mode: "record-existing",
-    materials: [{ actualQuantity: "1.5", supplyIds: [] }],
+    materials: [
+      {
+        actualQuantity: "1.5",
+        length: "",
+        width: "",
+        supplyIds: [],
+      },
+    ],
   });
 });

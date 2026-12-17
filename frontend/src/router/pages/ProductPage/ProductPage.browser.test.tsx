@@ -241,7 +241,7 @@ test("product page lists units newest first with origin, status and cost", async
     .toHaveAttribute("href", `${pathsRouter.products}/units/1`);
 });
 
-test("product page links to making and recording a unit", async () => {
+test("product page opens the unit form from the make action", async () => {
   stubPageApi(catalogFixtures);
   const screen = await renderPage(
     <ProductCardPage />,
@@ -250,11 +250,11 @@ test("product page links to making and recording a unit", async () => {
   );
 
   await expect
-    .element(screen.getByRole("link", { name: "Сделать" }))
-    .toHaveAttribute("href", `${pathsRouter.products}/new/1`);
+    .element(screen.getByRole("button", { name: "Сделать" }))
+    .toBeInTheDocument();
   await expect
     .element(screen.getByRole("link", { name: "Добавить существующее" }))
-    .toHaveAttribute("href", `${pathsRouter.products}/new/1`);
+    .not.toBeInTheDocument();
   await expect
     .element(screen.getByRole("button", { name: "Редактировать" }))
     .toBeInTheDocument();
@@ -264,6 +264,11 @@ test("product page links to making and recording a unit", async () => {
   await expect
     .element(screen.getByRole("button", { name: "Удалить" }))
     .toBeInTheDocument();
+
+  await screen.getByRole("button", { name: "Сделать" }).click();
+  await expect
+    .poll(() => screen.router.state.location.pathname)
+    .toBe(`${pathsRouter.products}/new/1`);
 });
 
 test("product page shows absent hours and no materials or units", async () => {
@@ -458,10 +463,7 @@ test("hidden product page offers rename and restore only and keeps units readabl
     .element(screen.getByRole("button", { name: "Редактировать" }))
     .not.toBeInTheDocument();
   await expect
-    .element(screen.getByRole("link", { name: "Сделать" }))
-    .not.toBeInTheDocument();
-  await expect
-    .element(screen.getByRole("link", { name: "Добавить существующее" }))
+    .element(screen.getByRole("button", { name: "Сделать" }))
     .not.toBeInTheDocument();
   await expect
     .element(screen.getByRole("button", { name: "Дублировать" }))
