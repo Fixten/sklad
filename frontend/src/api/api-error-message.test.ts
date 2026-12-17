@@ -6,15 +6,15 @@ describe("userMessage", () => {
   it.each([
     [
       "Invalid product item creation mode",
-      "Некорректный способ создания изделия.",
+      "Некорректный способ создания экземпляра.",
     ],
     [
       "Material rows must match the template materials",
-      "Материалы изделия не соответствуют шаблону.",
+      "Материалы экземпляра не соответствуют изделию.",
     ],
     [
       "Batch count must be between 1 and 100",
-      "Количество изделий в партии должно быть от 1 до 100.",
+      "Количество экземпляров в партии должно быть от 1 до 100.",
     ],
     ["Selected supply is not available", "Выбранная поставка недоступна."],
     [
@@ -24,7 +24,7 @@ describe("userMessage", () => {
     ["Quantity cannot be negative", "Количество не может быть отрицательным."],
     [
       "Cost-driving fields cannot be changed while the item is sold",
-      "Нельзя изменять себестоимость проданного изделия.",
+      "Нельзя изменять себестоимость проданного экземпляра.",
     ],
     ["Item was not found", "Запись не найдена."],
     ["Item to delete was not found", "Запись не найдена."],

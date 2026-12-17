@@ -7,7 +7,7 @@ export interface SupplyAllocationRow {
   takes: ReadonlyMap<number, number>;
 }
 
-export interface AllocationInputRow {
+interface AllocationInputRow {
   quantity: number;
   supplyIds: number[];
 }

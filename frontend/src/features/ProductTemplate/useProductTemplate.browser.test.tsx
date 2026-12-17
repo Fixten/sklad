@@ -18,7 +18,7 @@ const routes = {
       },
       {
         id: 11,
-        name: "Скрытый шаблон",
+        name: "Архивное изделие",
         materials: [],
         created_at: "2026-01-01T00:00:00Z",
         deleted_at: "2026-01-02T00:00:00Z",
@@ -27,7 +27,7 @@ const routes = {
   },
 } satisfies Routes;
 
-test("loads hidden-inclusive templates and filters active rows", async () => {
+test("loads archived-inclusive products and filters active rows", async () => {
   const requests = stubRoutes(routes);
 
   const Harness = () => {

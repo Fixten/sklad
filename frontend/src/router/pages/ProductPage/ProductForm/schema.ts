@@ -15,7 +15,7 @@ const hoursValue = (value: string) => {
   return parseAmount(trimmed);
 };
 
-export interface MaterialVariantRule {
+interface MaterialVariantRule {
   unit: Unit;
   hidden: boolean;
 }

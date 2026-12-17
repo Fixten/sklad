@@ -149,7 +149,7 @@ The user maintains the product catalog and records the physical products the bus
 
 ### Deleting a Unit
 
-- Delete is available from the Units list and the Unit view and asks for confirmation first. The confirmation explains that the record is permanently removed and is meant for Units entered by mistake. Cancelling leaves the Unit unchanged.
+- Delete is available from the Unit view and asks for confirmation first. The confirmation explains that the record is permanently removed and is meant for Units entered by mistake. Cancelling leaves the Unit unchanged.
 - Deleting removes the Unit's material rows, consumptions, and status history. For a produced Unit, removing its consumptions returns that material to the remaining stock; a recorded existing Unit has nothing to return.
 - After success the user is back on the Product page. A failure shows «Не удалось удалить экземпляр».
 

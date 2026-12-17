@@ -7,8 +7,8 @@ import { FormInputField } from "@ui/InputField";
 import { FieldGroup } from "@ui/InputFieldGroup";
 import { toastSuccess } from "@ui/Toast";
 
-import { productSaveErrorMessage } from "./saveError";
-import { templateRenameSchema, type TemplateRenameValues } from "./schema";
+import { productSaveErrorMessage } from "../saveError";
+import { templateRenameSchema, type TemplateRenameValues } from "../schema";
 
 interface Props {
   template: ProductTemplateModel;

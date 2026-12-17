@@ -335,6 +335,29 @@ test("unknown product shows not found", async () => {
     .toBeInTheDocument();
 });
 
+test("product page shows a load error when units fail to load", async () => {
+  const routes = pageRoutes(catalogFixtures);
+  stubRoutes({
+    ...routes,
+    "/api/product/items": { get: () => errorResponse(400, "fail") },
+  });
+  const screen = await renderPage(
+    <ProductCardPage />,
+    pathsRouter.product,
+    `${pathsRouter.products}/1`,
+  );
+
+  await expect
+    .element(screen.getByTestId("product-page-error"))
+    .toHaveTextContent("Не удалось загрузить данные");
+  await expect
+    .element(screen.getByTestId("product-units"))
+    .not.toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("button", { name: "Удалить" }))
+    .not.toBeInTheDocument();
+});
+
 test("deletes product from its page and returns to the list", async () => {
   stubPageApi(catalogFixtures);
   const screen = await renderPage(
@@ -344,6 +367,9 @@ test("deletes product from its page and returns to the list", async () => {
   );
 
   await screen.getByRole("button", { name: "Удалить" }).click();
+  await expect
+    .element(screen.getByText(/удалено навсегда/))
+    .toBeInTheDocument();
   await screen.getByRole("button", { name: "Да" }).click();
 
   await expect.element(screen.getByText("Удалено")).toBeInTheDocument();
@@ -359,16 +385,24 @@ test("deletes product from card and shows removed toast", async () => {
   await screen.getByRole("button", { name: "Удалить" }).first().click();
   await expect.element(screen.getByText("Удалить?")).toBeInTheDocument();
   await expect
-    .element(
-      screen.getByText(
-        "Если у изделия есть экземпляры, оно будет перемещено в архив, а не удалено.",
-      ),
-    )
+    .element(screen.getByText(/перемещено в архив/))
     .toBeInTheDocument();
   await screen.getByRole("button", { name: "Да" }).click();
 
   await expect.element(screen.getByText("Удалено")).toBeInTheDocument();
   await expect.element(screen.getByText("Табурет")).not.toBeInTheDocument();
+});
+
+test("delete confirmation for a product without units explains permanent removal", async () => {
+  stubPageApi(catalogFixtures);
+  const screen = await renderPage(<ProductPage />, pathsRouter.products);
+
+  await screen.getByRole("button", { name: "Удалить" }).nth(1).click();
+
+  await expect
+    .element(screen.getByText(/удалено навсегда/))
+    .toBeInTheDocument();
+  await expect.element(screen.getByText("Полка")).toBeInTheDocument();
 });
 
 test("archives referenced product from card and shows removed toast", async () => {
@@ -430,7 +464,7 @@ test("hidden product page offers rename and restore only and keeps units readabl
     templates: [
       {
         id: 3,
-        name: "Скрытый шаблон",
+        name: "Архивный стенд",
         description: "Описание",
         production_instructions: null,
         drawing_description: null,
@@ -450,8 +484,9 @@ test("hidden product page offers rename and restore only and keeps units readabl
   );
 
   await expect
-    .element(screen.getByRole("heading", { name: "Скрытый шаблон" }))
+    .element(screen.getByRole("heading", { name: "Архивный стенд" }))
     .toBeInTheDocument();
+  await expect.element(screen.getByText("Архив")).toBeInTheDocument();
   await expect.element(screen.getByText("2026-02-01")).toBeInTheDocument();
   await expect
     .element(screen.getByRole("button", { name: "Переименовать" }))
@@ -471,6 +506,9 @@ test("hidden product page offers rename and restore only and keeps units readabl
   await expect
     .element(screen.getByRole("button", { name: "Удалить" }))
     .not.toBeInTheDocument();
+
+  await screen.getByRole("button", { name: "Восстановить" }).click();
+  await expect.element(screen.getByText("Восстановлено")).toBeInTheDocument();
 });
 
 test("renames hidden template with name-only save", async () => {
@@ -479,7 +517,7 @@ test("renames hidden template with name-only save", async () => {
     templates: [
       {
         id: 3,
-        name: "Скрытый шаблон",
+        name: "Архивный стенд",
         description: "Описание",
         production_instructions: null,
         drawing_description: null,
@@ -500,7 +538,7 @@ test("renames hidden template with name-only save", async () => {
   await screen.getByRole("button", { name: "Переименовать" }).click();
   await expect
     .element(screen.getByLabelText("Название"))
-    .toHaveValue("Скрытый шаблон");
+    .toHaveValue("Архивный стенд");
   await expect
     .element(screen.getByLabelText("Описание"))
     .not.toBeInTheDocument();

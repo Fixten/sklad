@@ -12,6 +12,7 @@ interface PageLayoutProps {
   actions?: ReactNode;
   children?: ReactNode;
   hidden?: boolean;
+  hiddenLabel?: string;
 }
 
 export default function PageLayout({
@@ -22,6 +23,7 @@ export default function PageLayout({
   actions,
   children,
   hidden,
+  hiddenLabel,
 }: PageLayoutProps) {
   const titleBlock = (
     <div className="flex flex-col gap-1">
@@ -29,7 +31,7 @@ export default function PageLayout({
         <Typography variant="display">{title}</Typography>
         {hidden ? (
           <Typography variant="caption" className="text-muted-foreground">
-            Скрыто
+            {hiddenLabel ?? "Скрыто"}
           </Typography>
         ) : null}
       </div>

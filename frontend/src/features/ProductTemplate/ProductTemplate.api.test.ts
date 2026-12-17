@@ -49,7 +49,7 @@ const stubApi = () =>
     },
     "/api/product/templates/{id}": {
       patch: () => productTemplate,
-      delete: () => ({ message: "Шаблон удалён" }),
+      delete: () => ({ message: "Изделие удалено" }),
     },
     "/api/product/templates/restore/{id}": {
       post: () => productTemplate,

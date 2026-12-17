@@ -48,7 +48,7 @@ const parseValues = (
   patch: Partial<typeof templateFormDefaults> = {},
   unitSchema = schema,
 ) =>
-  unitSchema.safeParse({ ...templateFormDefaults, name: "Шаблон", ...patch });
+  unitSchema.safeParse({ ...templateFormDefaults, name: "Изделие", ...patch });
 
 const messagesOf = (result: ReturnType<typeof parseValues>) =>
   result.success ? [] : result.error.issues.map((issue) => issue.message);

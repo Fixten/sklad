@@ -31,7 +31,6 @@ test("the route product fills material rows and hours", async () => {
   await expect
     .element(screen.getByRole("button", { name: "Добавить материал" }))
     .not.toBeInTheDocument();
-  await expect.element(screen.getByLabelText("Шаблон")).not.toBeInTheDocument();
 });
 
 test("points to the products list when no product exists", async () => {
@@ -123,7 +122,9 @@ test("one produced unit opens its view", async () => {
   await expect
     .poll(() => screen.router.state.location.pathname)
     .toBe(unitPath("100"));
-  await expect.element(screen.getByText("Изделие создано")).toBeInTheDocument();
+  await expect
+    .element(screen.getByText("Экземпляр создан"))
+    .toBeInTheDocument();
 });
 
 test("several produced units return to the product page", async () => {
@@ -136,7 +137,7 @@ test("several produced units return to the product page", async () => {
     .poll(() => screen.router.state.location.pathname)
     .toBe(productPath);
   await expect
-    .element(screen.getByText("Создано изделий: 2"))
+    .element(screen.getByText("Создано экземпляров: 2"))
     .toBeInTheDocument();
   const request = screen.requests.find(
     (row) => row.method === "POST" && row.path === "/api/product/items/batch",

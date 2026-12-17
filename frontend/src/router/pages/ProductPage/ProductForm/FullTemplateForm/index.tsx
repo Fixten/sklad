@@ -11,14 +11,14 @@ import { FormInputField } from "@ui/InputField";
 import { FieldGroup } from "@ui/InputFieldGroup";
 import { toastSuccess } from "@ui/Toast";
 
-import MaterialsSection from "./MaterialsSection";
-import { productSaveErrorMessage } from "./saveError";
+import MaterialsSection from "../MaterialsSection";
+import { productSaveErrorMessage } from "../saveError";
 import {
   createTemplateFormSchema,
   templateFormDefaults,
   type TemplateDraft,
   type TemplateFormValues,
-} from "./schema";
+} from "../schema";
 
 export interface TemplateFormProps {
   template?: ProductTemplateModel;

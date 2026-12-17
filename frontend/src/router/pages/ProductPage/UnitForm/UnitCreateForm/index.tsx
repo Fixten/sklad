@@ -93,10 +93,10 @@ export default function UnitCreateForm(props: Props) {
           toProduceDto(props.product.id, values),
         );
         if (created.length === 1 && created[0]) {
-          toastSuccess("Изделие создано");
+          toastSuccess("Экземпляр создан");
           openUnit(created[0].id);
         } else {
-          toastSuccess(`Создано изделий: ${String(created.length)}`);
+          toastSuccess(`Создано экземпляров: ${String(created.length)}`);
           void navigate(
             generatePath(pathsRouter.product, {
               id: String(props.product.id),
@@ -113,7 +113,7 @@ export default function UnitCreateForm(props: Props) {
       const created = await createMutation.mutateAsync(
         toExistingDto(props.product.id, values),
       );
-      toastSuccess("Изделие создано");
+      toastSuccess("Экземпляр создан");
       openUnit(created.id);
     } catch (error) {
       setSubmitError(error);

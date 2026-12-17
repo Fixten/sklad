@@ -48,13 +48,11 @@ export default function ProductItemEditForm(props: Props) {
         dto: toPatchDto(values, dirtyFields, recordedExisting),
         id: props.item.id,
       });
-      toastSuccess("Изделие сохранено");
+      toastSuccess("Экземпляр сохранён");
       props.onDone();
     } catch (error) {
       form.rootError.set(
-        error instanceof ApiError
-          ? error.message
-          : "Не удалось сохранить изделие",
+        error instanceof ApiError ? error.message : "Не удалось сохранить",
       );
     }
   }

@@ -18,6 +18,7 @@ import { toastError, toastSuccess } from "@ui/Toast";
 import Typography from "@ui/Typography";
 
 import TemplateForm from "../ProductForm";
+import { productDeleteCaption } from "../shared/productDeleteCaption";
 import productStock, { stockOf } from "../shared/productStock";
 
 import DuplicateActionButton from "./DuplicateActionButton";
@@ -41,9 +42,28 @@ export default function ProductCardPage() {
     items.query.isLoading ||
     materials.query.isLoading ||
     variants.query.isLoading;
+  const isError =
+    templates.query.isError ||
+    items.query.isError ||
+    materials.query.isError ||
+    variants.query.isError;
 
   if (isLoading) {
     return <PageLayout title="" />;
+  }
+
+  if (isError) {
+    return (
+      <PageLayout title="">
+        <Typography
+          variant="caption"
+          className="text-muted-foreground"
+          data-testid="product-page-error"
+        >
+          Не удалось загрузить данные
+        </Typography>
+      </PageLayout>
+    );
   }
 
   const template = templates.getMap().get(Number(id));
@@ -97,7 +117,7 @@ export default function ProductCardPage() {
 
   if (editing) {
     return (
-      <PageLayout title={template.name} hidden={hidden}>
+      <PageLayout title={template.name} hidden={hidden} hiddenLabel="Архив">
         <TemplateForm
           template={template}
           onDone={() => setEditingId(undefined)}
@@ -131,7 +151,7 @@ export default function ProductCardPage() {
         onDelete={handleDelete}
         onRestore={() => undefined}
         deleteBusy={removeMutation.isPending}
-        deleteCaption="Если у изделия есть экземпляры, оно будет перемещено в архив, а не удалено."
+        deleteCaption={productDeleteCaption(units.length)}
       />
     </div>
   );
@@ -141,6 +161,7 @@ export default function ProductCardPage() {
       title={template.name}
       caption={`В наличии: ${String(stockOf(stock, template.id))}`}
       hidden={hidden}
+      hiddenLabel="Архив"
       actions={actions}
     >
       <Field label="Описание" value={template.description} />

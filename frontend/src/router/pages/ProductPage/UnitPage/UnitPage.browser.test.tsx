@@ -107,6 +107,9 @@ test("produce edit posts the changed material quantity", async () => {
       ),
     )
     .toBe(true);
+  await expect
+    .element(screen.getByText("Экземпляр сохранён"))
+    .toBeInTheDocument();
   const request = requests.find((row) => row.method === "PATCH");
   expect(request?.body).toEqual({
     materials: [
@@ -157,6 +160,13 @@ test("cancelling delete confirmation leaves the item unchanged", async () => {
   const screen = await renderDetailPage(1, requests);
 
   await screen.getByRole("button", { name: "Удалить" }).click();
+  await expect
+    .element(
+      screen.getByText(
+        "Запись удаляется навсегда. Используйте удаление только для экземпляров, внесённых по ошибке.",
+      ),
+    )
+    .toBeInTheDocument();
   await screen.getByRole("button", { name: "Отмена" }).click();
 
   expect(requests.some((row) => row.method === "DELETE")).toBe(false);

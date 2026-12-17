@@ -20,6 +20,7 @@ import IconButton from "@ui/IconButton";
 import { toastError, toastSuccess } from "@ui/Toast";
 import Typography from "@ui/Typography";
 
+import { productDeleteCaption } from "../../shared/productDeleteCaption";
 import productStock, { stockOf } from "../../shared/productStock";
 import CardGrid from "../CardGrid";
 
@@ -42,7 +43,8 @@ export default function TemplateCards(props: Props) {
   const materialMap = materials.getMap();
   const typeMap = types.getMap();
   const variantMap = variants.getMap();
-  const stock = productStock(items.getAllData());
+  const allItems = items.getAllData();
+  const stock = productStock(allItems);
 
   const query = props.query.trim().toLowerCase();
 
@@ -148,6 +150,9 @@ export default function TemplateCards(props: Props) {
         const summary = summarizeNames(names);
         const hours = template.expected_production_work_hours;
         const archived = Boolean(template.deleted_at);
+        const unitCount = allItems.filter(
+          (unit) => unit.product_template_id === template.id,
+        ).length;
 
         return (
           <CatalogCard
@@ -185,7 +190,7 @@ export default function TemplateCards(props: Props) {
                     onDelete={() => handleDelete(template.id)}
                     onRestore={() => undefined}
                     deleteBusy={removeMutation.isPending}
-                    deleteCaption="Если у изделия есть экземпляры, оно будет перемещено в архив, а не удалено."
+                    deleteCaption={productDeleteCaption(unitCount)}
                   />
                 </div>
               )

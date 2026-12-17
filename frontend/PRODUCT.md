@@ -14,7 +14,7 @@ source of truth:
 | ------------------------------------------------------------- | ----------------------------------------- |
 | Scope, non-goals, working-day flow, mobile/web, feature flags | `../docs/product/prd/overview.md`         |
 | Material types, materials, variants, supplies, stock rules    | `../docs/product/prd/materials.md`        |
-| Product templates, items, creation flow, batch production     | `../docs/product/prd/products.md`         |
+| Products, units, creation flow, batch production              | `../docs/product/prd/products.md`         |
 | Product inventory and availability by status                  | `../docs/product/prd/inventory.md`        |
 | Statuses, transitions, sale information                       | `../docs/product/prd/sales-and-status.md` |
 | Cost calculation, recalculation rules, labor cost setting     | `../docs/product/prd/costing.md`          |
@@ -59,9 +59,9 @@ trusted enough to price and sell from.
 ## Positioning
 
 **Material batches are tracked all the way to the finished item.** A Supply
-records one purchase of one variant at one price; when a Product Item is produced,
+records one purchase of one variant at one price; when a Unit is produced,
 the user picks which Supplies it consumes and that consumption is recorded on the
-item. Cost therefore comes from the batches that actually went into the thing and
+Unit. Cost therefore comes from the batches that actually went into the thing and
 the hours actually spent, not from an estimate computed off a bill of materials.
 
 Two consequences a stock-counting tool cannot truthfully copy: an item remembers
@@ -101,7 +101,7 @@ summary here. What this record adds is the frontend context those docs assume:
   for token/recipe edits required by `DESIGN.md`.
 - **Known state.** The frontend implements a subset — Home (currently a command
   palette, not the working-day page), Materials, Material types, Variants,
-  Product templates and Settings — and is knowingly behind its docs
+  Products and Settings — and is knowingly behind its docs
   (`../docs/todos.md`).
 - **Non-goals are inherited, not re-decided** (auth, roles, payments, accounting,
   reporting, import/export, notifications); customers and sales channels are free
