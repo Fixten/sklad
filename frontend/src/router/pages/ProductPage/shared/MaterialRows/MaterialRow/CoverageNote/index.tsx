@@ -17,7 +17,10 @@ export default function CoverageNote(props: Props) {
     const shortfall = formatQuantity(props.allocation.shortfall);
     const covered = formatQuantity(props.allocation.covered);
     return (
-      <Typography variant="caption" className="text-destructive">
+      <Typography
+        variant="caption"
+        className="bg-destructive text-destructive-foreground w-fit max-w-full px-2 py-1"
+      >
         {`Не хватает ${shortfall}${unit} — выбрано на ${covered} из ${needed}${unit}`}
       </Typography>
     );

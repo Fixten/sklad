@@ -17,7 +17,7 @@ interface Props {
 export default function UnitsSection(props: Props) {
   return (
     <section className="flex flex-col gap-2" data-testid="product-units">
-      <Typography variant="caption" className="text-muted-foreground">
+      <Typography variant="label" className="text-muted-foreground">
         Экземпляры
       </Typography>
       {props.units.length === 0 ? (

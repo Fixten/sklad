@@ -12,6 +12,7 @@ import useProductTemplateData, {
 import useVariantData from "@/features/Variant/useVariant";
 import summarizeNames from "@/lib/summarizeNames";
 import pathsRouter from "@/router/paths.router";
+import { Button } from "@ui/Button";
 import CatalogCard from "@ui/CatalogCard";
 import EntityActions from "@ui/EntityActions";
 import Fact from "@ui/Fact";
@@ -89,10 +90,8 @@ export default function TemplateCards(props: Props) {
     setHasArchived(matching.some((template) => !!template.deleted_at));
   }, [matching, setHasArchived]);
 
-  const emptyMessage =
-    templates.getAllData().length === 0 && !query
-      ? "Изделий пока нет"
-      : "Ничего не найдено";
+  const catalogEmpty = templates.getAllData().length === 0 && !query;
+  const emptyMessage = catalogEmpty ? "Изделий пока нет" : "Ничего не найдено";
 
   const handleDelete = async (id: number) => {
     try {
@@ -135,12 +134,21 @@ export default function TemplateCards(props: Props) {
       error={isError}
       count={visible.length}
       empty={
-        <Typography
-          variant="caption"
-          className="text-muted-foreground col-span-full py-8 text-center"
-        >
-          {emptyMessage}
-        </Typography>
+        <div className="col-span-full flex flex-col items-center gap-4 py-8">
+          <Typography variant="caption" className="text-muted-foreground">
+            {emptyMessage}
+          </Typography>
+          {catalogEmpty ? (
+            <Button
+              variant="outline"
+              onClick={() => {
+                void navigate(pathsRouter.productNew);
+              }}
+            >
+              Добавить изделие
+            </Button>
+          ) : null}
+        </div>
       }
     >
       {visible.map((template) => {

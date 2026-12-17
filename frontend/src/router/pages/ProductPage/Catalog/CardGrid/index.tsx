@@ -1,4 +1,7 @@
+import InlineError from "@ui/InlineError";
 import Typography from "@ui/Typography";
+
+import LoadingNote from "../../shared/LoadingNote";
 
 interface Props {
   loading: boolean;
@@ -10,22 +13,14 @@ interface Props {
 
 export default function CardGrid(props: Props) {
   const loadingState = props.loading ? (
-    <Typography
-      variant="caption"
-      className="text-muted-foreground col-span-full py-8 text-center"
-    >
-      Загрузка...
-    </Typography>
+    <LoadingNote className="col-span-full justify-center py-8" />
   ) : undefined;
 
   const errorState =
     !props.loading && props.error ? (
-      <Typography
-        variant="caption"
-        className="text-muted-foreground col-span-full py-8 text-center"
-      >
-        Не удалось загрузить данные
-      </Typography>
+      <div className="col-span-full">
+        <InlineError message="Не удалось загрузить данные" />
+      </div>
     ) : undefined;
 
   const emptyState =

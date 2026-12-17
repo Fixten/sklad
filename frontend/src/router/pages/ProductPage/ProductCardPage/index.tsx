@@ -14,10 +14,12 @@ import PageLayout from "@/layout/PageLayout";
 import pathsRouter from "@/router/paths.router";
 import { CreateActionButton, EditActionButton } from "@ui/ActionButtons";
 import EntityActions from "@ui/EntityActions";
+import InlineError from "@ui/InlineError";
 import { toastError, toastSuccess } from "@ui/Toast";
 import Typography from "@ui/Typography";
 
 import TemplateForm from "../ProductForm";
+import LoadingNote from "../shared/LoadingNote";
 import { productDeleteCaption } from "../shared/productDeleteCaption";
 import productStock, { stockOf } from "../shared/productStock";
 
@@ -49,19 +51,19 @@ export default function ProductCardPage() {
     variants.query.isError;
 
   if (isLoading) {
-    return <PageLayout title="" />;
+    return (
+      <PageLayout title="">
+        <LoadingNote />
+      </PageLayout>
+    );
   }
 
   if (isError) {
     return (
       <PageLayout title="">
-        <Typography
-          variant="caption"
-          className="text-muted-foreground"
-          data-testid="product-page-error"
-        >
-          Не удалось загрузить данные
-        </Typography>
+        <div data-testid="product-page-error">
+          <InlineError message="Не удалось загрузить данные" />
+        </div>
       </PageLayout>
     );
   }

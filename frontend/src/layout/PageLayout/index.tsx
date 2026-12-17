@@ -1,11 +1,9 @@
 import { cn } from "cn";
 import type { ReactNode } from "react";
 
-import Link from "@ui/Link";
 import Typography from "@ui/Typography";
 
 interface PageLayoutProps {
-  back?: { to: string; label: string };
   title: string;
   caption?: ReactNode;
   className?: string;
@@ -16,7 +14,6 @@ interface PageLayoutProps {
 }
 
 export default function PageLayout({
-  back,
   title,
   caption,
   className,
@@ -45,15 +42,6 @@ export default function PageLayout({
 
   return (
     <div className={cn("flex w-full max-w-4xl flex-col gap-6", className)}>
-      {back ? (
-        <Link
-          to={back.to}
-          unstyled
-          className="type-label text-muted-foreground hover:text-foreground w-fit focus-visible:outline-2 focus-visible:outline-offset-2"
-        >
-          {`← ${back.label}`}
-        </Link>
-      ) : null}
       {actions ? (
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0 flex-1">{titleBlock}</div>

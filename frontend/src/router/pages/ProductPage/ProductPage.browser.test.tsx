@@ -38,7 +38,7 @@ test("shows loading state while catalog loads", async () => {
   });
   const screen = await renderPage(<ProductPage />, pathsRouter.products);
 
-  await expect.element(screen.getByText("Загрузка...")).toBeInTheDocument();
+  await expect.element(screen.getByText("Загрузка…")).toBeInTheDocument();
 });
 
 test("shows error state when catalog fails to load", async () => {
@@ -70,6 +70,10 @@ test("renders empty state", async () => {
   await expect
     .element(screen.getByText("Изделий пока нет"))
     .toBeInTheDocument();
+  await screen.getByRole("button", { name: "Добавить изделие" }).click();
+  await expect
+    .poll(() => screen.router.state.location.pathname)
+    .toBe(pathsRouter.productNew);
 });
 
 test("renders product cards with summary, hours and stock", async () => {

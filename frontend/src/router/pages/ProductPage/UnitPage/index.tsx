@@ -14,9 +14,9 @@ import { formatLocalDate } from "@/lib/date";
 import { EditActionButton } from "@ui/ActionButtons";
 import EntityActions from "@ui/EntityActions";
 import InlineError from "@ui/InlineError";
-import { Spinner } from "@ui/Spinner";
 import Typography from "@ui/Typography";
 
+import LoadingNote from "../shared/LoadingNote";
 import { supplyLabel } from "../shared/SupplyPicker/labels";
 import { unitOriginLabel } from "../shared/unitLabels";
 
@@ -45,12 +45,7 @@ export default function UnitPage() {
   if (detail.isLoading) {
     return (
       <PageLayout title="">
-        <div className="flex items-center gap-3">
-          <Spinner />
-          <Typography variant="caption" className="text-muted-foreground">
-            Загрузка…
-          </Typography>
-        </div>
+        <LoadingNote />
       </PageLayout>
     );
   }
@@ -94,6 +89,7 @@ export default function UnitPage() {
   return (
     <PageLayout
       title={template}
+      caption="Экземпляр"
       actions={
         <div className="flex flex-wrap gap-2" data-testid="page-actions">
           <EditActionButton onClick={() => setEditing(true)} />
@@ -122,7 +118,7 @@ export default function UnitPage() {
       <Field label="Изменения" value={item.modifications} />
 
       <div className="flex flex-col gap-2">
-        <Typography variant="caption" className="text-muted-foreground">
+        <Typography variant="label" className="text-muted-foreground">
           Материалы
         </Typography>
         {item.materials.length === 0 ? (
@@ -175,7 +171,7 @@ export default function UnitPage() {
       </div>
 
       <div className="flex flex-col gap-2">
-        <Typography variant="caption" className="text-muted-foreground">
+        <Typography variant="label" className="text-muted-foreground">
           Стоимость
         </Typography>
         {!item.is_recorded_existing && item.cost ? (

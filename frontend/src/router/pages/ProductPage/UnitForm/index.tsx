@@ -8,8 +8,9 @@ import PageLayout from "@/layout/PageLayout";
 import pathsRouter from "@/router/paths.router";
 import InlineError from "@ui/InlineError";
 import Link from "@ui/Link";
-import { Spinner } from "@ui/Spinner";
 import Typography from "@ui/Typography";
+
+import LoadingNote from "../shared/LoadingNote";
 
 import UnitCreateForm from "./UnitCreateForm";
 
@@ -36,18 +37,8 @@ export default function UnitForm() {
   );
 
   return (
-    <PageLayout
-      title="Новый экземпляр"
-      back={{ to: pathsRouter.products, label: "Изделия" }}
-    >
-      {isLoading ? (
-        <div className="flex items-center gap-3">
-          <Spinner />
-          <Typography variant="caption" className="text-muted-foreground">
-            Загрузка…
-          </Typography>
-        </div>
-      ) : null}
+    <PageLayout title="Новый экземпляр" caption={template?.name}>
+      {isLoading ? <LoadingNote /> : null}
       {isError ? <InlineError message="Не удалось загрузить данные" /> : null}
       {ready && allTemplates.length === 0 ? (
         <div className="flex flex-col items-start gap-2">
