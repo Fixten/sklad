@@ -85,17 +85,19 @@ Include this block, adapted only when necessary:
 
 ### Workflow — one phase at a time
 
-Include this flow:
+Include this flow. The workflow has two main user touchpoints: at the start (the user answers questions and signs off to begin) and at the end (the user reviews the PR). In between, the agent stops and asks the user only for conflicts, questions, or problems that require further approval; otherwise it proceeds to the end of the plan.
 
-1. Main agent describes phase scope/blockers, asks important questions, waits for resolution.
+1. Main agent describes phase scope/blockers, asks important questions, waits for resolution. If there are conflicts, open questions, or problems that require user approval, stop and ask the user before continuing.
 2. At the start of every phase, before any implementation, main agent runs `git rebase master` using the local `master` branch only — no fetch, no `origin/master`. Resolve all conflicts by preserving upstream changes; ask the user when it is unclear how to resolve a conflict.
 3. Main agent dispatches one coding subagent with the plan (resolved decisions, phase scope, exit criteria), all applicable docs and AGENTS/frontend guides, and the standing rules.
-4. Main agent dispatches a separate review subagent with the plan and exit criteria, all applicable docs and AGENTS/frontend guides, the standing rules, and the changed files. This automated review does not replace user review.
+4. Main agent dispatches a separate review subagent with the plan and exit criteria, all applicable docs and AGENTS/frontend guides, the standing rules, and the changed files.
 5. Review checks the plan and exit criteria, and verifies the work against every guide that applies to the phase: root `AGENTS.md`, touched package AGENTS, binding PRD/tech/data-model docs and relevant UX behavior docs, and for frontend work `frontend/docs/code_style.md`, `frontend/docs/test_style.md`, `frontend/DESIGN.md`, plus `frontend/docs/form_conventions.md` when forms are involved. It also checks TDD order (failing test before implementation); design-phase compliance is checked against the `design-audit` skill and its output.
 6. Main agent verifies every finding against actual code; all valid findings, however small, are presented/fixed before verification is complete.
-7. After exit criteria pass and no must-fix findings remain, main agent stops and reports scope delivered, files changed, test counts, review outcome, and risks. Main agent presents the changes to the user for code review. No next phase starts and no commit is made at this point.
-8. The user always performs code review of the changes. The agent never commits on its own. Only if, after that review, the user explicitly tells the agent to commit does the agent commit the current phase. Subagents never commit, under any circumstances.
-9. Next phase starts only after explicit user signoff and a commit of the current phase — and that commit happens only on the user's explicit instruction from step 8. Record commit hash/status in the plan before dispatching next phase.
+7. After exit criteria pass and no must-fix findings remain, main agent commits the phase itself: exactly one commit per phase, with no user signoff required. Record the commit hash in the plan, then proceed to the next phase. Subagents never commit, under any circumstances.
+8. After the last phase is committed, main agent pushes the branch and creates a pull request into `master` using the `gh` CLI. The final report states scope delivered, files changed, test counts, review outcome, risks, and includes the PR link.
+9. User reviews the PR and notifies the agent when the review is over. Agent checks the PR state with `gh` and determines whether the review is approved or changes are requested.
+10. If changes are requested, the agent runs another phase that applies the review fixes, using the same workflow as any other phase (coding subagent, review subagent, verification, one commit). Afterwards it notifies the user, who reviews again. This repeats until the PR is approved.
+11. When the PR is approved or merged, the work is done and the plan is marked completed.
 
 ### Plan body
 
