@@ -24,6 +24,32 @@ test("does not invalidate an empty price when switching to per-unit mode", async
     .not.toBeInTheDocument();
 });
 
+test("accepts a price with a comma and thousands separator", async () => {
+  const screen = await renderSupply(<RowDetailsFields rowId={0} />, {
+    rowDefaults: { variantId: "100", unit: "meters", quantity: "2" },
+  });
+
+  const price = screen.getByLabelText("Цена закупки, всего");
+  await price.fill("1 000,50");
+  await screen.getByRole("button", { name: "Сохранить" }).click();
+
+  await expect
+    .element(screen.getByText("Укажите цену закупки"))
+    .not.toBeInTheDocument();
+  await expect.element(price).toHaveValue("1 000,50");
+});
+
+test("explains a non-numeric price instead of asking for it", async () => {
+  const screen = await renderSupply(<RowDetailsFields rowId={0} />, {
+    rowDefaults: { variantId: "100", unit: "meters", quantity: "2" },
+  });
+
+  await screen.getByLabelText("Цена закупки, всего").fill("abc");
+  await screen.getByRole("button", { name: "Сохранить" }).click();
+
+  await expect.element(screen.getByText("Введите число")).toBeInTheDocument();
+});
+
 test("shows the unit cost without a selected unit", async () => {
   const screen = await renderSupply(<RowDetailsFields rowId={0} />, {
     rowDefaults: { quantity: "2", price: "500" },

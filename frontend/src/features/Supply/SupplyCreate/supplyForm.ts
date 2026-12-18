@@ -12,13 +12,6 @@ import { UnitSchema } from "@/features/units";
 const quantitySchema = zod.string();
 const priceModeSchema = zod.enum(PRICE_MODES);
 
-interface PriceInput {
-  price: string;
-  pricePerUnit: string;
-  priceMode: (typeof PRICE_MODES)[number];
-  quantity: string;
-}
-
 export const createSupplyFormSchema = () =>
   zod
     .object({
@@ -40,15 +33,22 @@ export const createSupplyFormSchema = () =>
       validateQuantity(values, context);
       validateActivePrice(values, context);
     })
-    .transform((values) => ({
-      variantId: Number(values.variantId),
-      quantity: quantityFromInput(values),
-      purchasePrice: purchasePriceFromInput(values as PriceInput),
-      supplierId:
-        values.supplierId === "" ? undefined : Number(values.supplierId),
-      description: values.description || undefined,
-      url: values.url || undefined,
-    }));
+    .transform((values) => {
+      const quantity = quantityFromInput(values);
+
+      return {
+        variantId: Number(values.variantId),
+        quantity,
+        purchasePrice: purchasePriceFromInput({
+          ...values,
+          quantity: String(quantity),
+        }),
+        supplierId:
+          values.supplierId === "" ? undefined : Number(values.supplierId),
+        description: values.description || undefined,
+        url: values.url || undefined,
+      };
+    });
 
 type SupplyFormSchema = ReturnType<typeof createSupplyFormSchema>;
 
@@ -102,12 +102,19 @@ export const createSupplyBatchFormSchema = () =>
       supplierId:
         values.supplierId === "" ? undefined : Number(values.supplierId),
       description: values.description || undefined,
-      rows: values.rows.map((row) => ({
-        variantId: Number(row.variantId),
-        quantity: quantityFromInput(row),
-        purchasePrice: purchasePriceFromInput(row as PriceInput),
-        url: row.url || undefined,
-      })),
+      rows: values.rows.map((row) => {
+        const quantity = quantityFromInput(row);
+
+        return {
+          variantId: Number(row.variantId),
+          quantity,
+          purchasePrice: purchasePriceFromInput({
+            ...row,
+            quantity: String(quantity),
+          }),
+          url: row.url || undefined,
+        };
+      }),
     }));
 
 type SupplyBatchFormSchema = ReturnType<typeof createSupplyBatchFormSchema>;

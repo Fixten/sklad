@@ -191,12 +191,15 @@ describe("createSupplyFormSchema", () => {
     expect(errorsOf(parse({ price: "" })).price).toEqual([
       "Укажите цену закупки",
     ]);
-    expect(errorsOf(parse({ price: "abc" })).price).toEqual([
-      "Укажите цену закупки",
-    ]);
+    expect(errorsOf(parse({ price: "abc" })).price).toEqual(["Введите число"]);
     expect(errorsOf(parse({ price: "-1" })).price).toEqual([
       "Укажите цену закупки",
     ]);
+  });
+
+  it("accepts a price with thousands separators", () => {
+    expect(parse({ price: "1 000,50" }).data?.purchasePrice).toBe(1000.5);
+    expect(parse({ price: "1.500,50" }).data?.purchasePrice).toBe(1500.5);
   });
 
   it("requires the per-unit value only in per-unit mode", () => {
@@ -388,6 +391,26 @@ describe("createSupplyBatchFormSchema", () => {
     });
 
     expect(result.data?.rows[0]?.purchasePrice).toBe(5000);
+  });
+
+  it("derives a per-unit total from a square-meter row's area", () => {
+    const result = parseBatch({
+      rows: [
+        {
+          ...(batchBase.rows[0] ?? supplyRowDefaults),
+          unit: "square_meters",
+          quantity: "",
+          length: "2",
+          width: "2.5",
+          price: "",
+          pricePerUnit: "100",
+          priceMode: "per_unit",
+        },
+      ],
+    });
+
+    expect(result.data?.rows[0]?.quantity).toBe(5);
+    expect(result.data?.rows[0]?.purchasePrice).toBe(500);
   });
 });
 

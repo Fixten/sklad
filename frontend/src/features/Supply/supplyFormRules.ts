@@ -252,7 +252,17 @@ export function validateActivePrice(
   path: (string | number)[] = [],
 ) {
   const field = activePriceField(values);
-  const parsed = parseAmount(values[field]);
+  const raw = values[field].trim();
+  const parsed = parseAmount(raw);
+
+  if (parsed === null && raw !== "") {
+    context.addIssue({
+      code: "custom",
+      path: [...path, field],
+      message: "Введите число",
+    });
+    return;
+  }
 
   if (parsed === null || parsed < 0) {
     context.addIssue({

@@ -70,10 +70,9 @@ export default function PriceFields<
         control={props.control}
         name={field.name as FieldPath<TFieldValues>}
         label={field.label}
-        type="number"
+        type="text"
         inputMode="decimal"
-        min="0"
-        step="any"
+        inputClassName="tabular-nums"
         unit="₽"
       />
 

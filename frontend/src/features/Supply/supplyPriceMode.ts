@@ -20,7 +20,8 @@ export function valuesForPriceMode(
     });
 
     return {
-      pricePerUnit: perUnit === undefined ? "" : String(perUnit),
+      pricePerUnit:
+        perUnit === undefined ? values.pricePerUnit : String(perUnit),
       priceMode: mode,
     };
   }
@@ -31,7 +32,7 @@ export function valuesForPriceMode(
   });
 
   return {
-    price: total === undefined ? "" : String(total.value),
+    price: total === undefined ? values.price : String(total.value),
     priceMode: mode,
   };
 }

@@ -27,4 +27,24 @@ describe("valuesForPriceMode", () => {
       { pricePerUnit: "", priceMode: "per_unit" },
     );
   });
+
+  it("keeps an entered per-unit value when no quantity is known", () => {
+    expect(
+      valuesForPriceMode("per_unit", {
+        price: "100",
+        pricePerUnit: "42",
+        quantity: "",
+      }),
+    ).toEqual({ pricePerUnit: "42", priceMode: "per_unit" });
+  });
+
+  it("keeps an entered total when no quantity is known", () => {
+    expect(
+      valuesForPriceMode("total", {
+        price: "100",
+        pricePerUnit: "42",
+        quantity: "",
+      }),
+    ).toEqual({ price: "100", priceMode: "total" });
+  });
 });
