@@ -19,11 +19,8 @@ export default function ProduceSection(props: Props) {
         control={control}
         name="count"
         label="Количество экземпляров"
-        type="number"
+        type="text"
         inputMode="numeric"
-        min="1"
-        max="100"
-        step="1"
       />
       {props.instructions ? (
         <Collapsible title="Инструкция по производству">

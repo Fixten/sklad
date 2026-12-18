@@ -186,14 +186,16 @@ test("duplicates a product into the create form", async () => {
     .toHaveValue("Чертёж 1");
   await expect
     .element(screen.getByLabelText("Ожидаемые часы производства"))
-    .toHaveValue(2.5);
-  await expect.element(screen.getByLabelText("Часы разработки")).toHaveValue(1);
+    .toHaveValue("2.5");
+  await expect
+    .element(screen.getByLabelText("Часы разработки"))
+    .toHaveValue("1");
   await expect
     .element(screen.getByLabelText("Вариант").nth(0))
     .toHaveValue("Доска сосна - Доска 100x20");
   await expect
     .element(screen.getByLabelText("Количество").nth(1))
-    .toHaveValue(4);
+    .toHaveValue("4");
   expect(requests.some((request) => request.method === "POST")).toBe(false);
 
   await screen.getByRole("button", { name: "Сохранить" }).click();
