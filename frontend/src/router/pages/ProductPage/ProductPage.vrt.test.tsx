@@ -2,11 +2,17 @@ import { expect, test } from "vitest";
 import { page } from "vitest/browser";
 
 import pathsRouter from "@/router/paths.router";
+import { errorResponse, stubRoutes } from "@/test/apiStub.vitest";
 
 import { productItem } from "./catalogFixtures";
 import ProductCardPage from "./ProductCardPage";
 import CreateProductForm from "./ProductForm/CreateProductForm";
-import { catalogFixtures, renderPage, stubPageApi } from "./testHarness";
+import {
+  catalogFixtures,
+  pageRoutes,
+  renderPage,
+  stubPageApi,
+} from "./testHarness";
 
 import ProductPage from "./index";
 
@@ -35,6 +41,19 @@ test("renders the product list with no search matches", async () => {
 
   await screen.getByLabelText("Поиск").fill("нет такого");
   await expect.element(page.getByText("Ничего не найдено")).toBeInTheDocument();
+  await expect(viewport()).toMatchScreenshot();
+});
+
+test("renders the product list load error", async () => {
+  stubRoutes({
+    ...pageRoutes(catalogFixtures),
+    "/api/product/templates": { get: () => errorResponse(400, "fail") },
+  });
+  await renderPage(<ProductPage />, pathsRouter.products);
+
+  await expect
+    .element(page.getByText("Не удалось загрузить данные"))
+    .toBeInTheDocument();
   await expect(viewport()).toMatchScreenshot();
 });
 

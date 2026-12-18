@@ -134,7 +134,11 @@ test("supplies list filters by variant, searches, and preselects create", async 
   await expect(
     page.getByRole("heading", { name: `Поставки — ${variant.name}` }),
   ).toBeVisible();
-  await expect(page.getByText("Остаток: 4.5 м", { exact: true })).toBeVisible();
+  const summaryStock = page
+    .getByText("Остаток", { exact: true })
+    .first()
+    .locator("..");
+  await expect(summaryStock).toHaveText(/Остаток\s*4\.5 м/);
   await expect(page.getByText(`Floor boards ${suffix}`)).toBeVisible();
   await expect(page.getByText(`Screws ${suffix}`)).toHaveCount(0);
 

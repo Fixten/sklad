@@ -101,6 +101,20 @@ test("renders product cards with summary, hours and stock", async () => {
   await expect.element(screen.getByText("В наличии: 0")).toBeInTheDocument();
 });
 
+test("duplicates a product from its card", async () => {
+  stubPageApi(catalogFixtures);
+  const screen = await renderPage(<ProductPage />, pathsRouter.products);
+
+  await screen.getByRole("button", { name: "Дублировать" }).first().click();
+
+  await expect
+    .poll(() => screen.router.state.location.pathname)
+    .toBe(pathsRouter.productNew);
+  const state = screen.router.state.location.state as
+    { duplicateFrom?: { id: number } } | undefined;
+  expect(state?.duplicateFrom?.id).toBe(1);
+});
+
 test("card material summary shows first 3 and remainder", async () => {
   stubPageApi({
     ...catalogFixtures,
