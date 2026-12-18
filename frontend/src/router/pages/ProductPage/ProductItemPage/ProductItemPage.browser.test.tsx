@@ -107,7 +107,7 @@ test("shows a patch failure inline and keeps the entered quantity", async () => 
   await expect
     .element(screen.getByText("SUPPLY_NOT_SELECTABLE"))
     .toBeInTheDocument();
-  await expect.element(screen.getByLabelText("Количество")).toHaveValue(3);
+  await expect.element(screen.getByLabelText("Количество")).toHaveValue("3");
 });
 
 test("cancelling delete confirmation leaves the item unchanged", async () => {

@@ -124,19 +124,15 @@ export default function FullTemplateForm(props: TemplateFormProps) {
             control={form.control}
             name="expectedProductionHours"
             label="Ожидаемые часы производства"
-            type="number"
+            type="text"
             inputMode="decimal"
-            min="0"
-            step="0.001"
           />
           <FormInputField
             control={form.control}
             name="developmentHours"
             label="Часы разработки"
-            type="number"
+            type="text"
             inputMode="decimal"
-            min="0"
-            step="0.001"
           />
         </FieldGroup>
       </FieldGroup>

@@ -158,7 +158,7 @@ test("shows the api error inline and keeps the values on a failed save", async (
   await expect
     .element(screen.getByText("Такой вариант уже существует"))
     .toBeInTheDocument();
-  await expect.element(screen.getByLabelText("Количество")).toHaveValue(2);
+  await expect.element(screen.getByLabelText("Количество")).toHaveValue("2");
   await expect
     .element(screen.getByRole("button", { name: "Сохранить" }))
     .toBeInTheDocument();
@@ -321,7 +321,7 @@ test("stay keeps the form", async () => {
   await screen.getByRole("button", { name: "Остаться" }).click();
 
   await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
-  await expect.element(screen.getByLabelText("Количество")).toHaveValue(2);
+  await expect.element(screen.getByLabelText("Количество")).toHaveValue("2");
 });
 
 test("hides restore button when current session overwrites previous draft", async () => {
@@ -398,7 +398,7 @@ test("restores draft on empty form and clears storage", async () => {
   await expect
     .element(screen.getByLabelText("Описание"))
     .toHaveValue("черновик");
-  await expect.element(screen.getByLabelText("Количество")).toHaveValue(7);
+  await expect.element(screen.getByLabelText("Количество")).toHaveValue("7");
   await expect
     .element(screen.getByLabelText("Ссылка"))
     .toHaveValue("https://example.com");
@@ -558,7 +558,7 @@ test("restores dimension entries from a draft", async () => {
   const screen = await renderPage({ clearStorage: false });
   await screen.getByRole("button", { name: "Восстановить черновик" }).click();
 
-  await expect.element(screen.getByLabelText("Длина")).toHaveValue(2);
-  await expect.element(screen.getByLabelText("Ширина")).toHaveValue(2.5);
+  await expect.element(screen.getByLabelText("Длина")).toHaveValue("2");
+  await expect.element(screen.getByLabelText("Ширина")).toHaveValue("2.5");
   await expect.element(screen.getByText("5 м²")).toBeInTheDocument();
 });

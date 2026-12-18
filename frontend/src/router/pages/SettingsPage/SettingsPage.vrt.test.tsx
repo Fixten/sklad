@@ -15,7 +15,7 @@ test("renders default settings", async () => {
 
   await expect
     .element(page.getByLabelText("Стоимость часа работы"))
-    .toHaveValue(0);
+    .toHaveValue("0");
   await expect(viewport()).toMatchScreenshot();
 });
 
@@ -27,7 +27,7 @@ test("renders populated settings", async () => {
 
   await expect
     .element(page.getByLabelText("Стоимость часа работы"))
-    .toHaveValue(1500);
+    .toHaveValue("1500");
   await expect(viewport()).toMatchScreenshot();
 });
 
@@ -69,7 +69,7 @@ test("renders saving state", async () => {
   const screen = await renderPage();
   const input = screen.getByLabelText("Стоимость часа работы");
 
-  await expect.element(input).toHaveValue(0);
+  await expect.element(input).toHaveValue("0");
   await userEvent.clear(input);
   await userEvent.fill(input, "1500");
   await screen.getByRole("button", { name: "Сохранить" }).click();
@@ -90,7 +90,7 @@ test("renders save failure", async () => {
   const screen = await renderPage();
   const input = screen.getByLabelText("Стоимость часа работы");
 
-  await expect.element(input).toHaveValue(0);
+  await expect.element(input).toHaveValue("0");
   await userEvent.clear(input);
   await userEvent.fill(input, "2000");
   await screen.getByRole("button", { name: "Сохранить" }).click();

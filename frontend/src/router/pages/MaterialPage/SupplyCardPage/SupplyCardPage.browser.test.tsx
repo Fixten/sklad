@@ -122,7 +122,7 @@ test("keeps entered values while saving and returns to view after the patch", as
   await expect
     .element(screen.getByRole("button", { name: "Сохраняем…" }))
     .toBeInTheDocument();
-  await expect.element(screen.getByLabelText("Количество")).toHaveValue(5);
+  await expect.element(screen.getByLabelText("Количество")).toHaveValue("5");
 
   resolvePatch();
 
@@ -218,7 +218,7 @@ test("shows an api error inline and preserves the entered values", async () => {
   await expect
     .element(screen.getByText("Количество меньше уже израсходованного"))
     .toBeInTheDocument();
-  await expect.element(screen.getByLabelText("Количество")).toHaveValue(1);
+  await expect.element(screen.getByLabelText("Количество")).toHaveValue("1");
   await expect
     .element(screen.getByLabelText("Описание"))
     .toHaveValue("Сохранить значение");

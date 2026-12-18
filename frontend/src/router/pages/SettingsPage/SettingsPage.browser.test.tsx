@@ -22,13 +22,13 @@ test("saves integer rubles as kopecks and shows success", async () => {
   const screen = await renderPage();
   const input = screen.getByLabelText("Стоимость часа работы");
 
-  await expect.element(input).toHaveValue(0);
+  await expect.element(input).toHaveValue("0");
   await userEvent.clear(input);
   await userEvent.fill(input, "1500");
   await screen.getByRole("button", { name: "Сохранить" }).click();
 
   await expect.element(screen.getByText("Сохранено")).toBeInTheDocument();
-  await expect.element(input).toHaveValue(1500);
+  await expect.element(input).toHaveValue("1500");
   expect(requests).toContainEqual(
     expect.objectContaining({
       method: "POST",
@@ -49,11 +49,11 @@ test("keeps entered value and shows error when save fails", async () => {
   const screen = await renderPage();
   const input = screen.getByLabelText("Стоимость часа работы");
 
-  await expect.element(input).toHaveValue(0);
+  await expect.element(input).toHaveValue("0");
   await userEvent.clear(input);
   await userEvent.fill(input, "2000");
   await screen.getByRole("button", { name: "Сохранить" }).click();
 
   await expect.element(screen.getByText("Server error")).toBeInTheDocument();
-  await expect.element(input).toHaveValue(2000);
+  await expect.element(input).toHaveValue("2000");
 });

@@ -38,10 +38,8 @@ function FormSquareMeterQuantity<
           control={props.control}
           name={props.lengthName}
           label="Длина"
-          type="number"
+          type="text"
           inputMode="decimal"
-          min="0.001"
-          step="0.001"
           unit="м"
         />
       }
@@ -50,10 +48,8 @@ function FormSquareMeterQuantity<
           control={props.control}
           name={props.widthName}
           label="Ширина"
-          type="number"
+          type="text"
           inputMode="decimal"
-          min="0.001"
-          step="0.001"
           unit="м"
         />
       }

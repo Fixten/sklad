@@ -47,10 +47,8 @@ export default function MaterialRow(props: Props) {
             `materials.${String(props.index)}.actualQuantity` as `materials.${number}.actualQuantity`
           }
           label="Количество"
-          type="number"
+          type="text"
           inputMode="decimal"
-          min="0"
-          step={variant?.unit === "pieces" ? "1" : "0.001"}
           unit={unit}
         />
         {props.mode === "produce" ? (

@@ -27,10 +27,10 @@ test("selecting a template fills material rows and hours", async () => {
 
   await selectTemplate(screen);
 
-  await expect.element(screen.getByLabelText("Количество")).toHaveValue(2);
+  await expect.element(screen.getByLabelText("Количество")).toHaveValue("2");
   await expect
     .element(screen.getByLabelText("Фактические часы производства"))
-    .toHaveValue(2.5);
+    .toHaveValue("2.5");
 });
 
 test("switching mode hides and shows supply selection, batch is restored", async () => {
@@ -52,7 +52,7 @@ test("switching mode hides and shows supply selection, batch is restored", async
   await expect.element(screen.getByLabelText("Поставка")).toBeInTheDocument();
   await expect
     .element(screen.getByLabelText("Количество изделий"))
-    .toHaveValue(3);
+    .toHaveValue("3");
 });
 
 test("selected supply order reaches the create request", async () => {

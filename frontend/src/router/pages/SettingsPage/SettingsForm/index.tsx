@@ -48,10 +48,8 @@ export default function SettingsForm(props: Props) {
         control={form.control}
         name="workHourCost"
         label="Стоимость часа работы"
-        type="number"
+        type="text"
         inputMode="numeric"
-        min="0"
-        step="1"
         unit="руб./час"
       />
       <InlineError message={form.rootError.message} />

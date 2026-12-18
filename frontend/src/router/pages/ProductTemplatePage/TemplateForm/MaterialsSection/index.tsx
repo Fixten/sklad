@@ -124,10 +124,8 @@ export default function MaterialsSection() {
                       `materials.${String(index)}.quantity` as `materials.${number}.quantity`
                     }
                     label="Количество"
-                    type="number"
+                    type="text"
                     inputMode="decimal"
-                    min={variant?.unit === "pieces" ? "1" : "0.001"}
-                    step={variant?.unit === "pieces" ? "1" : "0.001"}
                     unit={unit}
                   />
                 )}

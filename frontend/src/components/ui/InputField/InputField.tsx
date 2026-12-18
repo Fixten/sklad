@@ -54,7 +54,8 @@ function InputField({
   const unitId = `${fieldId}-unit`;
 
   const invalid = Boolean(error);
-  const numeric = type === "number";
+  const numeric =
+    type === "number" || inputMode === "decimal" || inputMode === "numeric";
   let messageId: string | null = null;
   if (invalid) {
     messageId = errorId;
@@ -86,7 +87,7 @@ function InputField({
           aria-invalid={invalid ? true : undefined}
           aria-describedby={describedBy}
           onWheel={(event) => {
-            if (numeric) event.currentTarget.blur();
+            if (type === "number") event.currentTarget.blur();
             onWheel?.(event);
           }}
           className={cn(

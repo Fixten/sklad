@@ -139,11 +139,8 @@ export default function ProductItemCreateForm(props: Props) {
                 control={form.control}
                 name="count"
                 label="Количество изделий"
-                type="number"
+                type="text"
                 inputMode="numeric"
-                min="1"
-                max="100"
-                step="1"
               />
             ) : null}
           </>
@@ -162,19 +159,15 @@ export default function ProductItemCreateForm(props: Props) {
           control={form.control}
           name="actualProductionWorkHours"
           label="Фактические часы производства"
-          type="number"
+          type="text"
           inputMode="decimal"
-          min="0"
-          step="0.001"
         />
         <FormInputField
           control={form.control}
           name="additionalCost"
           label="Дополнительные расходы"
-          type="number"
+          type="text"
           inputMode="decimal"
-          min="0"
-          step="0.01"
           unit="₽"
         />
         <FormInputField control={form.control} name="notes" label="Заметки" />

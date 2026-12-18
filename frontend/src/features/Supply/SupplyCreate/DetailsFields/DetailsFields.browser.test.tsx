@@ -50,6 +50,21 @@ test("explains a non-numeric price instead of asking for it", async () => {
   await expect.element(screen.getByText("Введите число")).toBeInTheDocument();
 });
 
+test("accepts a quantity with a decimal comma", async () => {
+  const screen = await renderSupply(<RowDetailsFields rowId={0} />, {
+    rowDefaults: { variantId: "100", unit: "meters" },
+  });
+
+  const quantity = screen.getByLabelText("Количество");
+  await quantity.fill("2,5");
+  await screen.getByRole("button", { name: "Сохранить" }).click();
+
+  await expect.element(quantity).toHaveValue("2,5");
+  await expect
+    .element(screen.getByText("Укажите количество"))
+    .not.toBeInTheDocument();
+});
+
 test("shows the unit cost without a selected unit", async () => {
   const screen = await renderSupply(<RowDetailsFields rowId={0} />, {
     rowDefaults: { quantity: "2", price: "500" },
@@ -92,14 +107,17 @@ test("shows no photo area when the selected variant has no photo", async () => {
     .not.toBeInTheDocument();
 });
 
-test("uses whole-piece quantity limits for pieces", async () => {
+test("rejects fractional pieces", async () => {
   const screen = await renderSupply(<RowDetailsFields rowId={0} />, {
-    rowDefaults: { unit: "pieces" },
+    rowDefaults: { variantId: "100", unit: "pieces" },
   });
 
-  const quantity = screen.getByLabelText("Количество");
-  await expect.element(quantity).toHaveAttribute("min", "1");
-  await expect.element(quantity).toHaveAttribute("step", "1");
+  await screen.getByLabelText("Количество").fill("2.5");
+  await screen.getByRole("button", { name: "Сохранить" }).click();
+
+  await expect
+    .element(screen.getByText("Количество в штуках должно быть целым"))
+    .toBeInTheDocument();
 });
 
 test("commits a picked existing supplier", async () => {

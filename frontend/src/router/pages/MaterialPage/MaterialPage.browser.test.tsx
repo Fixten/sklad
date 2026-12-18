@@ -387,7 +387,7 @@ test("keeps user input when variant data arrives late", async () => {
     .element(screen.getByRole("status", { name: "Загрузка" }).first())
     .not.toBeInTheDocument();
 
-  await expect.element(screen.getByLabelText("Количество")).toHaveValue(5);
+  await expect.element(screen.getByLabelText("Количество")).toHaveValue("5");
   await expect.element(screen.getByLabelText("Тип")).toHaveValue("");
   await expect.element(screen.getByLabelText("Материал")).toHaveValue("");
   await expect.element(screen.getByLabelText("Вариант")).toHaveValue("");

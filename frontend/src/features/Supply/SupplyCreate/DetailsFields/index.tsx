@@ -33,10 +33,6 @@ export default function DetailsFields() {
   const area =
     unit === "square_meters" ? squareMetersFrom(length, width) : undefined;
   const effectiveQuantity = area === undefined ? quantity : String(area);
-  const quantityLimits =
-    unit === "pieces"
-      ? { min: "1", step: "1" }
-      : { min: "0.001", step: "0.001" };
 
   function handleModeChange(value: string) {
     const write = { shouldDirty: true };
@@ -64,10 +60,8 @@ export default function DetailsFields() {
             control={control}
             name="quantity"
             label="Количество"
-            type="number"
+            type="text"
             inputMode="decimal"
-            min={quantityLimits.min}
-            step={quantityLimits.step}
             unit={unit ? UnitShortLabels[unit] : undefined}
           />
         )}
