@@ -22,7 +22,7 @@ Read in parallel:
 - Relevant UX behavior docs under `docs/product/ux/`.
 - Root and package AGENTS: `AGENTS.md`, `backend/AGENTS.md`, `frontend/AGENTS.md`, `e2e/AGENTS.md` as applicable.
 - For UI scope: `frontend/docs/code_style.md`, `frontend/docs/test_style.md`, `frontend/docs/form_conventions.md` (required when working with forms), `frontend/DESIGN.md`.
-- Reference plans in `/home/fixten/.opencode/plan/` (closest existing plans).
+- Reference plans in `docs/plans/` (closest existing plans).
 
 Inspect the codebase baseline:
 
@@ -129,5 +129,5 @@ Before presenting:
 ## 6. Deliver
 
 - Present the plan in chat and ask for confirmation/corrections.
-- If user wants it saved, write to `/home/fixten/.opencode/plan/<slug>.md` (use the save-path override supplied by a calling skill, if any).
+- If user wants it saved, write it into the project at `docs/plans/<slug>.md` (use the save-path override supplied by a calling skill, if any).
 - Do not start implementation until the user signs off. If in Plan mode, do not modify non-plan files.

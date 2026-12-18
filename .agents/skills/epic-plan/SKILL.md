@@ -42,7 +42,6 @@ Load and follow the `plan` skill to finish the plan. Feed it:
 - the user's optional constraints, known decisions, and scope limits,
 - these overrides:
   - plan title: `# Implementation plan — Epic <N>: <Name>`
-  - save path: `/home/fixten/.opencode/plan/epic<N>-<slug>.md`
   - Docs/UX phase: include epic user stories and doc alignment
 
 The `plan` skill owns gap analysis, clarifying questions, draft structure, standing rules, subagent workflow, verification, quality checks, and delivery. Do not duplicate those steps here — follow them from `plan`.
