@@ -12,6 +12,7 @@ coverage
 storybook-static
 .cline
 .stitch
+.agents/matSkills
 .agents/skills/*
 !.agents/skills/agent-md-sync
 !.agents/skills/epic-plan/
