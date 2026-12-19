@@ -105,6 +105,13 @@ export default function UnitCreateForm(props: Props) {
         settings.query.data?.work_hour_cost,
       )
     : undefined;
+  const rootError = form.formState.errors.root;
+  const rootType =
+    rootError && !Array.isArray(rootError) ? rootError.type : undefined;
+  const inlineRootError =
+    rootType === "submit" ? undefined : form.rootError.message;
+  const submitRootError =
+    rootType === "submit" ? form.rootError.message : undefined;
 
   function setSubmitError(error: unknown) {
     form.rootError.set(
@@ -190,6 +197,8 @@ export default function UnitCreateForm(props: Props) {
         allocation={allocation}
       />
 
+      {inlineRootError ? <InlineError message={inlineRootError} /> : null}
+
       <InputFieldGroup label="Затраты и заметки">
         <FormInputField
           control={form.control}
@@ -214,23 +223,27 @@ export default function UnitCreateForm(props: Props) {
         />
       </InputFieldGroup>
 
-      <InlineError message={form.rootError.message} />
-      {estimate === undefined ? null : (
-        <div className="flex items-baseline gap-2">
-          <Typography variant="caption" className="text-muted-foreground">
-            Предварительная себестоимость
-          </Typography>
-          <Typography variant="data">{`${formatAmount(estimate)} ₽`}</Typography>
-        </div>
-      )}
-      <Button
-        type="submit"
-        pending={form.formState.isSubmitting}
-        pendingLabel="Сохраняем…"
-        className="self-start"
-      >
-        Сохранить
-      </Button>
+      <div className="bg-background border-border sticky bottom-0 flex flex-col gap-3 border-t pt-3 pb-4 sm:static sm:border-t-0 sm:p-0">
+        {estimate === undefined ? null : (
+          <div className="flex items-baseline gap-2">
+            <Typography variant="caption" className="text-muted-foreground">
+              Предварительная себестоимость
+            </Typography>
+            <Typography variant="data">
+              {`${formatAmount(estimate)} ₽`}
+            </Typography>
+          </div>
+        )}
+        {submitRootError ? <InlineError message={submitRootError} /> : null}
+        <Button
+          type="submit"
+          pending={form.formState.isSubmitting}
+          pendingLabel="Сохраняем…"
+          className="self-start"
+        >
+          Сохранить
+        </Button>
+      </div>
     </Form>
   );
 }

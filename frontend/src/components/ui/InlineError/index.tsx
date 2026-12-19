@@ -15,7 +15,7 @@ export default function InlineError(props: Props) {
     <Typography
       variant="body"
       role="alert"
-      className="bg-destructive text-destructive-foreground w-fit max-w-full self-end px-2 py-1"
+      className="bg-destructive text-destructive-foreground w-fit max-w-full self-start px-2 py-1"
     >
       {props.message}
     </Typography>

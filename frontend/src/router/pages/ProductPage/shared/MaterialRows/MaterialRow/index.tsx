@@ -43,16 +43,16 @@ export default function MaterialRow(props: Props) {
   const unit = variant ? UnitShortLabels[variant.unit] : undefined;
   const isSquareMeters = variant?.unit === "square_meters";
 
+  function layoutClass() {
+    if (isSquareMeters || props.mode !== "produce")
+      return "flex flex-col gap-4";
+    return "grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] sm:items-start";
+  }
+
   return (
     <section className="flex flex-col gap-3">
       <Typography variant="label">{title}</Typography>
-      <div
-        className={
-          isSquareMeters
-            ? "flex flex-col gap-4"
-            : "grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] sm:items-start"
-        }
-      >
+      <div className={layoutClass()}>
         {isSquareMeters ? (
           <FormSquareMeterQuantity
             control={control}
