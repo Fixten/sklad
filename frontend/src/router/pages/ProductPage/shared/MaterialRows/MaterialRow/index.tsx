@@ -86,7 +86,7 @@ export default function MaterialRow(props: Props) {
             name={
               `materials.${String(props.index)}.supplyIds` as `materials.${number}.supplyIds`
             }
-            render={({ field }) => (
+            render={({ field, fieldState }) => (
               <div className="flex flex-col gap-2">
                 <SupplyPicker
                   supplies={props.supplies.filter(
@@ -97,6 +97,7 @@ export default function MaterialRow(props: Props) {
                   selectedIds={field.value}
                   onChange={field.onChange}
                   takes={props.allocation?.takes}
+                  error={fieldState.error?.message}
                 />
                 <CoverageNote
                   allocation={props.allocation}

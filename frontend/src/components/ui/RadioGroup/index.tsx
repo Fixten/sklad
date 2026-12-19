@@ -27,7 +27,12 @@ export default function RadioGroupField(props: Props) {
         className="flex flex-row flex-wrap gap-x-8 gap-y-2"
       >
         {props.options.map((option) => (
-          <Field key={option.value} orientation="horizontal" className="w-auto">
+          <Field
+            key={option.value}
+            orientation="horizontal"
+            className="w-auto cursor-pointer"
+            onClick={() => props.onValueChange?.(option.value)}
+          >
             <RadioGroupItem value={option.value} aria-label={option.label} />
             {option.description ? (
               <div className="flex flex-col gap-1">

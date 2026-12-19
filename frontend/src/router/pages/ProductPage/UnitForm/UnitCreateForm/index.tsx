@@ -49,7 +49,11 @@ export default function UnitCreateForm(props: Props) {
   } = useUnitCreateForm(props.product, props.variantMap, props.supplies);
 
   return (
-    <Form form={form} onSubmit={onSubmit} className="flex flex-col gap-6">
+    <Form
+      form={form}
+      onSubmit={onSubmit}
+      className="flex flex-col gap-6 max-sm:[&_*:focus]:scroll-mb-32"
+    >
       <LeaveGuard
         shouldBlock={form.formState.isDirty && !form.formState.isSubmitting}
       />
@@ -101,7 +105,7 @@ export default function UnitCreateForm(props: Props) {
         {estimate !== undefined && (
           <div className="flex items-baseline gap-2">
             <Typography variant="caption" className="text-muted-foreground">
-              Предварительная себестоимость
+              Предварительная себестоимость за экземпляр
             </Typography>
             <Typography variant="data">
               {`${formatAmount(estimate)} ₽`}

@@ -11,6 +11,7 @@ interface Props {
   selectedIds: string[];
   onChange: (ids: string[]) => void;
   takes?: ReadonlyMap<number, number>;
+  error?: string;
 }
 
 function switchItems(items: string[], from: number, to: number) {
@@ -53,6 +54,7 @@ export default function SupplyPicker(props: Props) {
         label="Поставка"
         placeholder="Выберите поставку"
         emptyLabel={emptyLabel()}
+        error={props.error}
         value=""
         options={options}
         onSelect={(value) => {

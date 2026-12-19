@@ -32,8 +32,15 @@ test("the route product fills material rows and hours", async () => {
     .element(screen.getByRole("button", { name: "Добавить материал" }))
     .not.toBeInTheDocument();
   await expect
-    .element(screen.getByText("Предварительная себестоимость"))
+    .element(screen.getByText("Предварительная себестоимость за экземпляр"))
     .toBeInTheDocument();
+});
+
+test("estimates the cost of one unit, not the whole batch", async () => {
+  const screen = await renderUnitForm();
+  await screen.getByLabelText("Количество экземпляров").fill("2");
+
+  await expect.element(screen.getByText("3 990 ₽")).toBeInTheDocument();
 });
 
 test("points to the products list when no product exists", async () => {

@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useWatch } from "react-hook-form";
 import { generatePath, useNavigate } from "react-router";
 
@@ -54,16 +55,17 @@ function allocationFromDraft(
 
 function coveredEstimate(
   allocation: SupplyAllocationRow[] | undefined,
+  unitAllocation: SupplyAllocationRow[] | undefined,
   supplies: SupplyModel[],
   hours: string,
   additionalCost: string,
   workHourCost: number | undefined,
 ): number | undefined {
-  if (!allocation) return undefined;
+  if (!allocation || !unitAllocation) return undefined;
   if (allocation.some((row) => row.shortfall > 1e-9)) return undefined;
 
   return estimateUnitCost(
-    allocation,
+    unitAllocation,
     new Map(supplies.map((supply) => [supply.id, supply.unit_purchase_cost])),
     hours,
     additionalCost,
@@ -105,13 +107,29 @@ export default function useUnitCreateForm(
     supplies,
     count,
   );
+  const unitAllocation = allocationFromDraft(
+    mode,
+    rows,
+    variantMap,
+    supplies,
+    "1",
+  );
   const estimate = coveredEstimate(
     allocation,
+    unitAllocation,
     supplies,
     hours,
     additionalCost,
     settings.query.data?.work_hour_cost,
   );
+
+  useEffect(() => {
+    const subscription = form.watch(() => {
+      form.rootError.clear();
+    });
+
+    return () => subscription.unsubscribe();
+  }, [form]);
   const rootError = form.formState.errors.root;
   const rootType = Array.isArray(rootError) ? undefined : rootError?.type;
   const rootMessage = form.rootError.message;
