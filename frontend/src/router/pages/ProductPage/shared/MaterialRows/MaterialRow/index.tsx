@@ -25,6 +25,7 @@ interface Props {
   materialMap: Map<number, MaterialModel>;
   supplies: SupplyModel[];
   mode: UnitFormMode;
+  count: number;
   allocation?: SupplyAllocationRow;
 }
 
@@ -69,7 +70,11 @@ export default function MaterialRow(props: Props) {
             name={
               `materials.${String(props.index)}.actualQuantity` as `materials.${number}.actualQuantity`
             }
-            label="Количество"
+            label={
+              props.mode === "produce"
+                ? "Количество на экземпляр"
+                : "Всего использовано"
+            }
             type="text"
             inputMode="decimal"
             unit={unit}
@@ -93,7 +98,11 @@ export default function MaterialRow(props: Props) {
                   onChange={field.onChange}
                   takes={props.allocation?.takes}
                 />
-                <CoverageNote allocation={props.allocation} unit={unit} />
+                <CoverageNote
+                  allocation={props.allocation}
+                  unit={unit}
+                  count={props.count}
+                />
               </div>
             )}
           />

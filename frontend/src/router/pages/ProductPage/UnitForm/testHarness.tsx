@@ -156,6 +156,20 @@ export const createRoutes = (fixtures: PageFixtures = {}): Routes => ({
     },
   },
   "/api/supply": { get: () => fixtures.supplies ?? createFixtures.supplies },
+  "/api/settings": {
+    get: () => ({
+      id: 1,
+      work_hour_cost: 150000,
+      created_at: "2026-01-01T00:00:00.000Z",
+    }),
+  },
+  "/api/product/templates/restore/{id}": {
+    post: () => {
+      const template = createFixtures.templates[0];
+      if (!template) throw new Error("No template fixture");
+      return template;
+    },
+  },
   "/api/product/items": {
     post: ({ body }: { body: CreateProductItemDto }) => ({
       ...created,

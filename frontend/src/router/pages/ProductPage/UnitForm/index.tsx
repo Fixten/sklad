@@ -1,13 +1,17 @@
 import { useParams } from "react-router";
 
 import useMaterialData from "@/features/Material/useMaterial";
-import useProductTemplateData from "@/features/ProductTemplate/useProductTemplate";
+import useProductTemplateData, {
+  useProductTemplateMutations,
+} from "@/features/ProductTemplate/useProductTemplate";
 import useSupplyData from "@/features/Supply/useSupply";
 import useVariantData from "@/features/Variant/useVariant";
 import PageLayout from "@/layout/PageLayout";
 import pathsRouter from "@/router/paths.router";
+import { Button } from "@ui/Button";
 import InlineError from "@ui/InlineError";
 import Link from "@ui/Link";
+import { toastError, toastSuccess } from "@ui/Toast";
 import Typography from "@ui/Typography";
 
 import LoadingNote from "../shared/LoadingNote";
@@ -17,6 +21,7 @@ import UnitCreateForm from "./UnitCreateForm";
 export default function UnitForm() {
   const { id } = useParams();
   const templates = useProductTemplateData();
+  const { restoreMutation } = useProductTemplateMutations();
   const variants = useVariantData();
   const materials = useMaterialData();
   const supplies = useSupplyData({});
@@ -36,6 +41,14 @@ export default function UnitForm() {
     (row) => String(row.id) === id && row.deleted_at,
   );
 
+  function restore() {
+    if (!archivedTemplate) return;
+    restoreMutation.mutate(archivedTemplate.id, {
+      onSuccess: () => toastSuccess("Восстановлено"),
+      onError: () => toastError("Не удалось восстановить изделие"),
+    });
+  }
+
   return (
     <PageLayout title="Новый экземпляр" caption={template?.name}>
       {isLoading ? <LoadingNote /> : null}
@@ -49,14 +62,27 @@ export default function UnitForm() {
         </div>
       ) : null}
       {ready && archivedTemplate ? (
-        <Typography variant="caption" className="text-muted-foreground">
-          Изделие в архиве. Восстановите его, чтобы добавить экземпляр.
-        </Typography>
+        <div className="flex flex-col items-start gap-2">
+          <Typography variant="caption" className="text-muted-foreground">
+            Изделие в архиве. Восстановите его, чтобы добавить экземпляр.
+          </Typography>
+          <Button
+            variant="outline"
+            onClick={restore}
+            pending={restoreMutation.isPending}
+            pendingLabel="Восстанавливаем…"
+          >
+            Восстановить
+          </Button>
+        </div>
       ) : null}
       {ready && allTemplates.length > 0 && !template && !archivedTemplate ? (
-        <Typography variant="caption" className="text-muted-foreground">
-          Запись не найдена
-        </Typography>
+        <div className="flex flex-col items-start gap-2">
+          <Typography variant="caption" className="text-muted-foreground">
+            Запись не найдена
+          </Typography>
+          <Link to={pathsRouter.products}>К списку изделий</Link>
+        </div>
       ) : null}
       {ready && template ? (
         <UnitCreateForm

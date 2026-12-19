@@ -13,11 +13,15 @@ interface Props {
   action?: ReactNode;
   children: ReactNode;
   className?: string;
+  defaultOpen?: boolean;
 }
 
 export default function Collapsible(props: Props) {
   return (
-    <BaseCollapsible defaultOpen className={props.className}>
+    <BaseCollapsible
+      defaultOpen={props.defaultOpen ?? true}
+      className={props.className}
+    >
       <div className="flex items-center justify-between gap-4">
         <Typography
           tagName="h2"

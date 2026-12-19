@@ -5,16 +5,20 @@ import { ApiError } from "@/api/api-error";
 import type { MaterialModel } from "@/features/Material/Material.model";
 import { useProductItemMutations } from "@/features/ProductItem/useProductItem";
 import type { ProductTemplateModel } from "@/features/ProductTemplate/ProductTemplate.model";
+import useSettings from "@/features/Settings/useSettings";
 import type { SupplyModel } from "@/features/Supply/Supply.model";
 import type { VariantModel } from "@/features/Variant/Variant.model";
+import { formatAmount } from "@/lib/amount";
 import pathsRouter from "@/router/paths.router";
 import { Button } from "@ui/Button";
 import { Form, useZodForm } from "@ui/Form";
 import InlineError from "@ui/InlineError";
 import { FormInputField } from "@ui/InputField";
-import { FieldGroup } from "@ui/InputFieldGroup";
+import InputFieldGroup from "@ui/InputFieldGroup";
+import { LeaveGuard } from "@ui/LeaveGuard";
 import { FormRadioGroup } from "@ui/RadioGroup";
 import { toastSuccess } from "@ui/Toast";
+import Typography from "@ui/Typography";
 
 import { allocationForRows } from "../../shared/allocation";
 import MaterialRows from "../../shared/MaterialRows";
@@ -23,8 +27,10 @@ import {
   variantRule,
   type UnitDraft,
 } from "../../shared/unitFormSchema";
+import { materialRowQuantity, unitCount } from "../../shared/unitFormValues";
 import { productToUnitFormValues } from "../defaults";
 import { toExistingDto, toProduceDto } from "../dto";
+import { estimateUnitCost } from "../estimate";
 import ProduceSection from "../ProduceSection";
 
 interface Props {
@@ -50,6 +56,7 @@ const modeOptions = [
 export default function UnitCreateForm(props: Props) {
   const navigate = useNavigate();
   const { createMutation, createBatchMutation } = useProductItemMutations();
+  const settings = useSettings();
   const schema = createUnitFormSchema((variantId) =>
     variantRule(props.variantMap.get(variantId)),
   );
@@ -58,6 +65,46 @@ export default function UnitCreateForm(props: Props) {
     defaultValues: productToUnitFormValues(props.product, props.supplies),
   });
   const mode = useWatch({ control: form.control, name: "mode" });
+  const rows = useWatch({ control: form.control, name: "materials" });
+  const count = useWatch({ control: form.control, name: "count" });
+  const hours = useWatch({
+    control: form.control,
+    name: "actualProductionWorkHours",
+  });
+  const additionalCost = useWatch({
+    control: form.control,
+    name: "additionalCost",
+  });
+
+  const allocation =
+    mode === "produce"
+      ? allocationForRows(
+          rows.map((row) => ({
+            quantity: materialRowQuantity(
+              row,
+              props.variantMap.get(Number(row.materialVariantId))?.unit,
+            ),
+            supplyIds: row.supplyIds.map(Number),
+          })),
+          props.supplies,
+          unitCount(count),
+        )
+      : undefined;
+  const fullyCovered = allocation?.every((row) => row.shortfall <= 1e-9);
+  const estimate = fullyCovered
+    ? estimateUnitCost(
+        allocation,
+        new Map(
+          props.supplies.map((supply) => [
+            supply.id,
+            supply.unit_purchase_cost,
+          ]),
+        ),
+        hours,
+        additionalCost,
+        settings.query.data?.work_hour_cost,
+      )
+    : undefined;
 
   function setSubmitError(error: unknown) {
     form.rootError.set(
@@ -75,7 +122,7 @@ export default function UnitCreateForm(props: Props) {
     form.rootError.clear();
 
     if (values.mode === "produce") {
-      const allocation = allocationForRows(
+      const submittedAllocation = allocationForRows(
         values.materials.map((row) => ({
           quantity: row.actualQuantity,
           supplyIds: row.supplyIds,
@@ -83,7 +130,7 @@ export default function UnitCreateForm(props: Props) {
         props.supplies,
         values.count,
       );
-      if (allocation.some((row) => row.shortfall > 1e-9)) {
+      if (submittedAllocation.some((row) => row.shortfall > 1e-9)) {
         form.rootError.set("Недостаточно материала на выбранных поставках.");
         return;
       }
@@ -122,6 +169,9 @@ export default function UnitCreateForm(props: Props) {
 
   return (
     <Form form={form} onSubmit={onSubmit} className="flex flex-col gap-6">
+      <LeaveGuard
+        shouldBlock={form.formState.isDirty && !form.formState.isSubmitting}
+      />
       <FormRadioGroup
         control={form.control}
         name="mode"
@@ -137,10 +187,10 @@ export default function UnitCreateForm(props: Props) {
         variantMap={props.variantMap}
         materialMap={props.materialMap}
         supplies={props.supplies}
-        showAllocation
+        allocation={allocation}
       />
 
-      <FieldGroup className="gap-6">
+      <InputFieldGroup label="Затраты и заметки">
         <FormInputField
           control={form.control}
           name="actualProductionWorkHours"
@@ -162,9 +212,17 @@ export default function UnitCreateForm(props: Props) {
           name="modifications"
           label="Изменения"
         />
-      </FieldGroup>
+      </InputFieldGroup>
 
       <InlineError message={form.rootError.message} />
+      {estimate === undefined ? null : (
+        <div className="flex items-baseline gap-2">
+          <Typography variant="caption" className="text-muted-foreground">
+            Предварительная себестоимость
+          </Typography>
+          <Typography variant="data">{`${formatAmount(estimate)} ₽`}</Typography>
+        </div>
+      )}
       <Button
         type="submit"
         pending={form.formState.isSubmitting}

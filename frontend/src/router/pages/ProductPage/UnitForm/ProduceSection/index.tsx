@@ -23,7 +23,7 @@ export default function ProduceSection(props: Props) {
         inputMode="numeric"
       />
       {props.instructions ? (
-        <Collapsible title="Инструкция по производству">
+        <Collapsible title="Инструкция по производству" defaultOpen={false}>
           <Typography className="whitespace-pre-line">
             {props.instructions}
           </Typography>

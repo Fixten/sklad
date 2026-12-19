@@ -6,12 +6,14 @@ import type { SupplyAllocationRow } from "../../../allocation";
 interface Props {
   allocation?: SupplyAllocationRow;
   unit?: string;
+  count?: number;
 }
 
 export default function CoverageNote(props: Props) {
   if (!props.allocation || props.allocation.needed <= 0) return undefined;
   const unit = props.unit ? ` ${props.unit}` : "";
   const needed = formatQuantity(props.allocation.needed);
+  const count = props.count ?? 1;
 
   if (props.allocation.shortfall > 1e-9) {
     const shortfall = formatQuantity(props.allocation.shortfall);
@@ -26,9 +28,14 @@ export default function CoverageNote(props: Props) {
     );
   }
 
+  const perUnit =
+    count > 1
+      ? ` (${formatQuantity(props.allocation.needed / count)} × ${String(count)})`
+      : "";
+
   return (
     <Typography variant="caption" className="text-muted-foreground">
-      {`Нужно ${needed}${unit} — хватит`}
+      {`Нужно ${needed}${unit}${perUnit} — хватит`}
     </Typography>
   );
 }

@@ -180,7 +180,7 @@ test("edits a unit's material quantity", async ({ page, request }) => {
 
   await page.goto(`/products/units/${String(unit.id)}`);
   await page.getByRole("button", { name: "Редактировать" }).click();
-  await page.getByLabel("Количество").fill("5");
+  await page.getByLabel("Всего использовано").fill("5");
   await page.getByRole("button", { name: "Сохранить" }).click();
 
   await expect(page.getByText("Экземпляр сохранён")).toBeVisible();

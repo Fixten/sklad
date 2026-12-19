@@ -60,6 +60,7 @@ function OptionPicker(props: OptionPickerProps, ref: Ref<HTMLInputElement>) {
   const hintId = useId();
   const errorId = useId();
   const [query, setQuery] = useState("");
+  const [inputKey, setInputKey] = useState(0);
   const filter = useComboboxFilter();
 
   const optionsWithNewItem = props.canCreate
@@ -74,6 +75,13 @@ function OptionPicker(props: OptionPickerProps, ref: Ref<HTMLInputElement>) {
       props.onSelect("");
     } else if (event.reason === "input-clear") {
       setQuery("");
+    }
+  }
+
+  function onBlur() {
+    if (query !== "" && !props.value) {
+      setQuery("");
+      setInputKey((key) => key + 1);
     }
   }
 
@@ -103,6 +111,7 @@ function OptionPicker(props: OptionPickerProps, ref: Ref<HTMLInputElement>) {
     <Field>
       <FieldLabel htmlFor={fieldId}>{props.label}</FieldLabel>
       <Combobox
+        key={inputKey}
         autoHighlight
         value={selectedOption}
         onValueChange={onSelect}
@@ -118,6 +127,7 @@ function OptionPicker(props: OptionPickerProps, ref: Ref<HTMLInputElement>) {
           placeholder={props.placeholder}
           aria-describedby={describedBy}
           aria-invalid={props.error ? true : undefined}
+          onBlur={onBlur}
         >
           {props.loading && (
             <InputGroupAddon align="inline-end">

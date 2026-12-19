@@ -17,10 +17,10 @@ test("the route product fills material rows and hours", async () => {
     .element(screen.getByLabelText("Фактические часы производства"))
     .toHaveValue("2.5");
   await expect
-    .element(screen.getByLabelText("Количество").nth(0))
+    .element(screen.getByLabelText("Количество на экземпляр").nth(0))
     .toHaveValue("2");
   await expect
-    .element(screen.getByLabelText("Количество").nth(1))
+    .element(screen.getByLabelText("Количество на экземпляр").nth(1))
     .toHaveValue("4");
   await expect
     .element(screen.getByText("Доска сосна - Доска 100x20"))
@@ -31,6 +31,9 @@ test("the route product fills material rows and hours", async () => {
   await expect
     .element(screen.getByRole("button", { name: "Добавить материал" }))
     .not.toBeInTheDocument();
+  await expect
+    .element(screen.getByText("Предварительная себестоимость"))
+    .toBeInTheDocument();
 });
 
 test("points to the products list when no product exists", async () => {
@@ -112,6 +115,9 @@ test("an archived product cannot be used to add a unit", async () => {
   await expect
     .element(screen.getByRole("button", { name: "Сохранить" }))
     .not.toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("button", { name: "Восстановить" }))
+    .toBeInTheDocument();
 });
 
 test("one produced unit opens its view", async () => {
@@ -176,7 +182,7 @@ test("insufficient stock blocks submit and keeps the values", async () => {
       : supply,
   );
   const screen = await renderUnitForm({ fixtures: { supplies } });
-  await screen.getByLabelText("Количество").nth(0).fill("3");
+  await screen.getByLabelText("Количество на экземпляр").nth(0).fill("3");
   await screen.getByLabelText("Заметки").fill("Важная заметка");
 
   await screen.getByRole("button", { name: "Сохранить" }).click();
@@ -197,7 +203,7 @@ test("recording an existing unit posts full rows without supply UI", async () =>
   await expect
     .element(screen.getByLabelText("Поставка").nth(0))
     .not.toBeInTheDocument();
-  await screen.getByLabelText("Количество").nth(0).fill("1.5");
+  await screen.getByLabelText("Всего использовано").nth(0).fill("1.5");
   await screen.getByRole("button", { name: "Сохранить" }).click();
 
   await expect

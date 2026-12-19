@@ -97,7 +97,7 @@ test("produce edit posts the changed material quantity", async () => {
   const screen = await renderDetailPage(1, requests);
 
   await screen.getByRole("button", { name: "Редактировать" }).click();
-  await screen.getByLabelText("Количество").fill("3");
+  await screen.getByLabelText("Количество на экземпляр").fill("3");
   await screen.getByRole("button", { name: "Сохранить" }).click();
 
   await expect
@@ -146,13 +146,15 @@ test("shows a patch failure inline and keeps the entered quantity", async () => 
   const screen = await renderDetailPage(1, requests);
 
   await screen.getByRole("button", { name: "Редактировать" }).click();
-  await screen.getByLabelText("Количество").fill("3");
+  await screen.getByLabelText("Количество на экземпляр").fill("3");
   await screen.getByRole("button", { name: "Сохранить" }).click();
 
   await expect
     .element(screen.getByText("SUPPLY_NOT_SELECTABLE"))
     .toBeInTheDocument();
-  await expect.element(screen.getByLabelText("Количество")).toHaveValue("3");
+  await expect
+    .element(screen.getByLabelText("Количество на экземпляр"))
+    .toHaveValue("3");
 });
 
 test("cancelling delete confirmation leaves the item unchanged", async () => {
