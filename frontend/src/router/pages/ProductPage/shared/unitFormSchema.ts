@@ -48,11 +48,13 @@ export const createUnitFormSchema = (
     .superRefine((values, context) => {
       const hours = parseAmount(values.actualProductionWorkHours);
       if (hours === null) {
-        context.addIssue({
-          code: "custom",
-          path: ["actualProductionWorkHours"],
-          message: "Укажите часы производства",
-        });
+        if (values.mode === "produce") {
+          context.addIssue({
+            code: "custom",
+            path: ["actualProductionWorkHours"],
+            message: "Укажите часы производства",
+          });
+        }
       } else if (hours < 0) {
         context.addIssue({
           code: "custom",

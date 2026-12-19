@@ -3,7 +3,7 @@ import OptionPicker from "@ui/OptionPicker";
 import type { OptionPickerOption } from "@ui/OptionPicker/OptionPicker";
 import Typography from "@ui/Typography";
 
-import { remainingLabel, supplyLabel } from "./labels";
+import { remainingLabel, supplyLabel, priceLabel } from "./labels";
 import SelectedSupply from "./SelectedSupply";
 
 interface Props {
@@ -27,11 +27,17 @@ export default function SupplyPicker(props: Props) {
     .filter((supply) => !props.selectedIds.includes(String(supply.id)))
     .map((supply) => ({
       value: String(supply.id),
-      label: `${supplyLabel(supply)} · ${remainingLabel(supply)}`,
+      label: `${supplyLabel(supply)} · ${remainingLabel(supply)} · ${priceLabel(supply)}`,
     }));
   const supplyById = new Map(
     props.supplies.map((supply) => [String(supply.id), supply]),
   );
+
+  function emptyLabel() {
+    if (props.supplies.length === 0) return "Нет поставок для этого материала";
+    if (options.length === 0) return "Все поставки уже выбраны";
+    return undefined;
+  }
 
   function move(from: number, to: number) {
     props.onChange(switchItems(props.selectedIds, from, to));
@@ -45,6 +51,8 @@ export default function SupplyPicker(props: Props) {
     <div className="flex flex-col gap-3">
       <OptionPicker
         label="Поставка"
+        placeholder="Выберите поставку"
+        emptyLabel={emptyLabel()}
         value=""
         options={options}
         onSelect={(value) => {

@@ -5,7 +5,7 @@ import { ChevronDown, ChevronUp, Trash2 } from "@ui/Icon";
 import IconButton from "@ui/IconButton";
 import Typography from "@ui/Typography";
 
-import { supplyLabel } from "../labels";
+import { supplyLabel, priceLabel } from "../labels";
 
 interface Props {
   id: string;
@@ -24,7 +24,7 @@ export default function SelectedSupply(props: Props) {
     : `Поставка #${props.id}`;
   const takeLabel =
     props.supply && props.take !== undefined
-      ? ` — спишется ${formatQuantity(props.take)} из ${formatQuantity(props.supply.remaining_quantity)} ${UnitShortLabels[props.supply.unit]}`
+      ? ` — спишется ${formatQuantity(props.take)} из ${formatQuantity(props.supply.remaining_quantity)} ${UnitShortLabels[props.supply.unit]} · ${priceLabel(props.supply)}`
       : "";
   const position = props.index + 1;
 

@@ -201,6 +201,23 @@ test("rejects negative hours", () => {
   ).toEqual(["Часы не могут быть отрицательными"]);
 });
 
+test("allows empty hours when recording an existing unit", () => {
+  const result = parse({
+    mode: "record-existing",
+    actualProductionWorkHours: "",
+  });
+
+  expect(result.success && result.data.actualProductionWorkHours).toBe(0);
+});
+
+test("requires hours when producing", () => {
+  expect(
+    messagesAt(parse({ actualProductionWorkHours: "" }), [
+      "actualProductionWorkHours",
+    ]),
+  ).toEqual(["Укажите часы производства"]);
+});
+
 test("rejects hours with four decimals", () => {
   expect(
     messagesAt(parse({ actualProductionWorkHours: "1.2345" }), [

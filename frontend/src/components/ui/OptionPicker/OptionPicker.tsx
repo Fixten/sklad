@@ -29,6 +29,7 @@ export interface OptionPickerProps {
   options: OptionPickerOption[];
   name?: string;
   placeholder?: string;
+  emptyLabel?: string;
   error?: string;
   loading?: boolean;
   canCreate?: boolean;
@@ -144,7 +145,7 @@ function OptionPicker(props: OptionPickerProps, ref: Ref<HTMLInputElement>) {
             )}
           </ComboboxList>
           <ComboboxEmpty>
-            {props.loading ? <Spinner /> : "Ничего."}
+            {props.loading ? <Spinner /> : (props.emptyLabel ?? "Ничего.")}
           </ComboboxEmpty>
         </ComboboxContent>
       </Combobox>
