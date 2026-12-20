@@ -66,7 +66,7 @@ migration, spec, or feature-flag changes.
   hint trades for error per `InputField` convention); native file-input chrome logged as a new
   todo. E2E «applies a variant photo from a link» added (full e2e suite 33 green). Fullcheck
   green. Review: APPROVE, 3 NITs fixed (asInput guard, pngBytes hoisted).
-- Phase 3: user PR review comments addressed — resolver moved to `@ui/PhotoField` with a
+- Phase 3 (commit `6c36f7f`): user PR review comments addressed — resolver moved to `@ui/PhotoField` with a
   `resolvePhotoValue` seam; `onSubmit` split (`submitEdit`/`submitCreate` + pure
   `variantPatchDto`/`variantPhotoRetry` in `EditForm/submit.ts`); 12 photo browser tests moved
   to `EditForm/photo.browser.test.tsx`. Review: APPROVE, 2 NITs fixed. Tests: unit 268,
