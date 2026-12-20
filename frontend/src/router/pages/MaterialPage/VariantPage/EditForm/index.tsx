@@ -5,31 +5,25 @@ import { ApiError } from "@/api/api-error";
 import useMaterialData from "@/features/Material/useMaterial";
 import { UnitOptions } from "@/features/units";
 import {
-  PHOTO_LINK_MESSAGE,
-  resolvePhotoSource,
-} from "@/features/Variant/photoSource";
-import {
   useVariantMutations,
   useVariantPhotoMutations,
 } from "@/features/Variant/useVariant";
 import VariantApi from "@/features/Variant/Variant.api";
-import type {
-  VariantModel,
-  VariantPhotoRetry,
-} from "@/features/Variant/Variant.model";
+import type { VariantModel } from "@/features/Variant/Variant.model";
 import pathsRouter from "@/router/paths.router";
 import { Button } from "@ui/Button";
 import { Form, useZodForm } from "@ui/Form";
 import InlineError from "@ui/InlineError";
 import { FormInputField } from "@ui/InputField";
 import { FieldGroup } from "@ui/InputFieldGroup";
-import { FormPhotoField } from "@ui/PhotoField";
+import { FormPhotoField, resolvePhotoValue } from "@ui/PhotoField";
 import { FormSelectField } from "@ui/SelectField";
 import Typography from "@ui/Typography";
 import VariantPhoto from "@ui/VariantPhoto";
 
 import type { VariantEditDraft } from "./schema";
 import { variantEditSchema } from "./schema";
+import { variantPatchDto, variantPhotoRetry } from "./submit";
 
 const api = new VariantApi();
 
@@ -90,72 +84,67 @@ export default function VariantEditForm(props: Props) {
     label: material.deleted_at ? `${material.name} (скрыт)` : material.name,
   }));
 
+  async function submitEdit(
+    variant: VariantModel,
+    draft: VariantEditDraft,
+    photo: Blob | undefined,
+  ) {
+    const dto = variantPatchDto(draft, variant, unitLocked);
+    await updateMutation.mutateAsync({ dto, id: variant.id });
+    if (photo) {
+      await photoMutations.setPhoto.mutateAsync({
+        id: variant.id,
+        file: photo,
+      });
+    } else if (draft.photo === null && variant.has_photo) {
+      await photoMutations.removePhoto.mutateAsync(variant.id);
+    }
+    props.onDone();
+  }
+
+  async function submitCreate(
+    draft: VariantEditDraft,
+    photo: Blob | undefined,
+  ) {
+    const created = await addMutation.mutateAsync({
+      name: draft.name,
+      unit: draft.unit,
+      material_id: draft.material_id,
+    });
+    const path = generatePath(pathsRouter.materialVariant, {
+      id: String(created.id),
+    });
+    if (photo) {
+      try {
+        await photoMutations.setPhoto.mutateAsync({
+          id: created.id,
+          file: photo,
+        });
+      } catch (error) {
+        void navigate(path, {
+          state: { photoRetry: variantPhotoRetry(photo, error) },
+        });
+        return;
+      }
+    }
+    void navigate(path);
+  }
+
   async function onSubmit(draft: VariantEditDraft) {
     form.rootError.clear();
 
     let photo: Blob | undefined;
-    if (typeof draft.photo === "string") {
-      try {
-        photo = await resolvePhotoSource(draft.photo);
-      } catch (error) {
-        form.setError("photo", {
-          message: error instanceof Error ? error.message : PHOTO_LINK_MESSAGE,
-        });
-        return;
-      }
-    } else if (draft.photo instanceof File) {
-      photo = draft.photo;
+    try {
+      photo = await resolvePhotoValue(draft.photo);
+    } catch (error) {
+      if (!(error instanceof Error)) throw error;
+      form.setError("photo", { message: error.message });
+      return;
     }
 
     try {
-      if (entity) {
-        const unchangedMaterial = draft.material_id === entity.material_id;
-        const dto = hidden
-          ? { name: draft.name }
-          : {
-              name: draft.name,
-              ...(unitLocked ? {} : { unit: draft.unit }),
-              ...(unchangedMaterial ? {} : { material_id: draft.material_id }),
-            };
-        await updateMutation.mutateAsync({ dto, id: entity.id });
-        if (photo) {
-          await photoMutations.setPhoto.mutateAsync({
-            id: entity.id,
-            file: photo,
-          });
-        } else if (draft.photo === null && entity.has_photo) {
-          await photoMutations.removePhoto.mutateAsync(entity.id);
-        }
-        props.onDone();
-      } else {
-        const created = await addMutation.mutateAsync({
-          name: draft.name,
-          unit: draft.unit,
-          material_id: draft.material_id,
-        });
-        const path = generatePath(pathsRouter.materialVariant, {
-          id: String(created.id),
-        });
-        if (photo) {
-          try {
-            await photoMutations.setPhoto.mutateAsync({
-              id: created.id,
-              file: photo,
-            });
-          } catch (photoError) {
-            const retry: VariantPhotoRetry = {
-              file: photo,
-              message:
-                photoError instanceof ApiError
-                  ? photoError.message
-                  : "Не удалось загрузить фото",
-            };
-            void navigate(path, { state: { photoRetry: retry } });
-            return;
-          }
-        }
-        void navigate(path);
-      }
+      if (entity) await submitEdit(entity, draft, photo);
+      else await submitCreate(draft, photo);
     } catch (error) {
       form.rootError.set(
         error instanceof ApiError ? error.message : "Не удалось сохранить",

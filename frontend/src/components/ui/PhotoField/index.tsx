@@ -156,3 +156,5 @@ export function FormPhotoField<
     />
   );
 }
+
+export { resolvePhotoValue } from "./photoSource";

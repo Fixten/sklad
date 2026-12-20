@@ -5,7 +5,11 @@ import {
   PHOTO_TYPE_MESSAGE,
 } from "@/api/api-error-message";
 
-import { PHOTO_LINK_MESSAGE, resolvePhotoSource } from "./photoSource";
+import {
+  PHOTO_LINK_MESSAGE,
+  resolvePhotoSource,
+  resolvePhotoValue,
+} from "./photoSource";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -80,4 +84,13 @@ test("rejects a failed download", async () => {
   await expect(
     resolvePhotoSource("https://images.example.com/cat.png"),
   ).rejects.toThrow(PHOTO_LINK_MESSAGE);
+});
+
+test("resolves undefined when no photo is set", async () => {
+  const fetchMock = vi.fn();
+  vi.stubGlobal("fetch", fetchMock);
+
+  await expect(resolvePhotoValue(null)).resolves.toBeUndefined();
+  await expect(resolvePhotoValue(undefined)).resolves.toBeUndefined();
+  expect(fetchMock).not.toHaveBeenCalled();
 });

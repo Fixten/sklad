@@ -34,3 +34,10 @@ export async function resolvePhotoSource(source: File | string): Promise<Blob> {
 
   return blob.slice(0, blob.size, contentType);
 }
+
+export async function resolvePhotoValue(
+  value: File | string | null | undefined,
+): Promise<Blob | undefined> {
+  if (value === null || value === undefined) return undefined;
+  return resolvePhotoSource(value);
+}
