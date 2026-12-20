@@ -14,6 +14,11 @@ interface Row {
 const uid = (prefix: string) =>
   `${prefix} ${Date.now().toString(36)} ${Math.random().toString(36).slice(2, 6)}`;
 
+const pngBytes = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+  "base64",
+);
+
 async function postRow(
   request: APIRequestContext,
   path: string,
@@ -124,6 +129,43 @@ test("shows a variant photo on its page", async ({ page, request }) => {
 
   await page.goto(`/materials/variant/${String(variant.id)}`);
 
+  await expect(page.getByAltText("Фото варианта")).toBeVisible();
+});
+
+test("applies a variant photo from a link", async ({ page, request }) => {
+  const type = await postRow(request, "material-type", { name: uid("Type") });
+  const materialName = uid("Material");
+  await postRow(request, "material", {
+    name: materialName,
+    material_type_id: type.id,
+  });
+  const variantName = uid("Variant");
+
+  await page.route("https://images.example.test/cat.png", (route) =>
+    route.fulfill({
+      status: 200,
+      headers: {
+        "Content-Type": "image/png",
+        "Access-Control-Allow-Origin": "*",
+      },
+      body: pngBytes,
+    }),
+  );
+
+  await page.goto("/materials");
+  await selectCommandAction(page, "Добавить вариант");
+  await page.getByLabel("Название").fill(variantName);
+  await page.getByRole("combobox", { name: "Единица" }).click();
+  await page.getByRole("option", { name: "штука" }).click();
+  await pickOption(page, "Материал", materialName);
+  await page
+    .getByLabel("Ссылка на изображение")
+    .fill("https://images.example.test/cat.png");
+  await page.getByRole("button", { name: "Сохранить" }).click();
+
+  await expect(
+    page.getByRole("heading", { name: `Вариант ${variantName}`, level: 1 }),
+  ).toBeVisible();
   await expect(page.getByAltText("Фото варианта")).toBeVisible();
 });
 

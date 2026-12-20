@@ -18,9 +18,10 @@
 - [x] update cards layouts, make it more readable, add visual hierchy. Make it visually navigatable using fonts\colors\spacing.
 - [x] on create supply page when its auto filled and material variant is filled make search field filled with the same variant too.
 - [x] supply create page gave false positive error on price field, client side.
-- [] add url upload for variant image
+- [x] add url upload for variant image
 - [] extract project rules\guide from architechture doc
 - [] swtich to libsql
 - [] photo upload preview
+- [] replace native file input chrome with a styled label control
 - [] on variant page revere the direction of type/material breacrumbs
 - [] refactor all fe tests to fit test guide.

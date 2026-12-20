@@ -56,46 +56,52 @@ export default function PhotoField(props: Props) {
   }
 
   return (
-    <Field data-invalid={invalid ? true : undefined}>
-      <FieldLabel htmlFor={id}>{props.label}</FieldLabel>
-      <Input
-        ref={assignRef}
-        id={id}
-        name={props.name}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        className="file:mr-4 file:cursor-pointer"
-        aria-invalid={invalid ? true : undefined}
-        aria-describedby={describedBy}
-        onBlur={props.onBlur}
-        onChange={(event) => props.onChange(event.target.files?.[0])}
-      />
-      <Input
-        id={linkId}
-        type="text"
-        inputMode="url"
-        placeholder="https://…"
-        aria-label="Ссылка на изображение"
-        value={link}
-        aria-invalid={invalid ? true : undefined}
-        aria-describedby={describedBy}
-        onBlur={props.onBlur}
-        onChange={(event) => {
-          if (inputRef.current) inputRef.current.value = "";
-          props.onChange(
-            event.target.value === "" ? undefined : event.target.value,
-          );
-        }}
-      />
-      {hasMessage ? (
-        <FieldContent className="gap-1">
-          {file ? <Typography variant="caption">{file.name}</Typography> : null}
-          {props.hint ? (
-            <FieldDescription id={hintId}>{props.hint}</FieldDescription>
-          ) : null}
-          {invalid ? <FieldError id={errorId}>{props.error}</FieldError> : null}
-        </FieldContent>
-      ) : null}
+    <>
+      <Field data-invalid={invalid ? true : undefined}>
+        <FieldLabel htmlFor={id}>{props.label}</FieldLabel>
+        <Input
+          ref={assignRef}
+          id={id}
+          name={props.name}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="file:mr-4 file:cursor-pointer"
+          aria-invalid={invalid ? true : undefined}
+          aria-describedby={describedBy}
+          onBlur={props.onBlur}
+          onChange={(event) => props.onChange(event.target.files?.[0])}
+        />
+        <Input
+          id={linkId}
+          type="text"
+          inputMode="url"
+          placeholder="https://…"
+          aria-label="Ссылка на изображение"
+          value={link}
+          aria-invalid={invalid ? true : undefined}
+          aria-describedby={describedBy}
+          onBlur={props.onBlur}
+          onChange={(event) => {
+            if (inputRef.current) inputRef.current.value = "";
+            props.onChange(
+              event.target.value === "" ? undefined : event.target.value,
+            );
+          }}
+        />
+        {hasMessage ? (
+          <FieldContent className="gap-1">
+            {file ? (
+              <Typography variant="caption">{file.name}</Typography>
+            ) : null}
+            {!invalid && props.hint ? (
+              <FieldDescription id={hintId}>{props.hint}</FieldDescription>
+            ) : null}
+            {invalid ? (
+              <FieldError id={errorId}>{props.error}</FieldError>
+            ) : null}
+          </FieldContent>
+        ) : null}
+      </Field>
       {props.value || props.hasExisting ? (
         <Button
           type="button"
@@ -109,7 +115,7 @@ export default function PhotoField(props: Props) {
           Удалить фото
         </Button>
       ) : null}
-    </Field>
+    </>
   );
 }
 

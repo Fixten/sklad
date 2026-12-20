@@ -5,31 +5,31 @@ covers the remaining implementation, which is **frontend-only** — the browser 
 linked image and uploads it through the existing photo endpoint. No backend, contract,
 migration, spec, or feature-flag changes.
 
-**Status:** APPROVED — plan signed off; implementation not started.
+**Status:** IN PROGRESS — Phase 1 implemented and committed.
 
-| Source | Authority | Provides |
-| --- | --- | --- |
-| `docs/product/prd/materials.md` | Binding | Photo can be provided as a file or from a link to an image |
-| `docs/product/ux/material-catalog/behavior.md` | UX flow guide | Link input in create/edit, same type/size rules, failure reporting, retry, no preview |
-| `docs/tech/architecture.md` §14, §20 | Binding | Raw-bytes photo API, upload after creation, `materialVariant` flag gates photos |
-| `docs/tech/data modeling.md` §2.3, §34 | Binding | Stored photo = file + content type; transport rules: `image/jpeg`/`png`/`webp`, ≤ 5 MB |
-| `docs/todos.md` | Task record | `- add url upload for variant image` |
+| Source                                         | Authority     | Provides                                                                               |
+| ---------------------------------------------- | ------------- | -------------------------------------------------------------------------------------- |
+| `docs/product/prd/materials.md`                | Binding       | Photo can be provided as a file or from a link to an image                             |
+| `docs/product/ux/material-catalog/behavior.md` | UX flow guide | Link input in create/edit, same type/size rules, failure reporting, retry, no preview  |
+| `docs/tech/architecture.md` §14, §20           | Binding       | Raw-bytes photo API, upload after creation, `materialVariant` flag gates photos        |
+| `docs/tech/data modeling.md` §2.3, §34         | Binding       | Stored photo = file + content type; transport rules: `image/jpeg`/`png`/`webp`, ≤ 5 MB |
+| `docs/todos.md`                                | Task record   | `- add url upload for variant image`                                                   |
 
 ## Resolved decisions
 
 - **D1** — The link is an input method: the browser downloads the image and uploads bytes via
   the existing `PUT /api/material-variant/photo/{id}`. Links the browser cannot download (CORS,
-  unreachable) fail with a clear message; file upload stays the fallback. *(user ruling)*
+  unreachable) fail with a clear message; file upload stays the fallback. _(user ruling)_
 - **D2** — Zero backend changes; architecture and data modeling docs stay untouched.
-  *(previous session ruling)*
+  _(previous session ruling)_
 - **D3** — The link is resolved (downloaded + checked) at submit, **before** any mutation. A bad
   link is an invalid value: error on the form, nothing saved, entered values preserved.
-  *(user-approved recommendation)*
+  _(user-approved recommendation)_
 - **D4** — Client transport guard after download: response `Content-Type` must be one of the
   three supported types and the body ≤ 5 MB — the same limits the backend enforces
   (`PHOTO_MEDIA_TYPES`, `PHOTO_MAX_BYTES`); the backend remains authoritative. Failures reuse
   the existing copy; a failed download gets new copy `«Не удалось загрузить изображение по
-  ссылке.»`. *(user-approved recommendation)*
+ссылке.»`. _(user-approved recommendation)_
 - **D5** — One photo; the last provided source wins; removing clears both inputs.
 - **D6** — The create-flow retry-from-page state carries the **resolved bytes**
   (`VariantPhotoRetry.file` widens `File` → `Blob`), not the URL — no re-download, retry flow
@@ -54,6 +54,18 @@ migration, spec, or feature-flag changes.
    detail merely because it exists.
 
 ## Workflow — one phase at a time
+
+### Phase record
+
+- Phase 1: commit `79c3798` — link input, resolver + guard, schema, submit integration,
+  `VariantPhotoRetry` Blob widening, apiStub URL seam, 16 unit + 10 browser tests, VRT
+  baselines updated. Review: APPROVE, 2 MINORs fixed (prettier, fetch timeout), 2 NITs fixed.
+  Surfaced to Phase 2 audit: clearing the link input after picking a file silently drops the
+  picked file (consistent with D5, worth a design look).
+- Phase 2: design audit — APPROVE with 2 fixes applied (compact remove button outside `Field`,
+  hint trades for error per `InputField` convention); native file-input chrome logged as a new
+  todo. E2E «applies a variant photo from a link» added (full e2e suite 33 green). Fullcheck
+  green. Review: APPROVE, 3 NITs fixed (asInput guard, pngBytes hoisted).
 
 1. Main agent describes phase scope/blockers, asks important questions, waits for resolution.
    Stop and ask the user whenever a conflict, open question, or problem requires approval.
