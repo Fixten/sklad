@@ -5,7 +5,7 @@ covers the remaining implementation, which is **frontend-only** — the browser 
 linked image and uploads it through the existing photo endpoint. No backend, contract,
 migration, spec, or feature-flag changes.
 
-**Status:** IN PROGRESS — Phase 1 implemented and committed.
+**Status:** IMPLEMENTED — Phases 1–2 committed; PR open for user review.
 
 | Source                                         | Authority     | Provides                                                                               |
 | ---------------------------------------------- | ------------- | -------------------------------------------------------------------------------------- |
@@ -62,7 +62,7 @@ migration, spec, or feature-flag changes.
   baselines updated. Review: APPROVE, 2 MINORs fixed (prettier, fetch timeout), 2 NITs fixed.
   Surfaced to Phase 2 audit: clearing the link input after picking a file silently drops the
   picked file (consistent with D5, worth a design look).
-- Phase 2: design audit — APPROVE with 2 fixes applied (compact remove button outside `Field`,
+- Phase 2 (commit `d75a809`): design audit — APPROVE with 2 fixes applied (compact remove button outside `Field`,
   hint trades for error per `InputField` convention); native file-input chrome logged as a new
   todo. E2E «applies a variant photo from a link» added (full e2e suite 33 green). Fullcheck
   green. Review: APPROVE, 3 NITs fixed (asInput guard, pngBytes hoisted).
