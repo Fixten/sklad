@@ -5,6 +5,10 @@ import { ApiError } from "@/api/api-error";
 import useMaterialData from "@/features/Material/useMaterial";
 import { UnitOptions } from "@/features/units";
 import {
+  PHOTO_LINK_MESSAGE,
+  resolvePhotoSource,
+} from "@/features/Variant/photoSource";
+import {
   useVariantMutations,
   useVariantPhotoMutations,
 } from "@/features/Variant/useVariant";
@@ -89,6 +93,20 @@ export default function VariantEditForm(props: Props) {
   async function onSubmit(draft: VariantEditDraft) {
     form.rootError.clear();
 
+    let photo: Blob | undefined;
+    if (typeof draft.photo === "string") {
+      try {
+        photo = await resolvePhotoSource(draft.photo);
+      } catch (error) {
+        form.setError("photo", {
+          message: error instanceof Error ? error.message : PHOTO_LINK_MESSAGE,
+        });
+        return;
+      }
+    } else if (draft.photo instanceof File) {
+      photo = draft.photo;
+    }
+
     try {
       if (entity) {
         const unchangedMaterial = draft.material_id === entity.material_id;
@@ -100,10 +118,10 @@ export default function VariantEditForm(props: Props) {
               ...(unchangedMaterial ? {} : { material_id: draft.material_id }),
             };
         await updateMutation.mutateAsync({ dto, id: entity.id });
-        if (draft.photo instanceof File) {
+        if (photo) {
           await photoMutations.setPhoto.mutateAsync({
             id: entity.id,
-            file: draft.photo,
+            file: photo,
           });
         } else if (draft.photo === null && entity.has_photo) {
           await photoMutations.removePhoto.mutateAsync(entity.id);
@@ -118,15 +136,15 @@ export default function VariantEditForm(props: Props) {
         const path = generatePath(pathsRouter.materialVariant, {
           id: String(created.id),
         });
-        if (draft.photo instanceof File) {
+        if (photo) {
           try {
             await photoMutations.setPhoto.mutateAsync({
               id: created.id,
-              file: draft.photo,
+              file: photo,
             });
           } catch (photoError) {
             const retry: VariantPhotoRetry = {
-              file: draft.photo,
+              file: photo,
               message:
                 photoError instanceof ApiError
                   ? photoError.message
@@ -181,7 +199,7 @@ export default function VariantEditForm(props: Props) {
             control={form.control}
             name="photo"
             label="Фото"
-            hint="JPEG, PNG или WebP, до 5 МБ"
+            hint="Файл или ссылка. JPEG, PNG или WebP, до 5 МБ"
             hasExisting={Boolean(entity?.has_photo)}
           />
         </FieldGroup>
@@ -190,12 +208,7 @@ export default function VariantEditForm(props: Props) {
       <div className="flex gap-4">
         <Button
           type="submit"
-          pending={
-            addMutation.isPending ||
-            updateMutation.isPending ||
-            photoMutations.setPhoto.isPending ||
-            photoMutations.removePhoto.isPending
-          }
+          pending={form.formState.isSubmitting}
           pendingLabel="Сохраняем"
         >
           Сохранить

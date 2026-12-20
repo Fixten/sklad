@@ -29,6 +29,14 @@ export type Routes = {
   };
 };
 
+export interface UrlRoute {
+  url: string;
+  method?: string;
+  handler: () => Response | Promise<Response>;
+}
+
+type UrlMatcher = Required<UrlRoute>;
+
 const toMatcher = (pathname: string) =>
   new RegExp(
     `^${pathname
@@ -56,8 +64,13 @@ export const errorResponse = (status: number, message: string) =>
 
 export const takeUnhandledRequests = () => unhandled.splice(0);
 
-export const createApiStub = (routes: Routes) => {
+export const createApiStub = (routes: Routes, urlRoutes: UrlRoute[] = []) => {
   const requests: RecordedRequest[] = [];
+  const urls: UrlMatcher[] = urlRoutes.map((route) => ({
+    url: route.url,
+    method: (route.method ?? "GET").toUpperCase(),
+    handler: route.handler,
+  }));
   const operations = Object.entries(routes).flatMap(([path, methods]) =>
     Object.entries(methods).map(([method, handler]) => {
       const pathname = decodeURIComponent(getApiUrl(path).pathname);
@@ -95,6 +108,12 @@ export const createApiStub = (routes: Routes) => {
       method,
       body,
     });
+
+    const urlRoute = urls.find(
+      (candidate) => candidate.url === href && candidate.method === method,
+    );
+
+    if (urlRoute) return urlRoute.handler();
 
     const operation =
       operations.find(

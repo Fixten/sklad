@@ -1,5 +1,8 @@
 import { ErrorMessages } from "@/constants/Errors";
 
+export const PHOTO_TYPE_MESSAGE = "Неподдерживаемый тип изображения.";
+export const PHOTO_TOO_LARGE_MESSAGE = "Изображение больше 5 МБ.";
+
 const userMessages: Record<string, string> = {
   [ErrorMessages.NAME_RESERVED_BY_HIDDEN]:
     "Скрыто, восстановите, чтобы продолжить.",
@@ -7,8 +10,8 @@ const userMessages: Record<string, string> = {
   [ErrorMessages.REFERENCED_ITEM_DELETED]:
     "Скрыто, восстановите, чтобы продолжить.",
   [ErrorMessages.VARIANT_ALREADY_IN_TEMPLATE]: "Этот вариант уже добавлен.",
-  [ErrorMessages.PHOTO_TYPE_NOT_SUPPORTED]: "Неподдерживаемый тип изображения.",
-  [ErrorMessages.PHOTO_TOO_LARGE]: "Изображение больше 5 МБ.",
+  [ErrorMessages.PHOTO_TYPE_NOT_SUPPORTED]: PHOTO_TYPE_MESSAGE,
+  [ErrorMessages.PHOTO_TOO_LARGE]: PHOTO_TOO_LARGE_MESSAGE,
   [ErrorMessages.INSUFFICIENT_SUPPLY_STOCK]:
     "Недостаточно материала на выбранных поставках.",
   [ErrorMessages.INVALID_MODE]: "Некорректный способ создания экземпляра.",

@@ -11,6 +11,6 @@ export type VariantPhotoPresence = JsonResponse<
 >;
 
 export interface VariantPhotoRetry {
-  file: File;
+  file: Blob;
   message: string;
 }
