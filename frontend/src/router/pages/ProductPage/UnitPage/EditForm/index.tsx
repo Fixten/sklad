@@ -85,7 +85,7 @@ export default function ProductItemEditForm(props: Props) {
         <FormInputField
           control={form.control}
           name="modifications"
-          label="Изменения"
+          label="Модификации"
         />
       </FieldGroup>
 

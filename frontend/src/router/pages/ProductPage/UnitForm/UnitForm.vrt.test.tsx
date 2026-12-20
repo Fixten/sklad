@@ -16,7 +16,7 @@ test("renders the produce form", async () => {
 
 test("renders the record-existing form", async () => {
   await renderUnitForm();
-  await page.getByRole("radio", { name: "Записать существующее" }).click();
+  await page.getByRole("button", { name: "Добавить существующее" }).click();
 
   await expect
     .element(page.getByLabelText("Поставка").nth(0))

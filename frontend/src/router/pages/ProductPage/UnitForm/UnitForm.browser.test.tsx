@@ -32,7 +32,7 @@ test("the route product fills material rows and hours", async () => {
     .element(screen.getByRole("button", { name: "Добавить материал" }))
     .not.toBeInTheDocument();
   await expect
-    .element(screen.getByText("Предварительная себестоимость за экземпляр"))
+    .element(screen.getByText("Себестоимость за экземпляр"))
     .toBeInTheDocument();
 });
 
@@ -58,7 +58,8 @@ test("switching mode hides and restores the supply and quantity fields", async (
   const screen = await renderUnitForm();
   await screen.getByLabelText("Количество экземпляров").fill("3");
 
-  await screen.getByRole("radio", { name: "Записать существующее" }).click();
+  const toggle = screen.getByRole("button", { name: "Добавить существующее" });
+  await toggle.click();
   await expect
     .element(screen.getByLabelText("Поставка").nth(0))
     .not.toBeInTheDocument();
@@ -66,7 +67,7 @@ test("switching mode hides and restores the supply and quantity fields", async (
     .element(screen.getByLabelText("Количество экземпляров"))
     .not.toBeInTheDocument();
 
-  await screen.getByRole("radio", { name: "Произвести" }).click();
+  await screen.getByRole("button", { name: "Добавить новое" }).click();
   await expect
     .element(screen.getByLabelText("Поставка").nth(0))
     .toBeInTheDocument();
@@ -206,7 +207,7 @@ test("insufficient stock blocks submit and keeps the values", async () => {
 test("recording an existing unit posts full rows without supply UI", async () => {
   const screen = await renderUnitForm();
 
-  await screen.getByRole("radio", { name: "Записать существующее" }).click();
+  await screen.getByRole("button", { name: "Добавить существующее" }).click();
   await expect
     .element(screen.getByLabelText("Поставка").nth(0))
     .not.toBeInTheDocument();
@@ -239,7 +240,7 @@ test("a server failure shows the inline error and keeps the values", async () =>
     post: () => errorResponse(409, "Insufficient supply stock"),
   };
   const screen = await renderUnitForm({ routes });
-  await screen.getByRole("radio", { name: "Записать существующее" }).click();
+  await screen.getByRole("button", { name: "Добавить существующее" }).click();
   await screen.getByLabelText("Заметки").fill("Важная заметка");
 
   await screen.getByRole("button", { name: "Сохранить" }).click();

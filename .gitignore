@@ -14,6 +14,7 @@ storybook-static
 .stitch
 .agents/matSkills
 .playwright-mcp
+.commandcode/
 .agents/skills/*
 !.agents/skills/agent-md-sync
 !.agents/skills/epic-plan/

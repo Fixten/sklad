@@ -136,6 +136,13 @@ export default function useUnitCreateForm(
   const inlineRootError = rootType === "submit" ? undefined : rootMessage;
   const submitRootError = rootType === "submit" ? rootMessage : undefined;
 
+  function setMode(nextMode: UnitFormMode) {
+    form.setValue("mode", nextMode, {
+      shouldDirty: true,
+      shouldValidate: false,
+    });
+  }
+
   function setSubmitError(error: unknown) {
     form.rootError.set(
       error instanceof ApiError ? error.message : "Не удалось сохранить",
@@ -197,6 +204,7 @@ export default function useUnitCreateForm(
   return {
     form,
     mode,
+    setMode,
     onSubmit,
     allocation,
     estimate,

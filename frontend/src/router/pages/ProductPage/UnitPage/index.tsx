@@ -115,7 +115,7 @@ export default function UnitPage() {
         value={`${formatAmount(item.additional_cost)} ₽`}
       />
       <Field label="Заметки" value={item.notes} />
-      <Field label="Изменения" value={item.modifications} />
+      <Field label="Модификации" value={item.modifications} />
 
       <div className="flex flex-col gap-2">
         <Typography variant="label" className="text-muted-foreground">

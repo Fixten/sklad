@@ -159,7 +159,7 @@ test("recording an existing unit keeps stock and shows no cost", async ({
   const before = await stockQuantity(request, variantId);
 
   await page.goto(`/products/new/${String(productId)}`);
-  await page.getByRole("radio", { name: "Записать существующее" }).click();
+  await page.getByRole("button", { name: "Добавить существующее" }).click();
   await expect(page.getByLabel("Поставка").first()).not.toBeVisible();
   await page.getByRole("button", { name: "Сохранить" }).click();
 
