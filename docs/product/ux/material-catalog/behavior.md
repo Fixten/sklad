@@ -11,7 +11,7 @@ The user maintains the material catalog — Material Types, Materials, and Mater
 3. The user finds the Material with the search box, which matches Material, Type, and Variant names.
 4. The user opens the Material's page. It lists the Material's Variants with their photos, stock and last supply date.
 5. The user finds the needed Variant and chooses "Добавить поставку"; supply creation opens with that Variant filled.
-6. When creating or editing a Variant, the user can add, replace, or remove its photo.
+6. When creating or editing a Variant, the user can add, replace, or remove its photo. The photo can be provided as a file or from a link to an image.
 7. The user can add, edit, delete, and restore entities from the list and their pages.
 8. The user returns to the list when done.
 
@@ -49,9 +49,9 @@ The user maintains the material catalog — Material Types, Materials, and Mater
 - Creating from a list asks for the parent as well: a Material needs a Type; a Variant needs a Material and a unit. A Type needs only its own fields.
 - Creating from a parent's page prefills the parent: "Добавить материал" on a Type page, "Добавить вариант" on a Material page.
 - A Type needs a name; a Material needs a name; a Variant needs a name and a unit. Description is optional for Types and Materials.
-- A Variant's photo is optional and can be selected while creating it.
+- A Variant's photo is optional and can be provided while creating it, either as a file or from a link to an image.
 - Saving creates the Variant and applies the selected photo. If the Variant is saved but the photo cannot be applied, the Variant remains saved; the user stays on its page, sees the problem, and can retry there without re-entering the other values.
-- A photo of an unsupported type or larger than the allowed size is not applied and is reported on the page.
+- A photo of an unsupported type or larger than the allowed size is not applied and is reported on the page. The same rules apply to a linked image; a link that cannot be downloaded or does not point to a supported image is reported the same way.
 - A Material needs an existing Type; when there is none, the user adds a Type first.
 - Creating an entity opens its page.
 
@@ -61,7 +61,8 @@ The user maintains the material catalog — Material Types, Materials, and Mater
 - Editing a Type changes: name and description.
 - Editing a Material changes: name, description, and the Type it belongs to.
 - Editing a Variant changes: name, unit, the Material it belongs to, and optionally its photo.
-- The current photo can be replaced or removed. The change takes effect when the user saves; leaving the page without saving keeps the existing photo.
+- The current photo can be replaced, by a file or a link, or removed. The change takes effect when the user saves; leaving the page without saving keeps the existing photo.
+- A photo that cannot be applied is reported on the page; the Variant keeps its existing photo.
 - After removal the Variant has no photo, and its cards show no image area.
 - A Variant's unit is read-only once the variant has supplies or production usage; the page indicates that the unit cannot change.
 - Saving with missing or invalid values shows the problem on the page and does not save. Saving keeps the user on the page.
@@ -101,7 +102,9 @@ The user maintains the material catalog — Material Types, Materials, and Mater
 - A Variant has no active Supplies: its page shows an empty Supplies section, and "Добавить поставку" starts the first one. If all its Supplies are hidden, the section stays empty; those Supplies remain reachable from the Supplies page.
 - Two Variants are hard to tell apart by name: their photos on the Variant cards help the user recognize the right one in the Variants list and on a Material's page.
 - A Variant has no photo: its cards show no image area, and the user can add a photo while editing it.
-- The user picks a photo while creating a Variant: it is applied on save. If it cannot be applied, the Variant still exists and the user retries from its page.
+- The user provides a photo while creating a Variant: it is applied on save. If it cannot be applied, the Variant still exists and the user retries from its page.
+- The user has the image as a link, not a file: they paste the link; the application downloads the image and applies it as the photo under the same type and size rules as a file.
+- A link cannot be downloaded or does not point to a supported image: the photo is not applied and the problem is reported on the page; the user can retry with another link or save the image and provide it as a file.
 - The user changes or removes a photo but leaves without saving: the original photo stays.
 - A Variant is hidden: its page still allows photo changes along with rename and restore.
 - A card has many children: it shows a summary rather than every name.
@@ -116,3 +119,4 @@ The user maintains the material catalog — Material Types, Materials, and Mater
 - Stock display beyond a Variant's total and last supply date.
 - Photos on Material Types or Materials.
 - Displaying a Variant photo during supply creation; that is covered by the supply creation flow.
+- Photo preview before saving.
