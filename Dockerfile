@@ -11,16 +11,17 @@ ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:/pnpm:$PATH"
 RUN corepack enable
 
+# better-sqlite3 compiles from source during `pnpm install` in `deps`, which
+# inherits this stage. Keep it before the lockfile COPY so dependency updates
+# don't invalidate the toolchain layer.
+RUN apk add --no-cache python3 make g++
+
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 RUN --mount=type=cache,id=pnpm,target=/var/cache/pnpm \
     pnpm fetch --store-dir /var/cache/pnpm
 
 # ---------------------------------------------------------------------------
 FROM fetch AS deps
-
-# better-sqlite3 compiles from source; `fetch` only downloads tarballs, so the
-# toolchain is needed here, in the stage that actually runs a full install
-RUN apk add --no-cache python3 make g++
 
 COPY backend/package.json ./backend/
 COPY frontend/package.json ./frontend/
