@@ -26,3 +26,4 @@
 - [] on variant page revere the direction of type/material breacrumbs
 - [] refactor all fe tests to fit test guide.
 - [] add списание for materials
+- [] fix cors issues when upload image
