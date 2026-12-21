@@ -25,3 +25,4 @@
 - [] replace native file input chrome with a styled label control
 - [] on variant page revere the direction of type/material breacrumbs
 - [] refactor all fe tests to fit test guide.
+- [] add списание for materials
