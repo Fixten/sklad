@@ -2,6 +2,7 @@
   "name": "sklad",
   "packageManager": "pnpm@12.30.1",
   "scripts": {
+    "worktree-setup": "pnpm install --frozen-lockfile && mkdir -p data/photos && pnpm migrate:dev",
     "back:dev": "pnpm --filter backend start:dev",
     "back:build": "pnpm --filter backend build",
     "back:test": "pnpm --filter backend test:all",
