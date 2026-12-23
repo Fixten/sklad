@@ -26,7 +26,7 @@ guides or records.
 
 ## Tech
 
-| File                    | Covers                                                                |
-| ----------------------- | --------------------------------------------------------------------- |
-| `tech/architecture.md`  | System components, module boundaries, frontend/backend communication. |
-| `tech/data modeling.md` | Persisted data, relations, derived data, integrity rules.             |
+| File                         | Covers                                                                                                                                                                                   |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tech/architecture/INDEX.md` | Technical architecture, split by concern (overview, backend, domain, data integrity, API, frontend, configuration, deployment, principles). Read its index first to pick the right file. |
+| `tech/data modeling.md`      | Persisted data, relations, derived data, integrity rules.                                                                                                                                |

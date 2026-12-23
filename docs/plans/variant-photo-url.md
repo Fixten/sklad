@@ -7,13 +7,13 @@ migration, spec, or feature-flag changes.
 
 **Status:** IMPLEMENTED — Phases 1–2 committed; PR open for user review.
 
-| Source                                         | Authority     | Provides                                                                               |
-| ---------------------------------------------- | ------------- | -------------------------------------------------------------------------------------- |
-| `docs/product/prd/materials.md`                | Binding       | Photo can be provided as a file or from a link to an image                             |
-| `docs/product/ux/material-catalog/behavior.md` | UX flow guide | Link input in create/edit, same type/size rules, failure reporting, retry, no preview  |
-| `docs/tech/architecture.md` §14, §20           | Binding       | Raw-bytes photo API, upload after creation, `materialVariant` flag gates photos        |
-| `docs/tech/data modeling.md` §2.3, §34         | Binding       | Stored photo = file + content type; transport rules: `image/jpeg`/`png`/`webp`, ≤ 5 MB |
-| `docs/todos.md`                                | Task record   | `- add url upload for variant image`                                                   |
+| Source                                                                  | Authority     | Provides                                                                               |
+| ----------------------------------------------------------------------- | ------------- | -------------------------------------------------------------------------------------- |
+| `docs/product/prd/materials.md`                                         | Binding       | Photo can be provided as a file or from a link to an image                             |
+| `docs/product/ux/material-catalog/behavior.md`                          | UX flow guide | Link input in create/edit, same type/size rules, failure reporting, retry, no preview  |
+| `docs/tech/architecture/api.md`, `docs/tech/architecture/principles.md` | Binding       | Raw-bytes photo API, upload after creation, `materialVariant` flag gates photos        |
+| `docs/tech/data modeling.md` §2.3, §34                                  | Binding       | Stored photo = file + content type; transport rules: `image/jpeg`/`png`/`webp`, ≤ 5 MB |
+| `docs/todos.md`                                                         | Task record   | `- add url upload for variant image`                                                   |
 
 ## Resolved decisions
 

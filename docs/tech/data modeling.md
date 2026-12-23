@@ -1318,4 +1318,4 @@ Every table has exactly one owning feature. Only that feature's repository write
 
 Tables not yet implemented follow the same rule: the feature named above owns them from the moment its schema exists.
 
-Reading is not restricted the same way. A feature reads another feature's table in two places, and both are read-only: through the owning feature's service, or through a read-only projection method on the caller's own repository (see `docs/tech/architecture.md` §5).
+Reading is not restricted the same way. A feature reads another feature's table in two places, and both are read-only: through the owning feature's service, or through a read-only projection method on the caller's own repository (see `docs/tech/architecture/backend.md`).

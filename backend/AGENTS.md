@@ -16,7 +16,7 @@ drive both runtime validation and the generated OpenAPI document.
 - Services take deps via constructor injection, wired in `getSingleton`, which is what lets unit
   tests inject mocks.
 - When writing backend code, read
-  `docs/tech/architecture.md` §5 and `docs/tech/data modeling.md` §37.
+  `docs/tech/architecture/backend.md` and `docs/tech/data modeling.md` §37.
 - `Repository` is an implementation detail of its own feature's repository file, which must
   explicitly implement every data-access method it uses (even pure proxies: `create`, `getById`,
   `getAllActive`, `update`, `hardDelete`, `softDelete`, `getBy<Relation>`). Services and routers

@@ -45,4 +45,4 @@ through configuration, without changing code.
 - The API documentation always describes the full set of endpoints, including those of disabled features,
   so the contract stays complete and reviewable.
 
-Configuration and technical behaviour are described in `docs/tech/architecture.md` §16.1.
+Configuration and technical behaviour are described in `docs/tech/architecture/configuration.md` (Feature Flags).
